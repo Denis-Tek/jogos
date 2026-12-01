@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Torre de Hanói 3D</title>
+  <style>
+    :root {
+      --bg-top: #f4efe6;
+      --bg-bottom: #e2d6c3;
+      --surface: rgba(255, 252, 247, 0.92);
+      --surface-alt: #efe6d8;
+      --text: #2c1e16;
+      --text-muted: #6e5849;
+      --border: rgba(120, 86, 58, 0.24);
+      --accent: #b45309;
+      --accent-hover: #92400e;
+      --accent-soft: rgba(180, 83, 9, 0.14);
+      --success: #15803d;
+      --danger: #dc2626;
+      --shadow: 0 8px 24px rgba(44, 30, 22, 0.12);
+    }
+
+    [data-theme="neon"] {
+      --bg-top: #090d16;
+      --bg-bottom: #111827;
+      --surface: rgba(17, 24, 39, 0.88);
+      --surface-alt: #1f2937;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border: rgba(56, 189, 248, 0.25);
+      --accent: #0ea5e9;
+      --accent-hover: #0284c7;
+      --accent-soft: rgba(14, 165, 233, 0.18);
+      --success: #10b981;
+      --danger: #f43f5e;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text);
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 960px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Cabeçalho compacto em 1 linha */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 40px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.18);
+    }
+
+    h1 {
+      font-size: clamp(1.05rem, 3.2vw, 1.35rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: var(--shadow);
+      transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Barra de HUD e Controles */
+    .hud-bar {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 7px 10px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+      flex-shrink: 0;
+    }
+
+    .disc-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .disc-control label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    select {
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .stats-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(8px, 2.5vw, 22px);
+      flex-wrap: wrap;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.15;
+    }
+
+    .stat-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 0.92rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-value.perfect {
+      color: var(--success);
+    }
+
+    .stat-value.over {
+      color: var(--accent);
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .action-btn {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .action-btn.primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .action-btn.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Palco 3D */
+    .stage-wrapper {
+      flex: 1;
+      min-height: 180px;
+      position: relative;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    canvas#hanoiCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    canvas#hanoiCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Controles flutuantes de câmera e status no canvas */
+    .stage-overlay-top {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      gap: 8px;
+    }
+
+    .status-toast {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+      max-width: 72%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-toast.error {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .status-toast.hint {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .cam-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      pointer-events: auto;
+    }
+
+    .cam-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    .cam-btn:hover {
+      border-color: var(--accent);
+    }
+
+    /* Barra inferior rápida de pinos (ergonômica no mobile e teclado) */
+    .peg-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .peg-btn {
+      height: 40px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: var(--shadow);
+      transition: all 0.15s ease;
+    }
+
+    .peg-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .peg-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .peg-btn.hint-target {
+      border-color: var(--success);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
+    }
+
+    .kbd-hint {
+      font-size: 0.68rem;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    /* Modal de Vitória */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.62);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 390px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 1.9rem;
+      margin-bottom: 10px;
+    }
+
+    .modal h2 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .modal p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+
+    .perfect-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--success);
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .m-stat {
+      background: var(--surface-alt);
+      border-radius: 12px;
+      padding: 8px 6px;
+    }
+
+    .m-stat span {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .m-stat strong {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-modal {
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-modal.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    @media (max-width: 680px) {
+      .app { padding: 8px 10px; gap: 6px; }
+      .hud-bar {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 6px 8px;
+      }
+      .hud-top-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .action-group {
+        justify-content: space-between;
+      }
+      .action-btn {
+        flex: 1;
+        justify-content: center;
+        padding: 0 6px;
+        font-size: 0.76rem;
+      }
+      .kbd-hint { display: none; }
+      .btn-text-hide { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Cabeçalho Compacto em 1 Linha -->
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M4 20h16M12 4v16M8 16h8M9.5 12h5M11 8h2" />
+          </svg>
+        </div>
+        <h1>Torre de Hanói 3D</h1>
+      </div>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="themeBtn" title="Alternar Tema (Madeira / Neon)" aria-label="Alternar Tema">
+          <span id="themeIcon">🪵</span>
+          <span class="btn-text-hide" id="themeLabel">Madeira</span>
+        </button>
+        <button class="icon-btn" id="soundBtn" title="Alternar Som" aria-label="Alternar Som">🔊</button>
+        <button class="icon-btn" id="resetBtn" title="Reiniciar Partida" aria-label="Reiniciar Partida">🔄</button>
+      </div>
+    </header>
+
+    <!-- Barra de Controles e HUD -->
+    <section class="hud-bar" aria-label="Painel de Controle">
+      <div class="disc-control">
+        <label for="discSelect">Discos:</label>
+        <select id="discSelect" aria-label="Quantidade de Discos">
+          <option value="3">3 Discos</option>
+          <option value="4" selected>4 Discos</option>
+          <option value="5">5 Discos</option>
+          <option value="6">6 Discos</option>
+          <option value="7">7 Discos</option>
+          <option value="8">8 Discos</option>
+        </select>
+      </div>
+
+      <div class="stats-group">
+        <div class="stat-item">
+          <span class="stat-label">Movimentos</span>
+          <span class="stat-value" id="movesDisplay">0 / 15</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Tempo</span>
+          <span class="stat-value" id="timerDisplay">00:00</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Recorde</span>
+          <span class="stat-value" id="recordDisplay">—</span>
+        </div>
+      </div>
+
+      <div class="action-group">
+        <button class="action-btn" id="undoBtn" title="Desfazer Movimento (Z)" disabled>↩ Desfazer</button>
+        <button class="action-btn" id="hintBtn" title="Próximo Passo Ótimo (H)">💡 Dica</button>
+        <button class="action-btn primary" id="autoBtn" title="Resolver Automaticamente">▶ Resolver</button>
+      </div>
+    </section>
+
+    <!-- Palco 3D Interativo -->
+    <main class="stage-wrapper" id="stageWrapper">
+      <div class="stage-overlay-top">
+        <div class="status-toast" id="statusToast">Mova todos os discos da haste A para a haste C</div>
+        <div class="cam-controls" aria-label="Controles de Câmera">
+          <button class="cam-btn" id="camLeftBtn" title="Girar Câmera à Esquerda">↺</button>
+          <button class="cam-btn" id="camResetBtn" title="Centralizar Câmera">⌖</button>
+          <button class="cam-btn" id="camRightBtn" title="Girar Câmera à Direita">↻</button>
+        </div>
+      </div>
+      <canvas id="hanoiCanvas" aria-label="Tabuleiro 3D da Torre de Hanói"></canvas>
+    </main>
+
+    <!-- Barra Rápida dos Pinos -->
+    <nav class="peg-bar" aria-label="Seleção Rápida de Hastes">
+      <button class="peg-btn" id="pegBtn0" data-peg="0">
+        <span>Haste A (Início)</span>
+        <span class="kbd-hint">1 / A</span>
+      </button>
+      <button class="peg-btn" id="pegBtn1" data-peg="1">
+        <span>Haste B (Aux)</span>
+        <span class="kbd-hint">2 / B</span>
+      </button>
+      <button class="peg-btn" id="pegBtn2" data-peg="2">
+        <span>Haste C (Meta)</span>
+        <span class="kbd-hint">3 / C</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal de Vitória -->
+  <div class="modal-backdrop" id="winModal">
+    <div class="modal">
+      <div class="modal-badge" id="winEmoji">🏆</div>
+      <h2 id="winTitle">Torre Concluída!</h2>
+      <div class="perfect-pill" id="perfectBadge" style="display: none;">★ SOLUÇÃO PERFEITA (MÍNIMO IDEAL)</div>
+      <p id="winSubtitle">Você transferiu todos os discos respeitando as regras.</p>
+      <div class="modal-stats">
+        <div class="m-stat">
+          <span>Movimentos</span>
+          <strong id="winMoves">15</strong>
+        </div>
+        <div class="m-stat">
+          <span>Mínimo</span>
+          <strong id="winMin">15</strong>
+        </div>
+        <div class="m-stat">
+          <span>Tempo</span>
+          <strong id="winTime">00:24</strong>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-modal" id="modalReplayBtn">Jogar Novamente</button>
+        <button class="btn-modal primary" id="modalNextBtn">Próximo Nível (+1)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // =========================================================================
+      // 1. MOTOR DE ÁUDIO PROCEDURAL (WEB AUDIO API)
+      // =========================================================================
+      class SoundEngine {
+        constructor() {
+          this.enabled = true;
+          this.ctx = null;
+        }
+
+        unlock() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        }
+
+        // Som suave de madeira/acrílico ao levantar o disco
+        playPickup(discSize, maxDiscs) {
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const ratio = 1 - (discSize - 1) / Math.max(1, maxDiscs);
+          const baseFreq = 260 + ratio * 240;
+
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.38, now + 0.09);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        }
+
+        // Impacto proporcional à massa/tamanho do disco ao pousar
+        playDrop(discSize, maxDiscs) {
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          // Discos maiores (discSize próximo de maxDiscs) têm som mais grave
+          const massRatio = (discSize - 1) / Math.max(1, maxDiscs - 1);
+          const fundamental = 340 - massRatio * 210; // ~130Hz (grande) a ~340Hz (pequeno)
+
+          // Corpo ressonante
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(fundamental * 1.25, now);
+          osc.frequency.exponentialRampToValueAtTime(fundamental * 0.65, now + 0.14);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.17);
+
+          // Estalo sutil de contato
+          const clickOsc = this.ctx.createOscillator();
+          const clickGain = this.ctx.createGain();
+          clickOsc.type = 'sine';
+          clickOsc.frequency.setValueAtTime(fundamental * 2.8, now);
+          clickGain.gain.setValueAtTime(0.08, now);
+          clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+          clickOsc.connect(clickGain);
+          clickGain.connect(this.ctx.destination);
+          clickOsc.start(now);
+          clickOsc.stop(now + 0.04);
+        }
+
+        // Alerta suave em movimento inválido
+        playInvalid() {
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          [165, 138].forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.09, now + idx * 0.07 + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.07 + 0.09);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + idx * 0.07);
+            osc.stop(now + idx * 0.07 + 0.1);
+          });
+        }
+
+        // Acorde festivo de conclusão
+        playWin(isPerfect) {
+          if (!this.enabled) return;
+          this.unlock();
+          if (!this.ctx) return;
+
+          const notes = isPerfect
+            ? [523.25, 659.25, 783.99, 1046.50, 1318.51]
+            : [440.00, 554.37, 659.25, 880.00];
+
+          notes.forEach((freq, i) => {
+            const now = this.ctx.currentTime + i * 0.085;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.16, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.38);
+          });
+        }
+      }
+
+      const sfx = new SoundEngine();
+
+      // =========================================================================
+      // 2. PALETAS VISUAIS E CORES DOS DISCOS
+      // =========================================================================
+      const DISC_COLORS_WOOD = [
+        { top: '#ff6b6b', mid: '#e03131', dark: '#9b1c1c', rim: '#ffa8a8' }, // 1 - Vermelho Coral
+        { top: '#ff922b', mid: '#e8590c', dark: '#9c3606', rim: '#ffc078' }, // 2 - Laranja
+        { top: '#fcc419', mid: '#e67700', dark: '#994f00', rim: '#ffe066' }, // 3 - Dourado
+        { top: '#51cf66', mid: '#2b8a3e', dark: '#185425', rim: '#8ce99a' }, // 4 - Verde Esmeralda
+        { top: '#22b8cf', mid: '#0b7285', dark: '#064652', rim: '#66d9e8' }, // 5 - Turquesa
+        { top: '#4dabf7', mid: '#1971c2', dark: '#0f4478', rim: '#a5d8ff' }, // 6 - Azul Safira
+        { top: '#9775fa', mid: '#6741d9', dark: '#3f2291', rim: '#d0bfff' }, // 7 - Violeta
+        { top: '#f06595', mid: '#c2255c', dark: '#7a1237', rim: '#faa2c1' }  // 8 - Magenta
+      ];
+
+      const DISC_COLORS_NEON = [
+        { top: '#ff4d6d', mid: '#ff0a54', dark: '#80002a', rim: '#ff8fa3' },
+        { top: '#ff9e00', mid: '#ff6d00', dark: '#7f3600', rim: '#ffca3a' },
+        { top: '#fee440', mid: '#f5cb5c', dark: '#7a6200', rim: '#fff3b0' },
+        { top: '#00f5d4', mid: '#00bbf9', dark: '#005f73', rim: '#9ef01a' },
+        { top: '#00bbf9', mid: '#0077b6', dark: '#023e8a', rim: '#90e0ef' },
+        { top: '#4361ee', mid: '#3a0ca3', dark: '#240046', rim: '#7209b7' },
+        { top: '#b5179e', mid: '#7209b7', dark: '#3c096c', rim: '#f72585' },
+        { top: '#f72585', mid: '#b5179e', dark: '#560bad', rim: '#ff70a6' }
+      ];
+
+      // =========================================================================
+      // 3. ESTADO DO JOGO E FÍSICA / ANIMAÇÃO
+      // =========================================================================
+      const state = {
+        numDiscs: 4,
+        pegs: [[], [], []],     // Cada pino guarda array de tamanhos (base -> topo, ex: [4, 3, 2, 1])
+        selectedPeg: null,       // Índice 0, 1 ou 2 do pino selecionado (disco levitando)
+        hoverPeg: null,          // Pino sob o cursor
+        moves: 0,
+        history: [],             // Pilha para Desfazer: [{ from, to, disc }]
+        theme: 'wood',           // 'wood' | 'neon'
+        elapsedSec: 0,
+        timerRunning: false,
+        timerInterval: null,
+        won: false,
+        usedAutoSolve: false,
+
+        // Câmera 3D orbital suave
+        camYaw: 0,               // Rotação horizontal (-0.55 a 0.55 rad)
+        camPitch: 0.46,          // Inclinação vertical (0.28 a 0.72 rad)
+        targetYaw: 0,
+        targetPitch: 0.46,
+
+        // Animação ativa de voo do disco entre pinos
+        flyingDisc: null,        // { disc, fromPeg, toPeg, progress, duration, onComplete }
+        // Efeito de rebote ao pousar
+        bounceEffect: null,      // { peg, disc, time, duration }
+        // Efeito de tremor em jogada inválida
+        shakeEffect: null,       // { peg, time, duration }
+        // Dica destacada
+        hintMove: null,          // { from, to }
+        // Auto-Solver
+        autoSolving: false,
+        autoPaused: false,
+        autoQueue: [],
+        // Arrasto na tela (disco ou câmera)
+        pointer: {
+          down: false,
+          mode: null,            // 'camera' | 'disc'
+          startX: 0,
+          startY: 0,
+          currX: 0,
+          currY: 0,
+          startYaw: 0,
+          startPitch: 0,
+          dragPeg: null,
+          moved: false
+        }
+      };
+
+      // =========================================================================
+      // 4. REFERÊNCIAS DOM E PERSISTÊNCIA (LOCALSTORAGE)
+      // =========================================================================
+      const canvas = document.getElementById('hanoiCanvas');
+      const ctx = canvas.getContext('2d');
+      const discSelect = document.getElementById('discSelect');
+      const movesDisplay = document.getElementById('movesDisplay');
+      const timerDisplay = document.getElementById('timerDisplay');
+      const recordDisplay = document.getElementById('recordDisplay');
+      const undoBtn = document.getElementById('undoBtn');
+      const hintBtn = document.getElementById('hintBtn');
+      const autoBtn = document.getElementById('autoBtn');
+      const themeBtn = document.getElementById('themeBtn');
+      const themeIcon = document.getElementById('themeIcon');
+      const themeLabel = document.getElementById('themeLabel');
+      const soundBtn = document.getElementById('soundBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const statusToast = document.getElementById('statusToast');
+      const pegBtns = [
+        document.getElementById('pegBtn0'),
+        document.getElementById('pegBtn1'),
+        document.getElementById('pegBtn2')
+      ];
+
+      const winModal = document.getElementById('winModal');
+      const winEmoji = document.getElementById('winEmoji');
+      const winTitle = document.getElementById('winTitle');
+      const perfectBadge = document.getElementById('perfectBadge');
+      const winSubtitle = document.getElementById('winSubtitle');
+      const winMoves = document.getElementById('winMoves');
+      const winMin = document.getElementById('winMin');
+      const winTime = document.getElementById('winTime');
+      const modalReplayBtn = document.getElementById('modalReplayBtn');
+      const modalNextBtn = document.getElementById('modalNextBtn');
+
+      function getRecordKey(n) {
+        return `hanoi3d_record_${n}`;
+      }
+
+      function loadRecord(n) {
+        try {
+          const raw = localStorage.getItem(getRecordKey(n));
+          return raw ? JSON.parse(raw) : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function saveRecord(n, moves, seconds) {
+        try {
+          const prev = loadRecord(n);
+          const isBetter = !prev || moves < prev.moves || (moves === prev.moves && seconds < prev.seconds);
+          if (isBetter) {
+            localStorage.setItem(getRecordKey(n), JSON.stringify({ moves, seconds }));
+            return true;
+          }
+        } catch {}
+        return false;
+      }
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function showToast(msg, type = 'normal') {
+        statusToast.textContent = msg;
+        statusToast.className = 'status-toast' + (type !== 'normal' ? ` ${type}` : '');
+      }
+
+      // =========================================================================
+      // 5. ALGORITMO DE SOLUÇÃO ÓTIMA (PARA QUALQUER CONFIGURAÇÃO VÁLIDA)
+      // =========================================================================
+      // Calcula a sequência mínima exata de movimentos a partir de qualquer estado
+      // válido do tabuleiro até colocar todos os discos na haste destino (targetPeg = 2).
+      function computeOptimalMovesFromCurrentState(pegsState, n, targetPeg = 2) {
+        // Mapeia onde cada disco k (1..n) está atualmente
+        const pos = new Array(n + 1).fill(0);
+        for (let p = 0; p < 3; p++) {
+          for (const d of pegsState[p]) {
+            pos[d] = p;
+          }
+        }
+
+        const plan = [];
+
+        function moveDiscTo(k, dest) {
+          if (k === 0) return;
+          const curr = pos[k];
+          if (curr === dest) {
+            moveDiscTo(k - 1, dest);
+            return;
+          }
+          const aux = 3 - curr - dest;
+          // Primeiro move todos os discos menores (1..k-1) para o pino auxiliar
+          moveDiscTo(k - 1, aux);
+          // Move o disco k de curr para dest
+          plan.push({ from: curr, to: dest, disc: k });
+          pos[k] = dest;
+          // Move os discos menores (1..k-1) do auxiliar para dest
+          moveDiscTo(k - 1, dest);
+        }
+
+        moveDiscTo(n, targetPeg);
+        return plan;
+      }
+
+      // =========================================================================
+      // 6. CONTROLE DE PARTIDA, CRONÔMETRO E MOVIMENTOS
+      // =========================================================================
+      function initGame(numDiscs = state.numDiscs) {
+        stopAutoSolve();
+        stopTimer();
+
+        state.numDiscs = numDiscs;
+        discSelect.value = String(numDiscs);
+        state.pegs = [[], [], []];
+        for (let d = numDiscs; d >= 1; d--) {
+          state.pegs[0].push(d);
+        }
+
+        state.selectedPeg = null;
+        state.moves = 0;
+        state.history = [];
+        state.elapsedSec = 0;
+        state.won = false;
+        state.usedAutoSolve = false;
+        state.flyingDisc = null;
+        state.bounceEffect = null;
+        state.shakeEffect = null;
+        state.hintMove = null;
+
+        winModal.classList.remove('open');
+        showToast('Selecione a haste A para levantar o disco do topo');
+        updateHUD();
+      }
+
+      function startTimerIfNeeded() {
+        if (state.timerRunning || state.won) return;
+        state.timerRunning = true;
+        state.timerInterval = setInterval(() => {
+          state.elapsedSec++;
+          timerDisplay.textContent = formatTime(state.elapsedSec);
+        }, 1000);
+      }
+
+      function stopTimer() {
+        state.timerRunning = false;
+        if (state.timerInterval) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+        }
+      }
+
+      function updateHUD() {
+        const minMoves = (1 << state.numDiscs) - 1;
+        movesDisplay.textContent = `${state.moves} / ${minMoves}`;
+        movesDisplay.className = 'stat-value' + (
+          state.moves === 0 ? '' : (state.moves <= minMoves ? ' perfect' : ' over')
+        );
+
+        timerDisplay.textContent = formatTime(state.elapsedSec);
+
+        const rec = loadRecord(state.numDiscs);
+        recordDisplay.textContent = rec ? `${rec.moves} mov (${formatTime(rec.seconds)})` : '—';
+
+        undoBtn.disabled = state.history.length === 0 || !!state.flyingDisc || state.autoSolving || state.won;
+        hintBtn.disabled = !!state.flyingDisc || state.autoSolving || state.won;
+
+        if (state.autoSolving) {
+          autoBtn.textContent = state.autoPaused ? '▶ Continuar' : '⏸ Pausar';
+        } else {
+          autoBtn.textContent = '▶ Resolver';
+          autoBtn.disabled = state.won;
+        }
+
+        pegBtns.forEach((btn, idx) => {
+          btn.classList.toggle('selected', state.selectedPeg === idx);
+          btn.classList.toggle('hint-target', state.hintMove && (state.hintMove.from === idx || state.hintMove.to === idx));
+        });
+      }
+
+      function canPlaceOnPeg(discSize, targetPeg) {
+        const pile = state.pegs[targetPeg];
+        if (pile.length === 0) return true;
+        return pile[pile.length - 1] > discSize;
+      }
+
+      function handlePegInteraction(pegIdx) {
+        if (state.won || state.flyingDisc) return;
+        if (state.autoSolving) {
+          stopAutoSolve();
+          showToast('Resolução automática interrompida');
+        }
+
+        sfx.unlock();
+
+        // Caso 1: Nenhum pino selecionado ainda -> tenta levantar o disco do topo
+        if (state.selectedPeg === null) {
+          if (state.pegs[pegIdx].length === 0) {
+            sfx.playInvalid();
+            state.shakeEffect = { peg: pegIdx, time: 0, duration: 0.3 };
+            showToast(`A haste ${['A', 'B', 'C'][pegIdx]} está vazia!`, 'error');
+            return;
+          }
+          state.selectedPeg = pegIdx;
+          const topDisc = state.pegs[pegIdx][state.pegs[pegIdx].length - 1];
+          sfx.playPickup(topDisc, state.numDiscs);
+          showToast(`Disco ${topDisc} selecionado — escolha a haste de destino`);
+          updateHUD();
+          return;
+        }
+
+        // Caso 2: Clicou no mesmo pino -> pousa o disco de volta
+        if (state.selectedPeg === pegIdx) {
+          const topDisc = state.pegs[pegIdx][state.pegs[pegIdx].length - 1];
+          state.selectedPeg = null;
+          sfx.playDrop(topDisc, state.numDiscs);
+          state.bounceEffect = { peg: pegIdx, disc: topDisc, time: 0, duration: 0.25 };
+          showToast('Disco devolvido à haste');
+          updateHUD();
+          return;
+        }
+
+        // Caso 3: Tentando mover do pino selecionado para targetPeg
+        const fromPeg = state.selectedPeg;
+        const movingDisc = state.pegs[fromPeg][state.pegs[fromPeg].length - 1];
+
+        if (!canPlaceOnPeg(movingDisc, pegIdx)) {
+          sfx.playInvalid();
+          state.shakeEffect = { peg: pegIdx, time: 0, duration: 0.36 };
+          const blocker = state.pegs[pegIdx][state.pegs[pegIdx].length - 1];
+          showToast(`Inválido: disco ${movingDisc} é maior que o disco ${blocker}!`, 'error');
+          return;
+        }
+
+        executeAnimatedMove(fromPeg, pegIdx, true);
+      }
+
+      function executeAnimatedMove(fromPeg, toPeg, recordInHistory = true, onDone = null) {
+        const disc = state.pegs[fromPeg].pop();
+        state.selectedPeg = null;
+        state.hintMove = null;
+        startTimerIfNeeded();
+
+        state.flyingDisc = {
+          disc,
+          fromPeg,
+          toPeg,
+          progress: 0,
+          duration: state.autoSolving ? Math.max(0.24, 0.48 - state.numDiscs * 0.025) : 0.38,
+          onComplete: () => {
+            state.pegs[toPeg].push(disc);
+            if (recordInHistory) {
+              state.moves++;
+              state.history.push({ from: fromPeg, to: toPeg, disc });
+            }
+            sfx.playDrop(disc, state.numDiscs);
+            state.bounceEffect = { peg: toPeg, disc, time: 0, duration: 0.28 };
+            state.flyingDisc = null;
+            updateHUD();
+            checkVictory();
+            if (onDone) onDone();
+          }
+        };
+        updateHUD();
+      }
+
+      function undoMove() {
+        if (state.history.length === 0 || state.flyingDisc || state.autoSolving || state.won) return;
+        const last = state.history.pop();
+        state.selectedPeg = null;
+        state.hintMove = null;
+
+        const disc = state.pegs[last.to].pop();
+        state.flyingDisc = {
+          disc,
+          fromPeg: last.to,
+          toPeg: last.from,
+          progress: 0,
+          duration: 0.28,
+          onComplete: () => {
+            state.pegs[last.from].push(disc);
+            state.moves = Math.max(0, state.moves - 1);
+            sfx.playDrop(disc, state.numDiscs);
+            state.bounceEffect = { peg: last.from, disc, time: 0, duration: 0.22 };
+            state.flyingDisc = null;
+            showToast('Movimento desfeito');
+            updateHUD();
+          }
+        };
+        updateHUD();
+      }
+
+      function triggerHint() {
+        if (state.flyingDisc || state.autoSolving || state.won) return;
+        sfx.unlock();
+
+        // Considera o estado completo (incluindo disco atualmente levitando)
+        const snapshot = state.pegs.map(p => [...p]);
+        const plan = computeOptimalMovesFromCurrentState(snapshot, state.numDiscs, 2);
+        if (plan.length === 0) return;
+
+        const nextStep = plan[0];
+        const pegNames = ['A', 'B', 'C'];
+        state.hintMove = { from: nextStep.from, to: nextStep.to };
+        state.selectedPeg = nextStep.from;
+        sfx.playPickup(nextStep.disc, state.numDiscs);
+        showToast(
+          `Dica ótima: mova o disco ${nextStep.disc} da haste ${pegNames[nextStep.from]} para ${pegNames[nextStep.to]}`,
+          'hint'
+        );
+        updateHUD();
+      }
+
+      // =========================================================================
+      // 7. AUTO-SOLVER ANIMADO COM PAUSA
+      // =========================================================================
+      function toggleAutoSolve() {
+        if (state.won) return;
+        sfx.unlock();
+
+        if (state.autoSolving) {
+          state.autoPaused = !state.autoPaused;
+          showToast(state.autoPaused ? 'Resolução automática pausada' : 'Resolvendo torre...');
+          updateHUD();
+          if (!state.autoPaused && !state.flyingDisc) {
+            stepAutoSolve();
+          }
+          return;
+        }
+
+        // Inicia Auto-Solver a partir do estado atual
+        state.selectedPeg = null;
+        state.hintMove = null;
+        const snapshot = state.pegs.map(p => [...p]);
+        state.autoQueue = computeOptimalMovesFromCurrentState(snapshot, state.numDiscs, 2);
+
+        if (state.autoQueue.length === 0) return;
+
+        state.autoSolving = true;
+        state.autoPaused = false;
+        state.usedAutoSolve = true;
+        showToast(`Resolvendo automaticamente (${state.autoQueue.length} passos)...`);
+        updateHUD();
+        stepAutoSolve();
+      }
+
+      function stepAutoSolve() {
+        if (!state.autoSolving || state.autoPaused || state.won) return;
+        if (state.autoQueue.length === 0) {
+          stopAutoSolve();
+          return;
+        }
+        const move = state.autoQueue.shift();
+        executeAnimatedMove(move.from, move.to, true, () => {
+          if (state.autoSolving && !state.autoPaused && !state.won) {
+            setTimeout(stepAutoSolve, 55);
+          }
+        });
+      }
+
+      function stopAutoSolve() {
+        state.autoSolving = false;
+        state.autoPaused = false;
+        state.autoQueue = [];
+        updateHUD();
+      }
+
+      function checkVictory() {
+        if (state.pegs[2].length === state.numDiscs) {
+          state.won = true;
+          stopAutoSolve();
+          stopTimer();
+
+          const minMoves = (1 << state.numDiscs) - 1;
+          const isPerfect = state.moves === minMoves;
+          let isNewRecord = false;
+
+          if (!state.usedAutoSolve) {
+            isNewRecord = saveRecord(state.numDiscs, state.moves, state.elapsedSec);
+          }
+
+          sfx.playWin(isPerfect);
+          updateHUD();
+
+          winMoves.textContent = state.moves;
+          winMin.textContent = minMoves;
+          winTime.textContent = formatTime(state.elapsedSec);
+          perfectBadge.style.display = isPerfect ? 'inline-block' : 'none';
+
+          if (state.usedAutoSolve) {
+            winEmoji.textContent = '🤖';
+            winTitle.textContent = 'Demonstração Concluída!';
+            winSubtitle.textContent = `A solução ótima em ${minMoves} movimentos foi executada.`;
+          } else if (isPerfect) {
+            winEmoji.textContent = '👑';
+            winTitle.textContent = isNewRecord ? 'Novo Recorde Perfeito!' : 'Perfeição Matemática!';
+            winSubtitle.textContent = `Você resolveu com ${state.numDiscs} discos no número mínimo exato de ${minMoves} movimentos!`;
+          } else {
+            winEmoji.textContent = '🏆';
+            winTitle.textContent = isNewRecord ? 'Novo Recorde Pessoal!' : 'Torre Concluída!';
+            winSubtitle.textContent = `Desafio de ${state.numDiscs} discos finalizado. Tente alcançar ${minMoves} movimentos!`;
+          }
+
+          modalNextBtn.style.display = state.numDiscs < 8 ? 'block' : 'none';
+
+          setTimeout(() => {
+            winModal.classList.add('open');
+          }, 320);
+        }
+      }
+
+      // =========================================================================
+      // 8. MOTOR DE RENDERIZAÇÃO 3D EM PERSPECTIVA (CANVAS HIGH-DPI)
+      // =========================================================================
+      let width = 800;
+      let height = 500;
+      let dpr = 1;
+
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        width = Math.max(300, rect.width);
+        height = Math.max(200, rect.height);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // Projeta ponto 3D (x, y, z) no espaço da tela 2D
+      // Sistema: X = horizontal (-left, +right), Y = altura (+para cima), Z = profundidade (+frente, -fundo)
+      function project3D(x, y, z) {
+        // Rotação orbital ao redor de Y (Yaw)
+        const cosY = Math.cos(state.camYaw);
+        const sinY = Math.sin(state.camYaw);
+        const rx = x * cosY - z * sinY;
+        const rz1 = x * sinY + z * cosY;
+
+        // Inclinação da câmera ao redor de X (Pitch)
+        const cosP = Math.cos(state.camPitch);
+        const sinP = Math.sin(state.camPitch);
+        const ry = y * cosP - rz1 * sinP;
+        const rz = y * sinP + rz1 * cosP;
+
+        const fov = 760;
+        const camDist = 660;
+        const scale = fov / Math.max(140, camDist - rz);
+
+        // Escala adaptativa ao tamanho da tela
+        const worldScale = Math.min(width / 540, height / 360) * 1.06;
+
+        return {
+          x: width * 0.5 + rx * scale * worldScale,
+          y: height * 0.65 - ry * scale * worldScale,
+          scale: scale * worldScale,
+          depth: rz
+        };
+      }
+
+      // Métricas geométricas do mundo 3D
+      const WORLD = {
+        pegSpacing: 155,
+        pegHeight: 162,
+        pegRadius: 9,
+        baseWidth: 470,
+        baseDepth: 156,
+        baseHeight: 22,
+        discHeight: 16.5,
+        minDiscRadius: 23,
+        maxDiscRadius: 68
+      };
+
+      function getDiscRadius(discSize) {
+        if (state.numDiscs <= 1) return WORLD.maxDiscRadius;
+        const t = (discSize - 1) / (state.numDiscs - 1);
+        return WORLD.minDiscRadius + t * (WORLD.maxDiscRadius - WORLD.minDiscRadius);
+      }
+
+      function getPegX(pegIdx) {
+        return (pegIdx - 1) * WORLD.pegSpacing;
+      }
+
+      // Desenha a sombra suave e o tabuleiro chanfrado 3D
+      function drawBase3D(isNeon) {
+        const hw = WORLD.baseWidth * 0.5;
+        const hd = WORLD.baseDepth * 0.5;
+        const bevel = 7;
+        const yBot = -WORLD.baseHeight;
+        const yTop = 0;
+
+        // 1. Sombra projetada no chão
+        const sCorners = [
+          project3D(-hw - 14, yBot - 1, -hd - 10),
+          project3D(hw + 14, yBot - 1, -hd - 10),
+          project3D(hw + 18, yBot - 1, hd + 18),
+          project3D(-hw - 18, yBot - 1, hd + 18)
+        ];
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(sCorners[0].x, sCorners[0].y);
+        for (let i = 1; i < 4; i++) ctx.lineTo(sCorners[i].x, sCorners[i].y);
+        ctx.closePath();
+        ctx.fillStyle = isNeon ? 'rgba(0, 0, 0, 0.55)' : 'rgba(44, 30, 22, 0.22)';
+        ctx.filter = 'blur(8px)';
+        ctx.fill();
+        ctx.restore();
+
+        // Pontos inferiores e superiores (chanfrados)
+        const bFL = project3D(-hw, yBot, hd);
+        const bFR = project3D(hw, yBot, hd);
+        const bBR = project3D(hw, yBot, -hd);
+        const bBL = project3D(-hw, yBot, -hd);
+
+        const tFL = project3D(-hw + bevel, yTop, hd - bevel);
+        const tFR = project3D(hw - bevel, yTop, hd - bevel);
+        const tBR = project3D(hw - bevel, yTop, -hd + bevel);
+        const tBL = project3D(-hw + bevel, yTop, -hd + bevel);
+
+        // Face lateral esquerda ou direita (conforme rotação Yaw)
+        if (state.camYaw < -0.02) {
+          drawQuad([bFR, bBR, tBR, tFR], isNeon ? '#111827' : '#5c3a21');
+        } else if (state.camYaw > 0.02) {
+          drawQuad([bBL, bFL, tFL, tBL], isNeon ? '#111827' : '#5c3a21');
+        }
+
+        // Face frontal chanfrada
+        const frontGrad = ctx.createLinearGradient(0, tFL.y, 0, bFL.y);
+        if (isNeon) {
+          frontGrad.addColorStop(0, '#1e293b');
+          frontGrad.addColorStop(1, '#0f172a');
+        } else {
+          frontGrad.addColorStop(0, '#8b5a2b');
+          frontGrad.addColorStop(1, '#5c3a21');
+        }
+        drawQuad([bFL, bFR, tFR, tFL], frontGrad);
+
+        // Tampo superior da base
+        const topGrad = ctx.createLinearGradient(tBL.x, tBL.y, tFR.x, tFR.y);
+        if (isNeon) {
+          topGrad.addColorStop(0, '#1e293b');
+          topGrad.addColorStop(0.5, '#273549');
+          topGrad.addColorStop(1, '#172033');
+        } else {
+          topGrad.addColorStop(0, '#c89666');
+          topGrad.addColorStop(0.5, '#b6804c');
+          topGrad.addColorStop(1, '#9c6838');
+        }
+        drawQuad([tBL, tBR, tFR, tFL], topGrad);
+
+        // Veios sutis de madeira ou grade neon no tampo
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(tBL.x, tBL.y);
+        ctx.lineTo(tBR.x, tBR.y);
+        ctx.lineTo(tFR.x, tFR.y);
+        ctx.lineTo(tFL.x, tFL.y);
+        ctx.closePath();
+        ctx.clip();
+
+        if (isNeon) {
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+          ctx.lineWidth = 1;
+          for (let gx = -hw; gx <= hw; gx += 32) {
+            const p1 = project3D(gx, yTop, -hd);
+            const p2 = project3D(gx, yTop, hd);
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+          }
+          // Borda luminosa neon
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        } else {
+          ctx.strokeStyle = 'rgba(72, 42, 18, 0.14)';
+          ctx.lineWidth = 1.5;
+          for (let gz = -hd + 14; gz < hd; gz += 16) {
+            const p1 = project3D(-hw, yTop, gz);
+            const p2 = project3D(hw, yTop, gz);
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.quadraticCurveTo((p1.x + p2.x) * 0.5, (p1.y + p2.y) * 0.5 + 3, p2.x, p2.y);
+            ctx.stroke();
+          }
+          ctx.strokeStyle = 'rgba(255, 235, 205, 0.35)';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Placas de identificação A, B, C na face frontal da base
+        const labels = ['A', 'B', 'C'];
+        for (let i = 0; i < 3; i++) {
+          const px = getPegX(i);
+          const lblPos = project3D(px, -WORLD.baseHeight * 0.52, hd - bevel * 0.4);
+          const isSelected = state.selectedPeg === i;
+          const isHint = state.hintMove && (state.hintMove.from === i || state.hintMove.to === i);
+
+          ctx.save();
+          ctx.font = `800 ${Math.max(11, Math.round(13 * lblPos.scale))}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = isSelected
+            ? (isNeon ? '#38bdf8' : '#fef08a')
+            : isHint
+              ? '#34d399'
+              : (isNeon ? 'rgba(226, 232, 240, 0.8)' : 'rgba(255, 248, 235, 0.85)');
+          ctx.fillText(labels[i], lblPos.x, lblPos.y);
+          ctx.restore();
+        }
+      }
+
+      function drawQuad(pts, fillStyle) {
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.closePath();
+        ctx.fillStyle = fillStyle;
+        ctx.fill();
+      }
+
+      // Desenha um pino vertical cilíndrico com sombra na base e topo arredondado
+      function drawPeg3D(pegIdx, shakeOffsetX, isNeon) {
+        const px = getPegX(pegIdx) + shakeOffsetX;
+        const isSelected = state.selectedPeg === pegIdx;
+        const isHovered = state.hoverPeg === pegIdx;
+        const isHint = state.hintMove && (state.hintMove.from === pegIdx || state.hintMove.to === pegIdx);
+
+        const bot = project3D(px, 0, 0);
+        const top = project3D(px, WORLD.pegHeight, 0);
+        const rBot = WORLD.pegRadius * bot.scale;
+        const rTop = WORLD.pegRadius * top.scale;
+        const tiltRatio = Math.sin(state.camPitch);
+
+        // Colarinho / encaixe na base
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(bot.x, bot.y, rBot * 1.55, rBot * 1.55 * tiltRatio, 0, 0, Math.PI * 2);
+        ctx.fillStyle = isSelected
+          ? (isNeon ? 'rgba(56, 189, 248, 0.45)' : 'rgba(245, 158, 11, 0.45)')
+          : isHint
+            ? 'rgba(16, 185, 129, 0.45)'
+            : (isNeon ? 'rgba(15, 23, 42, 0.75)' : 'rgba(60, 35, 15, 0.45)');
+        ctx.fill();
+
+        // Corpo cilíndrico do pino
+        const grad = ctx.createLinearGradient(bot.x - rBot, 0, bot.x + rBot, 0);
+        if (isNeon) {
+          if (isSelected || isHovered) {
+            grad.addColorStop(0, '#0284c7');
+            grad.addColorStop(0.35, '#7dd3fc');
+            grad.addColorStop(1, '#0369a1');
+          } else {
+            grad.addColorStop(0, '#334155');
+            grad.addColorStop(0.35, '#94a3b8');
+            grad.addColorStop(1, '#1e293b');
+          }
+        } else {
+          if (isSelected || isHovered) {
+            grad.addColorStop(0, '#92400e');
+            grad.addColorStop(0.35, '#fcd34d');
+            grad.addColorStop(1, '#78350f');
+          } else {
+            grad.addColorStop(0, '#6b4226');
+            grad.addColorStop(0.35, '#d4a373');
+            grad.addColorStop(1, '#4a2c18');
+          }
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(bot.x - rBot, bot.y);
+        ctx.lineTo(top.x - rTop, top.y);
+        ctx.arc(top.x, top.y, rTop, Math.PI, 0, false);
+        ctx.lineTo(bot.x + rBot, bot.y);
+        ctx.ellipse(bot.x, bot.y, rBot, rBot * tiltRatio, 0, 0, Math.PI, false);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Brilho no topo semiesférico
+        ctx.beginPath();
+        ctx.arc(top.x - rTop * 0.25, top.y - rTop * 0.2, rTop * 0.35, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Desenha um disco 3D volumétrico em duas passagens (traseira e frontal)
+      // para que o pino atravesse realisticamente pelo furo central!
+      function drawDiscHalf3D(x, y, z, discSize, half, isNeon, alpha = 1, isGhost = false) {
+        const palette = isNeon ? DISC_COLORS_NEON : DISC_COLORS_WOOD;
+        const col = palette[(discSize - 1) % palette.length];
+        const outerR = getDiscRadius(discSize);
+        const holeR = WORLD.pegRadius + 2.2;
+        const h = WORLD.discHeight;
+
+        const pBot = project3D(x, y, z);
+        const pTop = project3D(x, y + h, z);
+        const tilt = Math.sin(state.camPitch);
+
+        const rxBot = outerR * pBot.scale;
+        const ryBot = rxBot * tilt;
+        const rxTop = outerR * pTop.scale;
+        const ryTop = rxTop * tilt;
+
+        const hRxTop = holeR * pTop.scale;
+        const hRyTop = hRxTop * tilt;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        if (half === 'back') {
+          // METADE TRASEIRA DO DISCO (desenhada ANTES do pino)
+          // 1. Parte traseira do tampo superior (ângulo PI até 2*PI) com recorte do furo central
+          ctx.beginPath();
+          ctx.ellipse(pTop.x, pTop.y, rxTop, ryTop, 0, Math.PI, Math.PI * 2, false);
+          ctx.ellipse(pTop.x, pTop.y, hRxTop, hRyTop, 0, Math.PI * 2, Math.PI, true);
+          ctx.closePath();
+
+          if (isGhost) {
+            ctx.fillStyle = isNeon ? 'rgba(56, 189, 248, 0.25)' : 'rgba(180, 83, 9, 0.25)';
+          } else {
+            const topGrad = ctx.createLinearGradient(pTop.x - rxTop, pTop.y - ryTop, pTop.x + rxTop, pTop.y + ryTop);
+            topGrad.addColorStop(0, col.rim);
+            topGrad.addColorStop(0.5, col.top);
+            topGrad.addColorStop(1, col.mid);
+            ctx.fillStyle = topGrad;
+          }
+          ctx.fill();
+
+          // Parede interna traseira do furo (sombra dentro do anel)
+          if (!isGhost) {
+            ctx.beginPath();
+            ctx.ellipse(pTop.x, pTop.y, hRxTop, hRyTop, 0, Math.PI, Math.PI * 2, false);
+            ctx.strokeStyle = col.dark;
+            ctx.lineWidth = Math.max(1.5, 2.2 * pTop.scale);
+            ctx.stroke();
+          }
+        } else {
+          // METADE FRONTAL DO DISCO (desenhada DEPOIS do pino)
+          // 1. Parede lateral cilíndrica frontal (0 até PI)
+          ctx.beginPath();
+          ctx.moveTo(pTop.x - rxTop, pTop.y);
+          ctx.lineTo(pBot.x - rxBot, pBot.y);
+          ctx.ellipse(pBot.x, pBot.y, rxBot, ryBot, 0, Math.PI, 0, true);
+          ctx.lineTo(pTop.x + rxTop, pTop.y);
+          ctx.ellipse(pTop.x, pTop.y, rxTop, ryTop, 0, 0, Math.PI, false);
+          ctx.closePath();
+
+          if (isGhost) {
+            ctx.fillStyle = isNeon ? 'rgba(56, 189, 248, 0.22)' : 'rgba(180, 83, 9, 0.22)';
+          } else {
+            const sideGrad = ctx.createLinearGradient(pBot.x - rxBot, 0, pBot.x + rxBot, 0);
+            sideGrad.addColorStop(0, col.dark);
+            sideGrad.addColorStop(0.28, col.top);
+            sideGrad.addColorStop(0.55, col.mid);
+            sideGrad.addColorStop(1, col.dark);
+            ctx.fillStyle = sideGrad;
+          }
+          ctx.fill();
+
+          // 2. Parte frontal do tampo superior (0 até PI) com recorte do furo central
+          ctx.beginPath();
+          ctx.ellipse(pTop.x, pTop.y, rxTop, ryTop, 0, 0, Math.PI, false);
+          ctx.ellipse(pTop.x, pTop.y, hRxTop, hRyTop, 0, Math.PI, 0, true);
+          ctx.closePath();
+
+          if (isGhost) {
+            ctx.fillStyle = isNeon ? 'rgba(56, 189, 248, 0.32)' : 'rgba(180, 83, 9, 0.32)';
+          } else {
+            const topGrad = ctx.createLinearGradient(pTop.x - rxTop, pTop.y - ryTop, pTop.x + rxTop, pTop.y + ryTop);
+            topGrad.addColorStop(0, col.rim);
+            topGrad.addColorStop(0.45, col.top);
+            topGrad.addColorStop(1, col.mid);
+            ctx.fillStyle = topGrad;
+          }
+          ctx.fill();
+
+          // 3. Realce especular na borda frontal chanfrada e no contorno do furo
+          if (!isGhost) {
+            ctx.beginPath();
+            ctx.ellipse(pTop.x, pTop.y, rxTop, ryTop, 0, 0.08, Math.PI - 0.08, false);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+            ctx.lineWidth = Math.max(1.2, 1.8 * pTop.scale);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.ellipse(pTop.x, pTop.y, hRxTop, hRyTop, 0, 0, Math.PI, false);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.lineWidth = Math.max(1, 1.4 * pTop.scale);
+            ctx.stroke();
+
+            // Número discreto na face frontal do disco
+            const frontY = (pTop.y + pBot.y) * 0.5 + ryTop * 0.68;
+            ctx.font = `800 ${Math.max(9, Math.round(10.5 * pBot.scale))}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+            ctx.fillText(String(discSize), pBot.x, frontY);
+          } else {
+            ctx.strokeStyle = isNeon ? '#38bdf8' : '#b45309';
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 9. LOOP PRINCIPAL DE ANIMAÇÃO (60 FPS)
+      // =========================================================================
+      let lastFrameTime = performance.now();
+
+      function renderLoop(now) {
+        const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+
+        // Interpolação suave da câmera
+        state.camYaw += (state.targetYaw - state.camYaw) * Math.min(1, dt * 10);
+        state.camPitch += (state.targetPitch - state.camPitch) * Math.min(1, dt * 10);
+
+        // Atualiza efeitos temporais
+        if (state.flyingDisc) {
+          state.flyingDisc.progress += dt / state.flyingDisc.duration;
+          if (state.flyingDisc.progress >= 1) {
+            state.flyingDisc.progress = 1;
+            const cb = state.flyingDisc.onComplete;
+            if (cb) cb();
+          }
+        }
+
+        if (state.bounceEffect) {
+          state.bounceEffect.time += dt;
+          if (state.bounceEffect.time >= state.bounceEffect.duration) {
+            state.bounceEffect = null;
+          }
+        }
+
+        if (state.shakeEffect) {
+          state.shakeEffect.time += dt;
+          if (state.shakeEffect.time >= state.shakeEffect.duration) {
+            state.shakeEffect = null;
+          }
+        }
+
+        drawScene(now / 1000);
+        requestAnimationFrame(renderLoop);
+      }
+
+      function drawScene(elapsedTotal) {
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, width, height);
+
+        const isNeon = state.theme === 'neon';
+
+        // Fundo sutil de iluminação radial no palco
+        const bgGrad = ctx.createRadialGradient(
+          width * 0.5, height * 0.42, 20,
+          width * 0.5, height * 0.5, Math.max(width, height) * 0.72
+        );
+        if (isNeon) {
+          bgGrad.addColorStop(0, 'rgba(14, 165, 233, 0.12)');
+          bgGrad.addColorStop(1, 'rgba(9, 13, 22, 0)');
+        } else {
+          bgGrad.addColorStop(0, 'rgba(255, 251, 235, 0.65)');
+          bgGrad.addColorStop(1, 'rgba(226, 214, 195, 0)');
+        }
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        // 1. Base retangular chanfrada
+        drawBase3D(isNeon);
+
+        // Ordena os 3 pinos da esquerda para a direita ou por profundidade conforme Yaw
+        const pegOrder = [0, 1, 2].sort((a, b) => {
+          const za = getPegX(a) * Math.sin(state.camYaw);
+          const zb = getPegX(b) * Math.sin(state.camYaw);
+          return za - zb;
+        });
+
+        // 2. Renderiza cada pino com o sanduíche realista:
+        //    [Metades Traseiras dos Discos] -> [Pino Cilíndrico] -> [Metades Frontais dos Discos]
+        for (const pegIdx of pegOrder) {
+          let shakeX = 0;
+          if (state.shakeEffect && state.shakeEffect.peg === pegIdx) {
+            const p = state.shakeEffect.time / state.shakeEffect.duration;
+            shakeX = Math.sin(p * Math.PI * 6) * 7 * (1 - p);
+          }
+
+          const pile = state.pegs[pegIdx];
+          const discItems = [];
+
+          for (let level = 0; level < pile.length; level++) {
+            const discSize = pile[level];
+            const isTop = level === pile.length - 1;
+            const isLevitating = isTop && state.selectedPeg === pegIdx && !state.flyingDisc;
+
+            let yPos = level * WORLD.discHeight;
+            let xPos = getPegX(pegIdx) + shakeX;
+
+            if (isLevitating) {
+              // Levita suavemente acima do topo do pino
+              yPos = WORLD.pegHeight + 22 + Math.sin(elapsedTotal * 5) * 4;
+            } else if (
+              state.bounceEffect &&
+              state.bounceEffect.peg === pegIdx &&
+              state.bounceEffect.disc === discSize
+            ) {
+              // Leve amortecimento/rebote ao pousar
+              const bp = state.bounceEffect.time / state.bounceEffect.duration;
+              yPos += Math.sin(bp * Math.PI) * 5 * (1 - bp);
+            }
+
+            discItems.push({ x: xPos, y: yPos, z: 0, discSize, isGhost: false, alpha: 1 });
+          }
+
+          // Pré-visualização fantasma sutil no destino ao passar o mouse
+          if (
+            state.selectedPeg !== null &&
+            state.selectedPeg !== pegIdx &&
+            state.hoverPeg === pegIdx &&
+            !state.flyingDisc
+          ) {
+            const movingDisc = state.pegs[state.selectedPeg][state.pegs[state.selectedPeg].length - 1];
+            if (canPlaceOnPeg(movingDisc, pegIdx)) {
+              const ghostY = pile.length * WORLD.discHeight;
+              discItems.push({
+                x: getPegX(pegIdx),
+                y: ghostY,
+                z: 0,
+                discSize: movingDisc,
+                isGhost: true,
+                alpha: 0.72
+              });
+            }
+          }
+
+          // Passagem A: Metades traseiras de baixo para cima
+          for (const item of discItems) {
+            drawDiscHalf3D(item.x, item.y, item.z, item.discSize, 'back', isNeon, item.alpha, item.isGhost);
+          }
+
+          // Passagem B: O pino cilíndrico passa por dentro dos discos!
+          drawPeg3D(pegIdx, shakeX, isNeon);
+
+          // Passagem C: Metades frontais de baixo para cima
+          for (const item of discItems) {
+            drawDiscHalf3D(item.x, item.y, item.z, item.discSize, 'front', isNeon, item.alpha, item.isGhost);
+          }
+        }
+
+        // 3. Disco em voo parabólico suave entre pinos (acima da altura dos pinos)
+        if (state.flyingDisc) {
+          const fd = state.flyingDisc;
+          const t = fd.progress;
+          // Easing suave (easeInOutCubic)
+          const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+          const startX = getPegX(fd.fromPeg);
+          const endX = getPegX(fd.toPeg);
+          const startY = WORLD.pegHeight + 22;
+          const endY = state.pegs[fd.toPeg].length * WORLD.discHeight;
+          const apexY = WORLD.pegHeight + 46;
+
+          const currX = startX + (endX - startX) * ease;
+          // Arco que garante altura segura acima dos pinos durante a travessia
+          const baseLinearY = startY + (endY - startY) * ease;
+          const arcLift = Math.sin(ease * Math.PI) * (apexY - Math.min(startY, endY) * 0.65);
+          const currY = Math.max(baseLinearY + arcLift * 0.45, Math.sin(ease * Math.PI) * apexY);
+
+          drawDiscHalf3D(currX, currY, 0, fd.disc, 'back', isNeon, 1, false);
+          drawDiscHalf3D(currX, currY, 0, fd.disc, 'front', isNeon, 1, false);
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 10. DETECÇÃO DE CLIQUE / TOQUE / ARRASTO NO CANVAS 3D
+      // =========================================================================
+      function hitTestPeg(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const sx = clientX - rect.left;
+        const sy = clientY - rect.top;
+
+        let closestPeg = null;
+        let bestDist = Infinity;
+
+        for (let i = 0; i < 3; i++) {
+          const px = getPegX(i);
+          const bot = project3D(px, -10, 0);
+          const top = project3D(px, WORLD.pegHeight + 25, 0);
+
+          // Distância horizontal até a coluna do pino e faixa vertical válida
+          const dx = Math.abs(sx - (bot.x + top.x) * 0.5);
+          const minY = Math.min(top.y, bot.y) - 35;
+          const maxY = Math.max(top.y, bot.y) + 35;
+          const hitRadius = Math.max(46, WORLD.maxDiscRadius * bot.scale * 1.18);
+
+          if (sy >= minY && sy <= maxY && dx <= hitRadius && dx < bestDist) {
+            bestDist = dx;
+            closestPeg = i;
+          }
+        }
+        return closestPeg;
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        sfx.unlock();
+        canvas.setPointerCapture(e.pointerId);
+
+        const hitPeg = hitTestPeg(e.clientX, e.clientY);
+        state.pointer.down = true;
+        state.pointer.startX = e.clientX;
+        state.pointer.startY = e.clientY;
+        state.pointer.currX = e.clientX;
+        state.pointer.currY = e.clientY;
+        state.pointer.startYaw = state.targetYaw;
+        state.pointer.startPitch = state.targetPitch;
+        state.pointer.moved = false;
+
+        if (hitPeg !== null && !state.flyingDisc && !state.won) {
+          state.pointer.mode = 'peg';
+          state.pointer.dragPeg = hitPeg;
+        } else {
+          state.pointer.mode = 'camera';
+          state.pointer.dragPeg = null;
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const hitPeg = hitTestPeg(e.clientX, e.clientY);
+        state.hoverPeg = hitPeg;
+
+        if (!state.pointer.down) return;
+
+        const dx = e.clientX - state.pointer.startX;
+        const dy = e.clientY - state.pointer.startY;
+        if (Math.hypot(dx, dy) > 8) {
+          state.pointer.moved = true;
+        }
+
+        if (state.pointer.mode === 'camera') {
+          state.targetYaw = Math.max(-0.58, Math.min(0.58, state.pointer.startYaw + dx * 0.0045));
+          state.targetPitch = Math.max(0.28, Math.min(0.74, state.pointer.startPitch + dy * 0.0035));
+        } else if (state.pointer.mode === 'peg' && state.pointer.moved) {
+          // Se arrastou a partir de um pino com discos, seleciona-o automaticamente
+          const origin = state.pointer.dragPeg;
+          if (origin !== null && state.selectedPeg === null && state.pegs[origin].length > 0) {
+            handlePegInteraction(origin);
+          }
+        }
+      });
+
+      canvas.addEventListener('pointerup', (e) => {
+        if (!state.pointer.down) return;
+        const wasMoved = state.pointer.moved;
+        const mode = state.pointer.mode;
+        const originPeg = state.pointer.dragPeg;
+        const releasePeg = hitTestPeg(e.clientX, e.clientY);
+
+        state.pointer.down = false;
+        state.pointer.mode = null;
+        state.pointer.dragPeg = null;
+
+        if (mode === 'peg') {
+          if (!wasMoved && originPeg !== null) {
+            // Clique/toque limpo no pino
+            handlePegInteraction(originPeg);
+          } else if (wasMoved && releasePeg !== null && releasePeg !== state.selectedPeg && state.selectedPeg !== null) {
+            // Soltou o arrasto sobre outro pino
+            handlePegInteraction(releasePeg);
+          }
+        }
+      });
+
+      canvas.addEventListener('pointerleave', () => {
+        state.hoverPeg = null;
+      });
+
+      // =========================================================================
+      // 11. EVENTOS DE INTERFACE, CÂMERA E TECLADO
+      // =========================================================================
+      discSelect.addEventListener('change', (e) => {
+        const n = parseInt(e.target.value, 10);
+        initGame(n);
+      });
+
+      themeBtn.addEventListener('click', () => {
+        state.theme = state.theme === 'wood' ? 'neon' : 'wood';
+        document.documentElement.setAttribute('data-theme', state.theme === 'neon' ? 'neon' : '');
+        themeIcon.textContent = state.theme === 'neon' ? '🌌' : '🪵';
+        themeLabel.textContent = state.theme === 'neon' ? 'Neon' : 'Madeira';
+      });
+
+      soundBtn.addEventListener('click', () => {
+        sfx.enabled = !sfx.enabled;
+        soundBtn.textContent = sfx.enabled ? '🔊' : '🔇';
+        if (sfx.enabled) sfx.playPickup(2, 4);
+      });
+
+      resetBtn.addEventListener('click', () => initGame(state.numDiscs));
+      undoBtn.addEventListener('click', undoMove);
+      hintBtn.addEventListener('click', triggerHint);
+      autoBtn.addEventListener('click', toggleAutoSolve);
+
+      pegBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.dataset.peg, 10);
+          handlePegInteraction(idx);
+        });
+      });
+
+      document.getElementById('camLeftBtn').addEventListener('click', () => {
+        state.targetYaw = Math.max(-0.58, state.targetYaw - 0.18);
+      });
+      document.getElementById('camRightBtn').addEventListener('click', () => {
+        state.targetYaw = Math.min(0.58, state.targetYaw + 0.18);
+      });
+      document.getElementById('camResetBtn').addEventListener('click', () => {
+        state.targetYaw = 0;
+        state.targetPitch = 0.46;
+      });
+
+      modalReplayBtn.addEventListener('click', () => initGame(state.numDiscs));
+      modalNextBtn.addEventListener('click', () => {
+        const nextN = Math.min(8, state.numDiscs + 1);
+        initGame(nextN);
+      });
+
+      // Atalhos de teclado (1/2/3 ou A/B/C para pinos, Z para desfazer, H para dica)
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'SELECT') return;
+        const key = e.key.toLowerCase();
+
+        if (key === '1' || key === 'a') {
+          handlePegInteraction(0);
+        } else if (key === '2' || key === 'b') {
+          handlePegInteraction(1);
+        } else if (key === '3' || key === 'c') {
+          handlePegInteraction(2);
+        } else if (key === 'z') {
+          undoMove();
+        } else if (key === 'h') {
+          triggerHint();
+        } else if (key === 'r') {
+          initGame(state.numDiscs);
+        } else if (key === 'arrowleft') {
+          state.targetYaw = Math.max(-0.58, state.targetYaw - 0.12);
+        } else if (key === 'arrowright') {
+          state.targetYaw = Math.min(0.58, state.targetYaw + 0.12);
+        }
+      });
+
+      // Inicializa o jogo e inicia o loop de renderização
+      initGame(4);
+      requestAnimationFrame(renderLoop);
+    })();
+  </script>
+</body>
+</html>

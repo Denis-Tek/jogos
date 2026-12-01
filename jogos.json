@@ -539,6 +539,30 @@
       }
     },
     {
+      "id": "torre-de-hanoi",
+      "titulo": "Torre de Hanói 3D",
+      "categoria": "tabuleiro",
+      "categoriaLabel": "Raciocínio & Tabuleiro",
+      "visualClass": "visual-torredehanoi",
+      "url": "./torre-de-hanoi/",
+      "thumb": "./torre-de-hanoi/thumb.svg",
+      "keywords": "torre de hanoi 3d discos pinos hastes recursivo matematica madeira cristal",
+      "descricao": "Quebra-cabeça matemático em renderização 3D volumétrica com seletor de 3 a 8 discos, temas Madeira Nobre e Cristal Neon, solucionador ótimo animado e áudio proporcional.",
+      "tags": [
+        "Canvas 3D Engine",
+        "Solver Ótimo",
+        "Single-File"
+      ],
+      "recorde": {
+        "tipo": "tempo-seg",
+        "chaves": [
+          "hanoi",
+          "torre_hanoi",
+          "torre-de-hanoi"
+        ]
+      }
+    },
+    {
       "id": "two-dots",
       "titulo": "Two Dots",
       "categoria": "puzzle",
