@@ -210,9 +210,59 @@
       border: 1px solid rgba(255, 255, 255, 0.14);
     }
 
+    .view-presets {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: rgba(15, 23, 42, 0.72);
+      padding: 0.28rem 0.42rem;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      z-index: 15;
+      max-width: calc(100% - 16px);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .view-presets::-webkit-scrollbar {
+      display: none;
+    }
+
+    .view-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 0.22rem 0.55rem;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .view-btn:hover {
+      background: var(--accent);
+      border-color: transparent;
+    }
+
+    .view-btn:active {
+      transform: scale(0.94);
+    }
+
+    .view-btn-home {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+
     .toast-banner {
       position: absolute;
-      top: 12px;
+      top: 48px;
       left: 50%;
       transform: translateX(-50%) translateY(-18px);
       background: var(--success);
@@ -363,17 +413,39 @@
 
     @media (max-width: 680px) {
       header {
-        padding: 0.45rem 0.6rem;
+        padding: 0.42rem 0.55rem;
+        gap: 0.35rem;
+      }
+      .brand {
+        gap: 0.35rem;
+      }
+      .brand-icon {
+        width: 20px;
+        height: 20px;
       }
       h1 {
-        font-size: 0.9rem;
+        font-size: 0.85rem;
+      }
+      .hud-pills {
+        gap: 0.3rem;
       }
       .hud-pill {
-        min-width: 56px;
-        padding: 0.2rem 0.4rem;
+        min-width: 52px;
+        padding: 0.18rem 0.35rem;
+      }
+      .hud-pill-label {
+        font-size: 0.52rem;
       }
       .hud-pill-val {
-        font-size: 0.78rem;
+        font-size: 0.74rem;
+      }
+      .header-actions {
+        gap: 0.25rem;
+      }
+      .icon-btn {
+        width: 30px;
+        height: 30px;
+        font-size: 0.9rem;
       }
       .action-row {
         grid-template-columns: repeat(2, 1fr);
@@ -417,7 +489,6 @@
     </div>
 
     <div class="header-actions">
-      <button id="cameraResetBtn" class="icon-btn" title="Centralizar Câmera" aria-label="Centralizar Câmera">🎯</button>
       <button id="soundToggleBtn" class="icon-btn" title="Alternar Som" aria-label="Alternar Som">🔊</button>
       <button id="themeToggleBtn" class="icon-btn" title="Alternar Tema" aria-label="Alternar Tema">☀️</button>
     </div>
@@ -425,9 +496,18 @@
 
   <!-- Viewport 3D Principal -->
   <main id="stage">
+    <div class="view-presets" aria-label="Atalhos de visualização das faces">
+      <button id="cameraResetBtn" class="view-btn view-btn-home" title="Centralizar Vista Padrão" aria-label="Centralizar Vista Padrão">🎯</button>
+      <button class="view-btn" data-view="front" title="Vista Frontal (Verde)">Frente</button>
+      <button class="view-btn" data-view="back" title="Visão Traseira (Azul)">Trás</button>
+      <button class="view-btn" data-view="top" title="Vista Superior (Branco)">Topo</button>
+      <button class="view-btn" data-view="bottom" title="Vista Inferior (Amarelo)">Base</button>
+      <button class="view-btn" data-view="left" title="Visão Esquerda (Laranja)">Esq.</button>
+      <button class="view-btn" data-view="right" title="Visão Direita (Vermelho)">Dir.</button>
+    </div>
     <div id="toastBanner" class="toast-banner" role="status">🎉 Cubo Resolvido!</div>
     <canvas id="cubeCanvas"></canvas>
-    <div class="hint-pill">Arraste no cubo para girar camadas • Arraste fora (ou 2 dedos) para orbitar em 360°</div>
+    <div class="hint-pill">Arraste no cubo para girar camadas • Arraste fora para girar a câmera</div>
   </main>
 
   <!-- Dock Inferior de Controles -->
@@ -572,7 +652,7 @@
         }
       };
 
-      // Funções auxiliares de matrizes 3x3 contínuas (câmera trackball 360°) e discretas (cubies)
+      // Funções auxiliares de matrizes 3x3 contínuas (câmera 360°) e discretas (cubies)
       function matRotX(a) {
         const c = Math.cos(a), s = Math.sin(a);
         return [
@@ -588,6 +668,18 @@
           [ c, 0, s],
           [ 0, 1, 0],
           [-s, 0, c]
+        ];
+      }
+
+      function matOrthonormalize(m) {
+        let r0 = Vec3.normalize({ x: m[0][0], y: m[0][1], z: m[0][2] });
+        let r1 = { x: m[1][0], y: m[1][1], z: m[1][2] };
+        r1 = Vec3.normalize(Vec3.sub(r1, Vec3.scale(r0, Vec3.dot(r0, r1))));
+        const r2 = Vec3.cross(r0, r1);
+        return [
+          [r0.x, r0.y, r0.z],
+          [r1.x, r1.y, r1.z],
+          [r2.x, r2.y, r2.z]
         ];
       }
 
@@ -607,19 +699,6 @@
           y: m[1][0] * v.x + m[1][1] * v.y + m[1][2] * v.z,
           z: m[2][0] * v.x + m[2][1] * v.y + m[2][2] * v.z
         };
-      }
-
-      function orthonormalizeMat3(m) {
-        const r0 = Vec3.normalize({ x: m[0][0], y: m[0][1], z: m[0][2] });
-        const rawR1 = { x: m[1][0], y: m[1][1], z: m[1][2] };
-        const proj = Vec3.dot(rawR1, r0);
-        const r1 = Vec3.normalize(Vec3.sub(rawR1, Vec3.scale(r0, proj)));
-        const r2 = Vec3.cross(r0, r1);
-        return [
-          [r0.x, r0.y, r0.z],
-          [r1.x, r1.y, r1.z],
-          [r2.x, r2.y, r2.z]
-        ];
       }
 
       const Mat3 = {
@@ -688,7 +767,7 @@
         "B'": { axis: 'z', layer: -1, dir: -1 }
       };
 
-      // --- 4. ESTADO GLOBAL DO CUBO E CÂMERA TRACKBALL 360° ---
+      // --- 4. ESTADO GLOBAL DO CUBO E CÂMERA 360° ---
       const stage = document.getElementById('stage');
       const canvas = document.getElementById('cubeCanvas');
       const ctx = canvas.getContext('2d');
@@ -702,13 +781,15 @@
       let moveHistory = []; // Array padronizado { axis, layer, dir }
       let moveCount = 0;
 
-      // Matriz de rotação 3x3 irrestrita da câmera (órbita infinita em X e Y sem gimbal lock)
-      function getInitialCamRot() {
-        return orthonormalizeMat3(matMul(matRotX(0.48), matRotY(-0.62)));
-      }
+      // Matriz 3x3 de rotação da câmera no espaço da tela (sem gimbal lock e sem inversão no topo/base)
+      const DEFAULT_YAW = -0.62;
+      const DEFAULT_PITCH = 0.48;
+      let camRot = matMul(matRotX(DEFAULT_PITCH), matRotY(DEFAULT_YAW));
+      let targetCamRot = null;
 
-      let camRot = getInitialCamRot();
-      let orbitStepCounter = 0;
+      function getCamRot() {
+        return camRot;
+      }
 
       let timerState = 'idle'; // 'idle' | 'armed' | 'running' | 'solved'
       let startTime = 0;
@@ -718,6 +799,102 @@
 
       // Lista ordenada de trás para frente (back-to-front) com os polígonos projetados em pixels CSS
       let renderedFaces = [];
+
+      // --- 4.1 PERSISTÊNCIA DO ESTADO DO CUBO NO LOCALSTORAGE ---
+      const STORAGE_STATE_KEY = 'rubiks3d_saved_state_v1';
+
+      function saveGameState() {
+        try {
+          if (isSolving || (isCubeSolved() && moveHistory.length === 0 && moveCount === 0)) {
+            localStorage.removeItem(STORAGE_STATE_KEY);
+            return;
+          }
+
+          const currentElapsed = timerState === 'running'
+            ? (performance.now() - startTime)
+            : elapsedTime;
+
+          const payload = {
+            cubies: cubies.map((c) => ({
+              gx: c.gx,
+              gy: c.gy,
+              gz: c.gz,
+              mat: c.mat
+            })),
+            moveHistory: moveHistory.map((m) => ({
+              axis: m.axis,
+              layer: m.layer,
+              dir: m.dir
+            })),
+            moveCount,
+            timerState: timerState === 'running' ? 'running' : timerState,
+            elapsedTime: Math.max(0, Math.round(currentElapsed)),
+            camRot
+          };
+
+          localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify(payload));
+        } catch (_) {}
+      }
+
+      function clearSavedGameState() {
+        try {
+          localStorage.removeItem(STORAGE_STATE_KEY);
+        } catch (_) {}
+      }
+
+      function loadGameState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_STATE_KEY);
+          if (!raw) return false;
+          const data = JSON.parse(raw);
+          if (!data || !Array.isArray(data.cubies) || data.cubies.length !== 26) {
+            return false;
+          }
+
+          initCube();
+          for (let i = 0; i < 26; i++) {
+            const savedC = data.cubies[i];
+            if (!savedC || !Array.isArray(savedC.mat) || savedC.mat.length !== 3) return false;
+            cubies[i].gx = Math.round(savedC.gx);
+            cubies[i].gy = Math.round(savedC.gy);
+            cubies[i].gz = Math.round(savedC.gz);
+            cubies[i].mat = savedC.mat.map((row) => row.map((v) => Math.round(v)));
+          }
+
+          moveHistory = Array.isArray(data.moveHistory)
+            ? data.moveHistory.map((m) => ({
+                axis: m.axis,
+                layer: Math.round(m.layer),
+                dir: Math.sign(m.dir) || 1
+              }))
+            : [];
+
+          moveCount = typeof data.moveCount === 'number' ? data.moveCount : 0;
+          elapsedTime = typeof data.elapsedTime === 'number' ? data.elapsedTime : 0;
+
+          if (data.timerState === 'running') {
+            timerState = 'running';
+            startTime = performance.now() - elapsedTime;
+          } else if (data.timerState === 'armed') {
+            timerState = 'armed';
+            elapsedTime = 0;
+          } else if (data.timerState === 'solved') {
+            timerState = 'solved';
+          } else {
+            timerState = 'idle';
+          }
+
+          timerDisplay.textContent = formatTime(elapsedTime);
+
+          if (Array.isArray(data.camRot) && data.camRot.length === 3) {
+            camRot = matOrthonormalize(data.camRot);
+          }
+
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
 
       // --- 5. INICIALIZAÇÃO DOS 26 CUBIES EXTERNOS ---
       function initCube() {
@@ -835,7 +1012,6 @@
       }
 
       // Finaliza instantaneamente qualquer rotação em andamento e descarta movimentos pendentes
-      // que ainda não haviam sido registrados ou sincronizados, evitando dessincronia com moveHistory
       function flushPendingAnimations() {
         if (currentAnim) {
           commitMoveRotation(currentAnim);
@@ -882,19 +1058,19 @@
         return true;
       }
 
-      // --- 7. MOTOR 3D SOFTWARE EM CANVAS 2D (MATRIZ TRACKBALL + 1:1 CSS PIXELS) ---
+      // --- 7. MOTOR 3D SOFTWARE EM CANVAS 2D (1:1 CSS PIXELS) ---
       const CAM_DIST = 7.6;
 
       function getFovScale(width, height) {
         return Math.min(width, height) * 1.38;
       }
 
-      function worldToCamera(p) {
-        return matVecMul(camRot, p);
+      function worldToCamera(p, activeRot = getCamRot()) {
+        return matVecMul(activeRot, p);
       }
 
       function projectPoint(worldOrCamPt, width, height, fovScale, alreadyInCamSpace = false) {
-        const camPt = alreadyInCamSpace ? worldOrCamPt : matVecMul(camRot, worldOrCamPt);
+        const camPt = alreadyInCamSpace ? worldOrCamPt : matVecMul(getCamRot(), worldOrCamPt);
         const depth = Math.max(0.2, CAM_DIST - camPt.z);
         const factor = fovScale / depth;
         return {
@@ -999,6 +1175,7 @@
         ctx.restore();
 
         const polygons = [];
+        const activeCamRot = getCamRot();
         const lightDir = { x: 0.36, y: 0.78, z: 0.51 };
         const cubieHalf = 0.495;
         const stickerHalf = 0.415;
@@ -1024,8 +1201,8 @@
             }
 
             // Backface culling em espaço de câmera
-            const camNormal = worldToCamera(worldNormal);
-            const camFaceCenter = worldToCamera(Vec3.add(worldPos, Vec3.scale(worldNormal, cubieHalf)));
+            const camNormal = worldToCamera(worldNormal, activeCamRot);
+            const camFaceCenter = worldToCamera(Vec3.add(worldPos, Vec3.scale(worldNormal, cubieHalf)), activeCamRot);
             const viewVec = {
               x: -camFaceCenter.x,
               y: -camFaceCenter.y,
@@ -1035,7 +1212,7 @@
             if (Vec3.dot(camNormal, viewVec) <= 0) continue;
 
             const baseVertsWorld = getFaceVertices(worldPos, worldNormal, cubieHalf);
-            const baseVertsCam = baseVertsWorld.map(worldToCamera);
+            const baseVertsCam = baseVertsWorld.map((v) => worldToCamera(v, activeCamRot));
             const zCam = (baseVertsCam[0].z + baseVertsCam[1].z + baseVertsCam[2].z + baseVertsCam[3].z) * 0.25;
             const bodyPts2d = baseVertsCam.map((p) => projectPoint(p, w, h, fovScale, true));
 
@@ -1047,7 +1224,7 @@
                 stickerHalf
               );
               stickerPts2d = stickerVertsWorld
-                .map(worldToCamera)
+                .map((v) => worldToCamera(v, activeCamRot))
                 .map((p) => projectPoint(p, w, h, fovScale, true));
             }
 
@@ -1062,12 +1239,8 @@
               shade,
               internal: face.internal,
               cubie,
-              cubiePos: { ...basePos },
-              faceNormal: {
-                x: Math.round(worldNormal.x),
-                y: Math.round(worldNormal.y),
-                z: Math.round(worldNormal.z)
-              }
+              cubiePos: basePos,
+              faceNormal: worldNormal
             });
           }
         }
@@ -1244,6 +1417,25 @@
 
         const dt = now - lastFrameTime;
         lastFrameTime = now;
+        // Transição rápida e fluida ao clicar nos botões de vista (🎯, Frente, Trás, Topo, Base, Esq., Dir.)
+        if (targetCamRot) {
+          const factor = 1 - Math.pow(0.000001, dt / 1000);
+          let maxDiff = 0;
+          const blended = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+              const diff = targetCamRot[r][c] - camRot[r][c];
+              maxDiff = Math.max(maxDiff, Math.abs(diff));
+              blended[r][c] = camRot[r][c] + diff * factor;
+            }
+          }
+          camRot = matOrthonormalize(blended);
+          if (maxDiff < 0.025) {
+            camRot = targetCamRot;
+            targetCamRot = null;
+            saveGameState();
+          }
+        }
 
         if (!currentAnim && moveQueue.length > 0) {
           const next = moveQueue.shift();
@@ -1282,6 +1474,7 @@
               moveHistory = [];
               isSolving = false;
               timerState = 'idle';
+              clearSavedGameState();
               updateHUD();
               showToast('✨ Cubo resolvido automaticamente!');
             } else if (!isSolving && moveQueue.length === 0) {
@@ -1302,7 +1495,12 @@
                   showToast('🎉 Cubo Resolvido!');
                 }
                 moveHistory = [];
+                clearSavedGameState();
+              } else {
+                saveGameState();
               }
+            } else if (moveQueue.length === 0) {
+              saveGameState();
             }
 
             updateHUD();
@@ -1322,7 +1520,7 @@
         requestAnimationFrame(loop);
       }
 
-      // --- 9. HIT-TESTING 2D EXATO, CAMADAS E ÓRBITA TRACKBALL 360° INFINITA ---
+      // --- 9. HIT-TESTING 2D EXATO, CAMADAS E ÓRBITA NIVELADA ---
       function getCanvasPos(e) {
         const rect = canvas.getBoundingClientRect();
         return {
@@ -1395,36 +1593,47 @@
         const { axis } = vectorToAxis(rotVec);
 
         // Coordenada discreta exata (-1, 0 ou 1) do cubie atingido no eixo de rotação
-        const layer = Math.round(hitFace.cubiePos[axis]);
+        const layer = getCubieGridCoord(hitFace.cubie, axis);
 
-        // Verifica o sinal (+1 ou -1) girando o vetor normal por +90° em torno de `axis`
-        // e comparando o deslocamento 2D resultante com a direção do arraste do usuário
-        const rotatedNormalPlus90 = Vec3.rotateAxis(normal, axis, Math.PI / 2);
-        const deltaWorldPlus90 = Vec3.sub(rotatedNormalPlus90, normal);
-        const plus90ScreenDir = projectVecToScreen(hitFace.cubiePos, deltaWorldPlus90, cssW, cssH, fovScale);
+        // Valida o sentido (+1 vs -1) projetando uma rotação de teste de +90° na tela
+        const pos = hitFace.cubiePos;
+        const posPlus = Vec3.rotateAxis(pos, axis, Math.PI / 2);
+        const pOrig = projectPoint(pos, cssW, cssH, fovScale, false);
+        const pPlus = projectPoint(posPlus, cssW, cssH, fovScale, false);
+        const rotScreen = { x: pPlus.x - pOrig.x, y: pPlus.y - pOrig.y };
 
-        const alignment = plus90ScreenDir.x * dragScreenDir.x + plus90ScreenDir.y * dragScreenDir.y;
+        const alignment = rotScreen.x * dragScreenDir.x + rotScreen.y * dragScreenDir.y;
         const dir = alignment >= 0 ? 1 : -1;
 
-        enqueueStandardMove({ axis, layer, dir });
+        enqueueStandardMove({ axis, layer, dir }, { duration: 165 });
       }
 
-      // Aplica rotação incremental irrestrita em 360° sem inclinação lateral (roll) indesejada:
-      // - Arraste horizontal pós-multiplica em Y (gira em torno do eixo vertical fixo do cubo, como sobre uma mesa)
-      // - Arraste vertical pré-multiplica em X (inclina para cima/baixo no eixo horizontal da tela em 360°)
+      // Órbita nivelada sem inclinação lateral (roll = 0 sempre):
+      // - Arrastar para a direita gira o cubo para a direita sobre o eixo vertical da mesa
+      // - Arrastar para cima/baixo inclina para olhar topo ou base sem entortar os lados
       function applyTrackballOrbit(stepX, stepY) {
+        targetView = null;
         const sensitivity = 0.0075;
-        if (stepX !== 0) {
-          camRot = matMul(camRot, matRotY(stepX * sensitivity));
-        }
-        if (stepY !== 0) {
-          camRot = matMul(matRotX(stepY * sensitivity), camRot);
-        }
-        orbitStepCounter++;
-        if (orbitStepCounter >= 12) {
-          camRot = orthonormalizeMat3(camRot);
-          orbitStepCounter = 0;
-        }
+        // Normaliza o giro horizontal mesmo se o usuário virar além de 90° verticalmente
+        const cosPitch = Math.cos(camPitch);
+        const hSign = cosPitch >= 0 ? 1 : -1;
+        camYaw += stepX * sensitivity * hSign;
+        camPitch += stepY * sensitivity;
+      }
+
+      // Órbita trackball relativa à tela:
+      // - Arrastar direita/esquerda gira sempre em torno do eixo vertical da tela (nunca vira relógio no topo/base)
+      // - Arrastar cima/baixo gira sempre em torno do eixo horizontal da tela
+      function applyTrackballOrbit(stepX, stepY) {
+        targetCamRot = null;
+        const sensitivity = 0.0075;
+        const rotY = matRotY(stepX * sensitivity);
+        const rotX = matRotX(stepY * sensitivity);
+        camRot = matOrthonormalize(matMul(rotX, matMul(rotY, camRot)));
+      }
+
+      function setCameraView(rawYaw, rawPitch) {
+        targetCamRot = matOrthonormalize(matMul(matRotX(rawPitch), matRotY(rawYaw)));
       }
 
       // Controle unificado de ponteiros (suporta 1 dedo/mouse e 2 dedos para órbita rápida)
@@ -1532,8 +1741,10 @@
       function handlePointerEnd(e) {
         activePointers.delete(e.pointerId);
         if (activePointers.size === 0) {
+          if (dragState && dragState.mode === 'ORBIT') {
+            saveGameState();
+          }
           dragState = null;
-          camRot = orthonormalizeMat3(camRot);
         } else if (activePointers.size === 1) {
           const [remId, remPt] = activePointers.entries().next().value;
           dragState = {
@@ -1547,6 +1758,7 @@
 
       canvas.addEventListener('pointerup', handlePointerEnd);
       canvas.addEventListener('pointercancel', handlePointerEnd);
+      window.addEventListener('beforeunload', saveGameState);
 
       // --- 10. AÇÕES DOS BOTÕES E ATALHOS DE TECLADO ---
       function scrambleCube() {
@@ -1620,6 +1832,7 @@
         elapsedTime = 0;
         timerDisplay.textContent = '00:00.00';
         initCube();
+        clearSavedGameState();
         updateHUD();
       }
 
@@ -1644,7 +1857,23 @@
       });
 
       document.getElementById('cameraResetBtn').addEventListener('click', () => {
-        camRot = getInitialCamRot();
+        setCameraView(DEFAULT_YAW, DEFAULT_PITCH);
+      });
+
+      const VIEW_PRESETS = {
+        front:  { yaw: 0,               pitch: 0 },
+        back:   { yaw: Math.PI,         pitch: 0 },
+        right:  { yaw: -Math.PI / 2,    pitch: 0 },
+        left:   { yaw: Math.PI / 2,     pitch: 0 },
+        top:    { yaw: 0,               pitch: Math.PI / 2 - 0.001 },
+        bottom: { yaw: 0,               pitch: -Math.PI / 2 + 0.001 }
+      };
+
+      document.querySelectorAll('.view-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const preset = VIEW_PRESETS[btn.getAttribute('data-view')];
+          if (preset) setCameraView(preset.yaw, preset.pitch);
+        });
       });
 
       const soundToggleBtn = document.getElementById('soundToggleBtn');
@@ -1696,7 +1925,9 @@
 
       // --- 11. BOOTSTRAP ---
       loadBestTime();
-      initCube();
+      if (!loadGameState()) {
+        initCube();
+      }
       resizeCanvas();
       updateHUD();
       render();
