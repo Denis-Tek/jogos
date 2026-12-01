@@ -9,11 +9,11 @@
       "url": "./2048/",
       "thumb": "./2048/thumb.svg",
       "keywords": "2048 puzzle numeros potencias deslize blocos fusao 4x4 5x5 logica",
-      "descricao": "Deslize blocos numerados em grades 4×4 ou 5×5 para fundir potências de 2 até alcançar o bloco 2048 e além. Inclui botão Desfazer, temas Claro/Escuro e áudio ascendente.",
+      "descricao": "Deslize blocos numerados em grades 4×4 ou 5×5 para fundir potências de 2 até alcançar 2048 e além, com botão Desfazer e auto-save.",
       "tags": [
         "Grades 4×4 e 5×5",
         "Desfazer & Auto-Save",
-        "Web Audio API"
+        "Duplo Tema"
       ],
       "recorde": {
         "tipo": "max",
@@ -26,17 +26,17 @@
     {
       "id": "aquaplay",
       "titulo": "Aquaplay",
-      "categoria": "puzzle",
-      "categoriaLabel": "Estratégia & Lógica",
+      "categoria": "arcade",
+      "categoriaLabel": "Arcade & Ação",
       "visualClass": "visual-aquaplay",
       "url": "./aquaplay/",
       "thumb": "./aquaplay/thumb.svg",
       "keywords": "aquaplay waterful ring toss argolas agua brinquedo retro anos 80 90 fisica",
-      "descricao": "Recriação tátil do brinquedo aquático retrô com simulação de empuxo, correntes de jatos d'água acionadas por botões laterais, argolas coloridas e física de encaixe nos pinos.",
+      "descricao": "Recriação tátil do brinquedo aquático retrô com simulação de empuxo, jatos d'água laterais, argolas coloridas e encaixe nos pinos.",
       "tags": [
         "Física de Fluidos",
         "Brinquedo Retrô",
-        "Web Audio API"
+        "3 Modos & Temas"
       ],
       "recorde": {
         "tipo": "tempo-seg",
@@ -48,17 +48,17 @@
     {
       "id": "arkanoid-pong",
       "titulo": "Arkanoid & Pong",
-      "categoria": "puzzle",
-      "categoriaLabel": "Estratégia & Lógica",
+      "categoria": "arcade",
+      "categoriaLabel": "Arcade & Ação",
       "visualClass": "visual-arkanoidpong",
       "url": "./arkanoid-pong/",
       "thumb": "./arkanoid-pong/thumb.svg",
       "keywords": "arkanoid pong breakout arcade blocos power-ups multiball laser 2 jogadores",
-      "descricao": "Dois clássicos dos arcades em um só app: Arkanoid Pro com 5 fases cíclicas e 5 cápsulas de Power-Up, além de Pong 1P (vs IA) e 2P local na mesma tela.",
+      "descricao": "Dois clássicos em um só app: Arkanoid Pro com 5 fases e 5 cápsulas de Power-Up, além de Pong 1P (vs IA) e 2P local na mesma tela.",
       "tags": [
         "3 Modos Arcade",
         "Power-Ups & IA",
-        "Web Audio API"
+        "1P & 2P Local"
       ],
       "recorde": {
         "tipo": "max",
@@ -77,27 +77,27 @@
       "url": "./batalha-naval/",
       "thumb": "./batalha-naval/thumb.svg",
       "keywords": "batalha naval navios frota radar oceano ia probabilistica",
-      "descricao": "Comando tático de frota em grade 10×10 com posicionamento manual ou aleatório, IA com mapa de densidade probabilística e modo 2 jogadores com cortina de privacidade.",
+      "descricao": "Comando tático de frota em grade 10×10 com posicionamento livre, IA com mapa probabilístico e modo 2 jogadores com cortina.",
       "tags": [
         "IA Probabilística",
-        "1P & 2P",
-        "Single-File"
+        "1P & 2P Local",
+        "Grade 10×10"
       ]
     },
     {
       "id": "caca-palavras",
       "titulo": "Caça-Palavras Bíblico",
-      "categoria": "puzzle",
-      "categoriaLabel": "Estratégia & Lógica",
+      "categoria": "palavras",
+      "categoriaLabel": "Palavras & Memória",
       "visualClass": "visual-cacapalavras",
       "url": "./caca-palavras/",
       "thumb": "./caca-palavras/thumb.svg",
       "keywords": "caca palavras biblico estudo dicas referencias grade svg json",
-      "descricao": "Gerador procedural de grades em 3 dificuldades com 73 palavras bíblicas, Modo Estudo baseado em dicas, traçado vetorial colorido em SVG e referências bíblicas.",
+      "descricao": "Gerador dinâmico de grades em 3 dificuldades com 73 palavras bíblicas, Modo Estudo por dicas, traçado SVG e referências.",
       "tags": [
         "Modo Estudo",
         "Traçado SVG",
-        "Web Audio API"
+        "73 Palavras"
       ]
     },
     {
@@ -109,11 +109,11 @@
       "url": "./campo-minado/",
       "thumb": "./campo-minado/thumb.svg",
       "keywords": "campo minado pro minesweeper bombas bandeiras flood fill logica anos 90",
-      "descricao": "Versão moderna e responsiva do clássico Minesweeper com 1º clique seguro, abertura em cascata (Flood Fill), Chording, dica lógica e temas Dark Moderno ou Anos 90.",
+      "descricao": "Versão responsiva do Minesweeper com 1º clique seguro, abertura rápida (Chording), dica lógica e temas Dark ou Anos 90.",
       "tags": [
-        "Flood Fill BFS",
-        "Duplo Tema",
-        "Single-File"
+        "1º Clique Seguro",
+        "Dica Lógica",
+        "Duplo Tema"
       ],
       "recorde": {
         "tipo": "min",
@@ -128,17 +128,17 @@
     {
       "id": "come-come",
       "titulo": "Come-Come",
-      "categoria": "puzzle",
-      "categoriaLabel": "Estratégia & Lógica",
+      "categoria": "arcade",
+      "categoriaLabel": "Arcade & Ação",
       "visualClass": "visual-comecome",
       "url": "./come-come/",
       "thumb": "./come-come/thumb.svg",
       "keywords": "come come pac-man pacman labirinto fantasmas arcade pilulas poder",
-      "descricao": "Clássico arcade de labirinto com IA individual para os 4 fantasmas (Blinky, Pinky, Inky e Clyde), pílulas de poder, frutas bônus, túneis de teletransporte e áudio procedural.",
+      "descricao": "Clássico arcade de labirinto com IA individual para os 4 fantasmas (Blinky, Pinky, Inky e Clyde), pílulas de poder e frutas bônus.",
       "tags": [
         "IA dos 4 Fantasmas",
         "Swipe & D-Pad",
-        "Web Audio API"
+        "Túneis & Bônus"
       ],
       "recorde": {
         "tipo": "max",
@@ -159,11 +159,11 @@
       "url": "./cubo-magico/",
       "thumb": "./cubo-magico/thumb.svg",
       "keywords": "cubo magico 3x3 rubik speedcubing 3d canvas wca rotacao",
-      "descricao": "Simulador 3D interativo com motor próprio em Canvas 2D, rotação livre em 360°, notação oficial WCA, cronômetro de speedcubing e resolução automática passo a passo.",
+      "descricao": "Simulador 3D interativo com rotação livre em 360°, notação oficial WCA, cronômetro de speedcubing e resolução automática passo a passo.",
       "tags": [
-        "Canvas 3D Engine",
+        "Rotação 360° 3D",
         "Notação WCA",
-        "Single-File"
+        "Auto-Solve"
       ],
       "recorde": {
         "tipo": "tempo-ms",
@@ -182,7 +182,7 @@
       "url": "./cubos-kohs/",
       "thumb": "./cubos-kohs/thumb.svg",
       "keywords": "cubos de kohs 3d neuropsicologia wais wisc visuoespacial branco vermelho blocos padroes",
-      "descricao": "Teste neuropsicológico visuoespacial com cubos bicolores branco/vermelho, 18 cartões clínicos (2×2 e 3×3), gerador infinito, inspetor 3D sólido e relatório da sessão.",
+      "descricao": "Teste visuoespacial com cubos branco/vermelho, 18 cartões clínicos (2×2 e 3×3), gerador infinito, inspetor 3D e relatório da sessão.",
       "tags": [
         "18 Cartões Clínicos",
         "Inspetor 3D & BFS",
@@ -198,11 +198,11 @@
       "url": "./dots-and-boxes/",
       "thumb": "./dots-and-boxes/thumb.svg",
       "keywords": "dots and boxes pontinhos caixas quadrados ia svg 2 jogadores",
-      "descricao": "O clássico Jogo dos Pontinhos com modo solo contra IA em 3 níveis (com análise de cadeias) ou 2 jogadores locais, grades de 3×3 a 7×7 e renderização vetorial em SVG.",
+      "descricao": "O clássico Jogo dos Pontinhos com modo solo contra IA em 3 níveis (com análise de cadeias) ou 2 jogadores e grades de 3×3 a 7×7.",
       "tags": [
-        "SVG Dinâmico",
-        "IA Heurística",
-        "Single-File"
+        "IA 3 Níveis",
+        "1P & 2P Local",
+        "Grades 3×3 a 7×7"
       ]
     },
     {
@@ -214,27 +214,27 @@
       "url": "./food-hunt/",
       "thumb": "./food-hunt/thumb.svg",
       "keywords": "food hunt formigas pixeladas puzzle estrategia bfs kmeans conversor",
-      "descricao": "Gerencie 5 slots de cores para comandar formigas que escavam desenhos pixelizados pelas bordas e túneis abertos. Inclui conversor de fotos próprias via K-Means.",
+      "descricao": "Gerencie 5 slots de cores para comandar formigas que escavam desenhos pixelizados pelas bordas, com conversor de fotos próprias.",
       "tags": [
-        "Canvas 2D & BFS",
-        "K-Means Fotos",
-        "Single-File"
+        "Escavação Pixelada",
+        "Upload de Fotos",
+        "5 Slots Táticos"
       ]
     },
     {
       "id": "genius-estrela",
       "titulo": "Genius Estrela",
-      "categoria": "memoria",
-      "categoriaLabel": "Memória & Som",
+      "categoria": "palavras",
+      "categoriaLabel": "Palavras & Memória",
       "visualClass": "visual-genius",
       "url": "./genius-estrela/",
       "thumb": "./genius-estrela/thumb.svg",
       "keywords": "genius estrela memoria som sequencia retro anos 80",
-      "descricao": "Recriação fiel do clássico eletrônico dos anos 80. Repita sequências luminosas e sonoras cada vez mais rápidas em 3 modos de jogo e 4 níveis de dificuldade.",
+      "descricao": "Recriação fiel do clássico eletrônico dos anos 80. Repita sequências luminosas e sonoras cada vez mais rápidas em 3 modos e 4 níveis.",
       "tags": [
         "Web Audio API",
-        "3 Modos",
-        "Single-File"
+        "3 Modos de Jogo",
+        "4 Dificuldades"
       ],
       "recorde": {
         "tipo": "exato-max",
@@ -247,17 +247,17 @@
     {
       "id": "grand-prix-3d",
       "titulo": "Grand Prix 3D",
-      "categoria": "puzzle",
-      "categoriaLabel": "Estratégia & Lógica",
+      "categoria": "arcade",
+      "categoriaLabel": "Arcade & Ação",
       "visualClass": "visual-grandprix3d",
       "url": "./grand-prix-3d/",
       "thumb": "./grand-prix-3d/thumb.svg",
       "keywords": "grand prix 3d formula 1 f1 corrida cockpit pit stop drs interlagos monaco monza",
-      "descricao": "Simulador de Fórmula 1 pseudo-3D com câmeras Externa e Cockpit, 4 circuitos (Interlagos, Mônaco, Monza e Silverstone), Pit Stop com escolha de compostos, DRS, vácuo e clima dinâmico.",
+      "descricao": "Corrida de Fórmula 1 pseudo-3D com câmeras Externa e Cockpit, 4 circuitos clássicos, Pit Stop estratégico, DRS e clima dinâmico.",
       "tags": [
         "Externa & Cockpit",
         "Pit Stop & DRS",
-        "Web Audio API"
+        "4 Circuitos"
       ],
       "recorde": {
         "tipo": "tempo-seg",
@@ -269,17 +269,17 @@
     {
       "id": "jogo-da-forca",
       "titulo": "Jogo da Forca",
-      "categoria": "puzzle",
-      "categoriaLabel": "Estratégia & Lógica",
+      "categoria": "palavras",
+      "categoriaLabel": "Palavras & Memória",
       "visualClass": "visual-forca",
       "url": "./jogo-da-forca/",
       "thumb": "./jogo-da-forca/thumb.svg",
       "keywords": "jogo da forca hangman palavras biblia categorias dicas 2 jogadores json",
-      "descricao": "Adivinhe palavras e expressões bíblicas por categoria antes de completar o boneco. Inclui banco de dados em JSON, dicas, referências bíblicas e modo 2 jogadores.",
+      "descricao": "Adivinhe palavras e expressões bíblicas por categoria antes de completar o boneco, com dicas, referências bíblicas e modo 2 jogadores.",
       "tags": [
-        "Banco JSON",
-        "1P & 2P",
-        "Web Audio API"
+        "6 Categorias",
+        "1P & 2P Local",
+        "Dicas & Referências"
       ],
       "recorde": {
         "tipo": "max",
@@ -298,11 +298,11 @@
       "url": "./damas/",
       "thumb": "./damas/thumb.svg",
       "keywords": "jogo de damas checkers tabuleiro 8x8 dama voadora minimax alfa beta",
-      "descricao": "Tabuleiro 8×8 com Dama Voadora, Lei da Maioria, capturas em cadeia, modo casual opcional e Inteligência Artificial em 3 níveis via Minimax com poda Alfa-Beta.",
+      "descricao": "Tabuleiro 8×8 com Dama Voadora, Lei da Maioria, capturas em cadeia, modo casual opcional e Inteligência Artificial em 3 níveis.",
       "tags": [
-        "Minimax Alfa-Beta",
+        "IA 3 Níveis",
         "Dama Voadora",
-        "Single-File"
+        "1P & 2P Local"
       ]
     },
     {
@@ -314,11 +314,11 @@
       "url": "./labirinto/",
       "thumb": "./labirinto/thumb.svg",
       "keywords": "labirinto maze gerador dfs bfs caminho minimo nevoa puzzle exploracao",
-      "descricao": "Labirintos gerados proceduralmente em múltiplos níveis de tamanho com modo Névoa de Guerra opcional, solucionador de rota mínima via BFS e controles por teclado, swipe ou toque.",
+      "descricao": "Labirintos gerados proceduralmente em vários tamanhos com modo Névoa de Guerra opcional, dicas de rota mínima e controles táteis.",
       "tags": [
         "Gerador Procedural",
-        "Solver BFS",
-        "Web Audio API"
+        "Névoa de Guerra",
+        "Dicas de Rota"
       ],
       "recorde": {
         "tipo": "tempo-seg",
@@ -337,11 +337,11 @@
       "url": "./vita-mahjong/",
       "thumb": "./vita-mahjong/thumb.svg",
       "keywords": "mahjong brasil vita solitaire pecas pares biblia classico tabuleiro",
-      "descricao": "Edição Vita com peças grandes em relevo 3D, troca instantânea entre os temas Bíblia, Brasil e Clássico, 5 formatos verticais e gerador reverso 100% solucionável.",
+      "descricao": "Edição Vita com peças grandes em relevo 3D, troca instantânea entre os temas Bíblia, Brasil e Clássico e 5 formatos solucionáveis.",
       "tags": [
         "3 Temas SVG",
         "5 Tabuleiros",
-        "Single-File"
+        "Peças Grandes 3D"
       ],
       "recorde": {
         "tipo": "max",
@@ -360,11 +360,11 @@
       "url": "./paciencia/",
       "thumb": "./paciencia/thumb.svg",
       "keywords": "paciencia classica klondike solitaire cartas baralho naipes bfs deadlock",
-      "descricao": "Klondike Solitaire completo em layout zero-scroll com clique automático, Drag-and-Drop, compra de 1 ou 3 cartas, detector BFS de impasses e dicas inteligentes.",
+      "descricao": "Klondike Solitaire em layout zero-scroll com clique automático, compra de 1 ou 3 cartas, detector de impasses e dicas inteligentes.",
       "tags": [
-        "Deadlock Solver BFS",
-        "Zero-Scroll",
-        "Single-File"
+        "Compra 1 ou 3",
+        "Detector de Impasse",
+        "Duplo Tema"
       ],
       "recorde": {
         "tipo": "max",
@@ -379,33 +379,33 @@
     {
       "id": "palavras-cruzadas",
       "titulo": "Palavras Cruzadas Bíblicas",
-      "categoria": "puzzle",
-      "categoriaLabel": "Estratégia & Lógica",
+      "categoria": "palavras",
+      "categoriaLabel": "Palavras & Memória",
       "visualClass": "visual-palavrascruzadas",
       "url": "./palavras-cruzadas/",
       "thumb": "./palavras-cruzadas/thumb.svg",
       "keywords": "palavras cruzadas biblicas crossword intersecao dicas temas json",
-      "descricao": "Gerador procedural de grades cruzadas inéditas com 73 palavras bíblicas em 6 temas, 3 tamanhos de tabuleiro, teclado virtual integrado e referências bíblicas.",
+      "descricao": "Gerador dinâmico de grades inéditas com 73 palavras bíblicas em 6 temas, 3 tamanhos de grade, teclado virtual e referências bíblicas.",
       "tags": [
-        "Gerador Dinâmico",
-        "Banco JSON",
-        "Web Audio API"
+        "Grades Dinâmicas",
+        "3 Tamanhos",
+        "Teclado Integrado"
       ]
     },
     {
       "id": "pinball",
       "titulo": "Pinball",
-      "categoria": "puzzle",
-      "categoriaLabel": "Estratégia & Lógica",
+      "categoria": "arcade",
+      "categoriaLabel": "Arcade & Ação",
       "visualClass": "visual-pinball",
       "url": "./pinball/",
       "thumb": "./pinball/thumb.svg",
       "keywords": "pinball fliperama arcade flippers bumpers rampas multiball fisica",
-      "descricao": "Mesa de fliperama arcade em Canvas 2D com física contínua em sub-passos, flippers responsivos, bumpers luminosos, rampas, multiplicadores de bônus e áudio procedural.",
+      "descricao": "Mesa de fliperama arcade em 60 FPS com flippers responsivos, bumpers luminosos, rampas, missões, Multiball e multiplicadores de bônus.",
       "tags": [
-        "Física 2D Sub-Steps",
-        "Arcade Fliperama",
-        "Web Audio API"
+        "Física 60 FPS",
+        "Missões & Multiball",
+        "Arcade Fliperama"
       ],
       "recorde": {
         "tipo": "max",
@@ -424,11 +424,11 @@
       "url": "./quebra-cabeca/",
       "thumb": "./quebra-cabeca/thumb.svg",
       "keywords": "quebra cabeca studio jigsaw puzzle pecas bezier fotos",
-      "descricao": "Jigsaw Puzzle com recorte realista em curvas de Bézier, agrupamento magnético, modo de rotação em 90°, 8 cenários procedurais e upload de fotos próprias.",
+      "descricao": "Jigsaw Puzzle com recorte realista em curvas de Bézier, agrupamento magnético, rotação em 90°, 8 cenários e upload de fotos próprias.",
       "tags": [
-        "Curvas de Bézier",
+        "8 Cenários",
         "Upload de Fotos",
-        "Single-File"
+        "Rotação 90°"
       ],
       "recorde": {
         "tipo": "tempo-seg",
@@ -449,11 +449,11 @@
       "url": "./resta-um/",
       "thumb": "./resta-um/thumb.svg",
       "keywords": "resta um peg solitaire tabuleiro logica madeira dfs dicas",
-      "descricao": "O tradicional Peg Solitaire em tabuleiro de madeira nobre. Conta com 5 formatos de tabuleiro, modos de desafio e solucionador inteligente com dicas passo a passo.",
+      "descricao": "O tradicional Peg Solitaire em tabuleiro de madeira nobre, com 5 formatos de tabuleiro, modos de desafio e solucionador com dicas.",
       "tags": [
-        "Bitboard & DFS",
         "5 Tabuleiros",
-        "Single-File"
+        "Dicas Passo a Passo",
+        "Modos Desafio"
       ],
       "recorde": {
         "tipo": "pecas-min",
@@ -463,17 +463,17 @@
     {
       "id": "snake",
       "titulo": "Snake",
-      "categoria": "puzzle",
-      "categoriaLabel": "Estratégia & Lógica",
+      "categoria": "arcade",
+      "categoriaLabel": "Arcade & Ação",
       "visualClass": "visual-snake",
       "url": "./snake/",
       "thumb": "./snake/thumb.svg",
       "keywords": "snake cobrinha neon nokia 3310 arcade fruta",
-      "descricao": "Clássico Jogo da Cobrinha em Canvas 2D com temas Neon Moderno e Nokia 3310 LCD, arenas com ou sem paredes, fruta bônus dourada e controles por swipe ou D-Pad.",
+      "descricao": "Clássico Jogo da Cobrinha com temas Neon Moderno e Nokia 3310 LCD, arenas com ou sem paredes, fruta bônus dourada e D-Pad tátil.",
       "tags": [
         "Neon & Nokia 3310",
-        "Input Buffering",
-        "Single-File"
+        "2 Modos de Arena",
+        "Swipe & D-Pad"
       ],
       "recorde": {
         "tipo": "max",
@@ -492,11 +492,11 @@
       "url": "./sudoku/",
       "thumb": "./sudoku/thumb.svg",
       "keywords": "sudoku pro numeros grade 9x9 logica backtracking lapis dicas",
-      "descricao": "Tabuleiros gerados com solução única garantida por Backtracking, 4 níveis de dificuldade, modo lápis inteligente com limpeza automática e dicas pedagógicas.",
+      "descricao": "Tabuleiros de solução única garantida em 4 níveis de dificuldade, modo lápis inteligente com limpeza automática e dicas pedagógicas.",
       "tags": [
-        "Backtracking",
-        "Dicas Lógicas",
-        "Single-File"
+        "4 Dificuldades",
+        "Modo Lápis",
+        "Dicas Pedagógicas"
       ],
       "recorde": {
         "tipo": "tempo-seg",
@@ -508,17 +508,17 @@
     {
       "id": "super-mario",
       "titulo": "Super Mario Web",
-      "categoria": "puzzle",
-      "categoriaLabel": "Estratégia & Lógica",
+      "categoria": "arcade",
+      "categoriaLabel": "Arcade & Ação",
       "visualClass": "visual-supermario",
       "url": "./super-mario/",
       "thumb": "./super-mario/thumb.svg",
       "keywords": "super mario bros plataforma fases cogumelo flor de fogo goomba koopa arcade",
-      "descricao": "Aventura de plataforma side-scrolling em 3 fases progressivas com física clássica, Super Cogumelo, Flor de Fogo, Goombas, Koopas, controles multi-touch e áudio chiptune.",
+      "descricao": "Aventura de plataforma em 3 fases progressivas com Super Cogumelo, Flor de Fogo, Goombas, Koopas, controles multi-touch e som chiptune.",
       "tags": [
         "Plataforma 3 Fases",
         "Multi-Touch",
-        "Web Audio API"
+        "Áudio Chiptune"
       ],
       "recorde": {
         "tipo": "max",
@@ -534,17 +534,17 @@
     {
       "id": "tetris",
       "titulo": "Tetris",
-      "categoria": "puzzle",
-      "categoriaLabel": "Estratégia & Lógica",
+      "categoria": "arcade",
+      "categoriaLabel": "Arcade & Ação",
       "visualClass": "visual-tetris",
       "url": "./tetris/",
       "thumb": "./tetris/thumb.svg",
       "keywords": "tetris blocos tetrominos arcade linhas 7-bag ghost piece hold",
-      "descricao": "O clássico quebra-cabeça de blocos empilháveis em matriz 10×20 com gerador 7-Bag, rotação com wall kicks, peça fantasma (Ghost Piece), reserva (Hold) e velocidade progressiva.",
+      "descricao": "O clássico empilhador de blocos em matriz 10×20 com gerador 7-Bag, peça fantasma (Ghost Piece), reserva (Hold) e velocidade progressiva.",
       "tags": [
         "7-Bag & Wall Kicks",
-        "Web Audio API",
-        "Single-File"
+        "Ghost & Hold",
+        "Swipe & Controles"
       ],
       "recorde": {
         "tipo": "max",
@@ -563,11 +563,11 @@
       "url": "./torre-de-hanoi/",
       "thumb": "./torre-de-hanoi/thumb.svg",
       "keywords": "torre de hanoi 3d discos pinos hastes recursivo matematica madeira cristal",
-      "descricao": "Quebra-cabeça matemático em renderização 3D volumétrica com seletor de 3 a 8 discos, temas Madeira Nobre e Cristal Neon, solucionador ótimo animado e áudio proporcional.",
+      "descricao": "Quebra-cabeça matemático em 3D volumétrico com 3 a 8 discos, temas Madeira Nobre e Cristal Neon, solucionador ótimo e áudio proporcional.",
       "tags": [
-        "Canvas 3D Engine",
-        "Solver Ótimo",
-        "Single-File"
+        "3 a 8 Discos",
+        "Solver Ótimo 3D",
+        "Madeira & Cristal"
       ],
       "recorde": {
         "tipo": "tempo-seg",
@@ -587,11 +587,11 @@
       "url": "./two-dots/",
       "thumb": "./two-dots/thumb.svg",
       "keywords": "two dots puzzle conexoes pontos cores loop quadrado gravidade",
-      "descricao": "Conecte pontos adjacentes da mesma cor ou feche quadrados (loops) para eliminar toda a cor do tabuleiro. Inclui modos de 30 movimentos, 60 segundos e Zen.",
+      "descricao": "Conecte pontos adjacentes da mesma cor ou feche quadrados (loops) para eliminar toda a cor do tabuleiro em 3 modos de jogo.",
       "tags": [
-        "Grafos & Loops",
-        "3 Modos",
-        "Single-File"
+        "Conexões & Loops",
+        "3 Modos de Jogo",
+        "Escala Pentatônica"
       ],
       "recorde": {
         "tipo": "max",
@@ -612,11 +612,11 @@
       "url": "./water-sort/",
       "thumb": "./water-sort/thumb.svg",
       "keywords": "water sort puzzle tubos liquidos cores logica frascos dfs",
-      "descricao": "Organize líquidos coloridos misturados em tubos de ensaio até separar todas as cores. Geração garantidamente solucionável via Solver DFS, temas claro/escuro e áudio procedural.",
+      "descricao": "Organize líquidos coloridos misturados em tubos de ensaio até separar todas as cores, com fases garantidamente solucionáveis e duplo tema.",
       "tags": [
-        "Solver DFS",
-        "Web Audio API",
-        "Single-File"
+        "Fases Infinitas",
+        "Alto Contraste",
+        "Duplo Tema"
       ],
       "recorde": {
         "tipo": "nivel",
@@ -635,11 +635,11 @@
       "url": "./xadrez/",
       "thumb": "./xadrez/thumb.svg",
       "keywords": "xadrez mestre chess clube staunton minimax alfa-beta pgn revisao tabuleiro",
-      "descricao": "Edição de clube com peças Staunton vetoriais, regras oficiais completas, IA Minimax Alfa-Beta em 3 níveis, relógio digital, revisão tática pós-partida e exportação PGN.",
+      "descricao": "Edição de clube com peças Staunton vetoriais, IA em 3 níveis, relógio digital, revisão tática pós-partida e exportação PGN.",
       "tags": [
-        "Minimax Alfa-Beta",
+        "IA 3 Níveis",
         "Revisão & PGN",
-        "Single-File"
+        "Relógio Digital"
       ]
     }
   ]
