@@ -174,6 +174,22 @@
       }
     },
     {
+      "id": "cubos-kohs",
+      "titulo": "Cubos de Kohs 3D",
+      "categoria": "puzzle",
+      "categoriaLabel": "Estratégia & Lógica",
+      "visualClass": "visual-cuboskohs",
+      "url": "./cubos-kohs/",
+      "thumb": "./cubos-kohs/thumb.svg",
+      "keywords": "cubos de kohs 3d neuropsicologia wais wisc visuoespacial branco vermelho blocos padroes",
+      "descricao": "Teste neuropsicológico visuoespacial com cubos bicolores branco/vermelho, 18 cartões clínicos (2×2 e 3×3), gerador infinito, inspetor 3D sólido e relatório da sessão.",
+      "tags": [
+        "18 Cartões Clínicos",
+        "Inspetor 3D & BFS",
+        "Relatório de Sessão"
+      ]
+    },
+    {
       "id": "dots-and-boxes",
       "titulo": "Dots & Boxes",
       "categoria": "tabuleiro",

@@ -1,0 +1,2332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cubos de Kohs 3D — Teste Neuropsicológico (Branco / Vermelho)</title>
+  <style>
+    :root {
+      --bg-app: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-panel-soft: #273449;
+      --border-subtle: rgba(148, 163, 184, 0.22);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --kohs-red: #dc2626;
+      --kohs-white: #f8fafc;
+      --tray-bg: #111827;
+      --tray-border: #334155;
+      --shadow-card: 0 10px 24px -8px rgba(0, 0, 0, 0.45);
+    }
+
+    body.light-theme {
+      --bg-app: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-panel-soft: #f8fafc;
+      --border-subtle: rgba(15, 23, 42, 0.14);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-strong: #0369a1;
+      --tray-bg: #e2e8f0;
+      --tray-border: #94a3b8;
+      --shadow-card: 0 8px 20px -6px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      transition: background 0.22s ease, color 0.22s ease;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 1. Cabeçalho Ultracompacto em 1 Linha (Título 100% visível sem cortes) */
+    header {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.42rem 0.6rem;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.42rem;
+      flex-shrink: 0;
+    }
+
+    .brand-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 0.94rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand p {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 780px) {
+      .brand p {
+        display: none;
+      }
+      .brand h1 {
+        font-size: 0.9rem;
+      }
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      background: var(--bg-panel-soft);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 0.35rem 0.48rem;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.24rem;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+      user-select: none;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-icon {
+      width: 29px;
+      height: 29px;
+      padding: 0;
+      font-size: 0.86rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #f87171;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: #ef4444;
+    }
+
+    .btn-active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .btn-tap-rotate {
+      border-color: var(--warning);
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25);
+    }
+
+    body.light-theme .btn-tap-rotate {
+      color: #b45309;
+    }
+
+    main {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0.42rem 0.58rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.48rem;
+    }
+
+    /* 2. Barra de Seleção & Filtro Real (Todos | 2×2 | 3×3) */
+    .control-bar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.42rem 0.58rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .nav-select-row {
+      display: flex;
+      align-items: center;
+      gap: 0.34rem;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .select-styled {
+      background: var(--bg-panel-soft);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 0.36rem 0.48rem;
+      border-radius: 8px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+      flex: 1;
+      min-width: 0;
+      text-overflow: ellipsis;
+    }
+
+    .select-styled:focus {
+      border-color: var(--accent);
+    }
+
+    .sub-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.34rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-actions-left {
+      display: flex;
+      align-items: center;
+      gap: 0.34rem;
+      flex-wrap: wrap;
+    }
+
+    .segmented-filter {
+      display: inline-flex;
+      background: var(--bg-panel-soft);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.25rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-main);
+    }
+
+    .seg-btn.active {
+      background: var(--accent-strong);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .stat-pill {
+      background: var(--bg-panel-soft);
+      border: 1px solid var(--border-subtle);
+      padding: 0.3rem 0.52rem;
+      border-radius: 8px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-pill strong {
+      color: var(--text-main);
+    }
+
+    /* 3. Área Principal Simultânea: Cartão-Modelo vs Bandeja de Cubos */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 0.58rem;
+      align-items: stretch;
+      flex: 1;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 0.55rem 0.65rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-card);
+      gap: 0.42rem;
+    }
+
+    .panel-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.28rem;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 0.81rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      white-space: nowrap;
+    }
+
+    .badge-grid {
+      font-size: 0.67rem;
+      font-weight: 700;
+      padding: 0.14rem 0.44rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+    }
+
+    /* Cartão-Modelo */
+    .target-frame {
+      background: #ffffff;
+      padding: 9px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.08), 0 6px 16px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .target-grid {
+      display: grid;
+      width: min(44vw, 225px);
+      height: min(44vw, 225px);
+      border: 1.5px solid #475569;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    .target-cell {
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .target-cell svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Grade Guia de Alto Contraste Duplo (::after z-index: 5) */
+    .target-grid.show-guides .target-cell::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      border: 1.5px solid #0f172a;
+      box-shadow: inset 0 0 0 1.5px #ffffff;
+    }
+
+    .target-caption {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.28;
+    }
+
+    /* Bandeja Física de Cubos */
+    .tray-container {
+      background: var(--tray-bg);
+      border: 2.5px solid var(--tray-border);
+      border-radius: 14px;
+      padding: 9px;
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.42), 0 8px 18px rgba(0, 0, 0, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .blocks-grid {
+      display: grid;
+      gap: 8px;
+      width: min(68vw, 290px);
+      height: min(68vw, 290px);
+    }
+
+    /* Layout Mobile Otimizado (Ambos os painéis visíveis sem rolagem) */
+    @media (max-width: 820px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        gap: 0.42rem;
+      }
+
+      .panel {
+        padding: 0.46rem 0.56rem;
+        gap: 0.32rem;
+      }
+
+      .target-frame {
+        padding: 7px;
+        border-radius: 10px;
+      }
+
+      .target-grid {
+        width: min(41vw, 152px);
+        height: min(41vw, 152px);
+      }
+
+      .target-caption {
+        font-size: 0.68rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .blocks-grid {
+        gap: 6px;
+        width: min(60vw, 224px);
+        height: min(60vw, 224px);
+      }
+
+      .legend-bar {
+        font-size: 0.67rem !important;
+        padding: 0.28rem 0.45rem !important;
+      }
+    }
+
+    .kohs-cube-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      position: relative;
+      border-radius: 10px;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+      box-shadow:
+        0 4px 0 #475569,
+        0 7px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .kohs-cube-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .kohs-cube-btn:active {
+      transform: translateY(2px);
+      box-shadow:
+        0 1px 0 #475569,
+        0 3px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .kohs-cube-btn.mismatch-hint {
+      outline: 2.5px solid var(--warning);
+      outline-offset: 2px;
+      animation: pulseWarn 1s infinite alternate;
+    }
+
+    @keyframes pulseWarn {
+      from { transform: scale(0.98); }
+      to { transform: scale(1.03); }
+    }
+
+    .kohs-cube-btn.solved-pop {
+      animation: solvedWave 0.5s ease forwards;
+    }
+
+    @keyframes solvedWave {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.08) translateY(-3px); }
+      100% { transform: scale(1); }
+    }
+
+    .cube-face-wrap {
+      width: 100%;
+      height: 100%;
+      border-radius: 9px;
+      overflow: hidden;
+      border: 1.5px solid rgba(15, 23, 42, 0.35);
+      position: relative;
+      background: #ffffff;
+    }
+
+    .cube-face-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+      box-shadow:
+        inset 2px 2px 3px rgba(255, 255, 255, 0.45),
+        inset -2px -2px 4px rgba(15, 23, 42, 0.25);
+      pointer-events: none;
+    }
+
+    .legend-bar {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      text-align: center;
+      background: var(--bg-panel-soft);
+      border: 1px solid var(--border-subtle);
+      padding: 0.34rem 0.55rem;
+      border-radius: 8px;
+      width: 100%;
+    }
+
+    /* Modais */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0.75rem;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      max-width: 430px;
+      width: 100%;
+      padding: 1.1rem;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 0.72rem;
+      max-height: 92dvh;
+      overflow-y: auto;
+    }
+
+    .modal-card.modal-report {
+      max-width: 680px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .modal-kicker {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      text-transform: uppercase;
+    }
+
+    .modal-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-top: 0.1rem;
+    }
+
+    .modal-desc {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .canvas-3d-box {
+      width: 100%;
+      height: 215px;
+      background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .canvas-3d-box:active {
+      cursor: grabbing;
+    }
+
+    .face-shortcuts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.38rem;
+    }
+
+    .face-shortcuts .btn {
+      font-size: 0.7rem;
+      padding: 0.4rem 0.3rem;
+    }
+
+    .win-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.4rem;
+      background: var(--bg-panel-soft);
+      padding: 0.6rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      text-align: center;
+    }
+
+    .win-stats span {
+      display: block;
+      font-size: 0.66rem;
+      color: var(--text-muted);
+    }
+
+    .win-stats strong {
+      font-size: 0.94rem;
+      color: var(--text-main);
+    }
+
+    /* Estilos específicos do Relatório da Sessão */
+    .report-kpis {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.55rem;
+    }
+
+    @media (min-width: 580px) {
+      .report-kpis {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-panel-soft);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.62rem 0.68rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .kpi-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .kpi-value {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+
+    .qualitative-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 12px;
+      padding: 0.7rem 0.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .qualitative-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .qualitative-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+      font-size: 0.76rem;
+      line-height: 1.4;
+      color: var(--text-main);
+    }
+
+    .qualitative-list li::before {
+      content: "• ";
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .disclaimer-note {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-style: italic;
+      border-top: 1px dashed var(--border-subtle);
+      padding-top: 0.35rem;
+      margin-top: 0.15rem;
+    }
+
+    .history-wrap {
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      overflow-x: auto;
+      max-height: 210px;
+      background: var(--bg-panel-soft);
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.73rem;
+      text-align: left;
+    }
+
+    .history-table th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      font-weight: 700;
+      padding: 0.45rem 0.55rem;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    .history-table td {
+      padding: 0.42rem 0.55rem;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .pill-tag {
+      display: inline-block;
+      padding: 0.12rem 0.4rem;
+      border-radius: 6px;
+      font-size: 0.66rem;
+      font-weight: 700;
+    }
+
+    .pill-pure {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+    }
+
+    .pill-guide {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+    }
+
+    .report-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--accent);
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 200;
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="26" height="26">
+            <rect width="20" height="20" x="0" y="0" fill="#dc2626" />
+            <rect width="20" height="20" x="20" y="0" fill="#f8fafc" />
+            <polygon points="20,0 40,0 20,20" fill="#dc2626" />
+            <rect width="20" height="20" x="0" y="20" fill="#f8fafc" />
+            <polygon points="0,40 20,20 20,40" fill="#dc2626" />
+            <rect width="20" height="20" x="20" y="20" fill="#f8fafc" />
+          </svg>
+        </div>
+        <div>
+          <h1>Cubos de Kohs 3D</h1>
+          <p>Avaliação &amp; Estimulação Visuoespacial • Branco / Vermelho</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button class="btn" id="btnInspect3D" type="button" title="Visualizar cubo físico em 3D">
+          🧊 3D
+        </button>
+        <button class="btn" id="btnModeToggle" type="button" title="Alternar entre Modo Terapêutico e Cronometrado">
+          🧘 Livre
+        </button>
+        <button class="btn btn-icon" id="btnSoundToggle" type="button" title="Alternar áudio">
+          🔊
+        </button>
+        <button class="btn btn-icon" id="btnThemeToggle" type="button" title="Alternar tema">
+          🌓
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="control-bar" aria-label="Seleção de cartão, filtro e estatísticas">
+      <!-- Linha 1: Navegação entre cartões filtrados -->
+      <div class="nav-select-row">
+        <button class="btn btn-icon" id="btnPrevCard" type="button" title="Cartão anterior no filtro">◀</button>
+        <select class="select-styled" id="cardSelect" aria-label="Selecionar cartão-modelo"></select>
+        <button class="btn btn-icon" id="btnNextCard" type="button" title="Próximo cartão no filtro">▶</button>
+      </div>
+
+      <!-- Linha 2: Filtro segmentado (Todos | 2×2 | 3×3) + Aleatório + Métricas -->
+      <div class="sub-controls-row">
+        <div class="filter-actions-left">
+          <div class="segmented-filter" role="group" aria-label="Filtrar cartões por tamanho">
+            <button class="seg-btn active" type="button" data-filter="all">Todos</button>
+            <button class="seg-btn" type="button" data-filter="2">2×2</button>
+            <button class="seg-btn" type="button" data-filter="3">3×3</button>
+          </div>
+          <button class="btn" id="btnRandomCard" type="button" title="Gerar padrão aleatório conforme o filtro ativo">
+            🎲 Aleatório
+          </button>
+        </div>
+
+        <div class="stat-pill">
+          Toques: <strong id="statMoves">0</strong> • <span id="timerText"><strong>Livre</strong></span> • ✔ <strong id="statSolved">0</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <!-- Painel Cartão-Modelo -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>🗂️ Modelo</span>
+            <span class="badge-grid" id="gridSizeBadge">2×2</span>
+          </div>
+          <button class="btn" id="btnGuideToggle" type="button" aria-pressed="false" title="Mostrar ou ocultar linhas divisórias no cartão-modelo">
+            ⊞ Grade
+          </button>
+        </div>
+
+        <div class="target-frame">
+          <div class="target-grid" id="targetGrid" aria-label="Padrão alvo a reproduzir"></div>
+        </div>
+
+        <p class="target-caption" id="cardDescription">
+          Reproduza o padrão geométrico acima girando os cubos abaixo.
+        </p>
+      </div>
+
+      <!-- Painel Bandeja de Cubos -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>🧊 Cubos</span>
+          </div>
+          <div style="display:flex; gap:0.26rem; flex-wrap:wrap; justify-content:flex-end;">
+            <button class="btn" id="btnTapActionToggle" type="button" title="Alternar ação do toque simples entre trocar face e girar diagonal em 90°">
+              👆 Face
+            </button>
+            <button class="btn" id="btnCheckHint" type="button" title="Destacar cubos divergentes">
+              💡 Dica
+            </button>
+            <button class="btn" id="btnShuffle" type="button" title="Embaralhar faces">
+              🔀 Girar
+            </button>
+            <button class="btn" id="btnResetWhite" type="button" title="Limpar para face branca">
+              ⬜ Limpar
+            </button>
+          </div>
+        </div>
+
+        <div class="tray-container">
+          <div class="blocks-grid" id="blocksGrid" role="group" aria-label="Cubos manipuláveis"></div>
+        </div>
+
+        <div class="legend-bar" id="legendBar">
+          <strong>Toque (👆 Face):</strong> alterna as 6 faces &nbsp;•&nbsp; <strong>🔄 Girar 90° / Clique dir.:</strong> gira diagonal 90°
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Cartão Concluído (com acesso direto ao Relatório da Sessão) -->
+  <div class="modal-backdrop" id="modalWin" role="dialog" aria-modal="true" aria-labelledby="modalWinTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-kicker">Padrão Reproduzido</div>
+          <h2 class="modal-title" id="modalWinTitle">🎉 Excelente Construção!</h2>
+        </div>
+        <button class="btn btn-icon" id="btnCloseWin" type="button" aria-label="Fechar">✕</button>
+      </div>
+
+      <p class="modal-desc">
+        Você reproduziu o cartão-modelo com precisão visuoespacial.
+      </p>
+
+      <div class="win-stats">
+        <div><span>Cartão</span><strong id="winCardName">#1</strong></div>
+        <div><span>Toques</span><strong id="winMoves">0</strong></div>
+        <div><span>Tempo</span><strong id="winTime">Livre</strong></div>
+        <div><span>Eficiência</span><strong id="winEfficiency">100%</strong></div>
+      </div>
+
+      <div style="display:flex; gap:0.45rem; justify-content:space-between; flex-wrap:wrap;">
+        <button class="btn" id="btnOpenReportFromWin" type="button">📊 Relatório</button>
+        <div style="display:flex; gap:0.45rem;">
+          <button class="btn" id="btnReplayCard" type="button">↻ Refazer</button>
+          <button class="btn btn-primary" id="btnNextAfterWin" type="button">Próximo Cartão ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Relatório da Sessão e Métricas Neuropsicológicas -->
+  <div class="modal-backdrop" id="modalReport" role="dialog" aria-modal="true" aria-labelledby="modalReportTitle">
+    <div class="modal-card modal-report">
+      <div class="modal-header">
+        <div>
+          <div class="modal-kicker">Acompanhamento Cognitivo &amp; Visuoespacial</div>
+          <h2 class="modal-title" id="modalReportTitle">📊 Relatório da Sessão — Cubos de Kohs</h2>
+        </div>
+        <button class="btn btn-icon" id="btnCloseReport" type="button" aria-label="Fechar relatório">✕</button>
+      </div>
+
+      <!-- 4 KPIs Principais -->
+      <div class="report-kpis">
+        <div class="kpi-card">
+          <span class="kpi-label">Cartões Concluídos</span>
+          <strong class="kpi-value" id="repTotalCards">0</strong>
+          <span class="kpi-sub" id="repSplitSizes">2×2: 0 • 3×3: 0</span>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Tempo Médio (2×2 vs 3×3)</span>
+          <strong class="kpi-value" id="repAvgTimes">— / —</strong>
+          <span class="kpi-sub" id="repTimedCount">0 sessões cronometradas</span>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Eficiência Motora</span>
+          <strong class="kpi-value" id="repEfficiency">—</strong>
+          <span class="kpi-sub" id="repExcessMoves">Excesso médio: — toques</span>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Independência de Grade</span>
+          <strong class="kpi-value" id="repNoGuideRate">—</strong>
+          <span class="kpi-sub" id="repGuideCompare">Sem grade vs. Com grade</span>
+        </div>
+      </div>
+
+      <!-- Perfil Qualitativo Interpretativo -->
+      <div class="qualitative-box">
+        <div class="qualitative-title">🧠 Perfil Qualitativo Interpretativo da Sessão</div>
+        <ul class="qualitative-list" id="repQualitativeList">
+          <li>Conclua ao menos um cartão para gerar a síntese de organização perceptual e planejamento executivo.</li>
+        </ul>
+        <p class="disclaimer-note">
+          Nota: Estes indicadores têm caráter exclusivamente informativo, educacional e de acompanhamento terapêutico, não substituindo avaliação neuropsicológica clínica formal.
+        </p>
+      </div>
+
+      <!-- Histórico Detalhado -->
+      <div>
+        <div style="font-size:0.76rem; font-weight:700; margin-bottom:0.35rem; color:var(--text-muted);">
+          Histórico Detalhado de Tentativas Concluídas
+        </div>
+        <div class="history-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Cartão</th>
+                <th>Grade</th>
+                <th>Grade Guia</th>
+                <th>Toques / Mín.</th>
+                <th>Eficiência</th>
+                <th>Tempo</th>
+              </tr>
+            </thead>
+            <tbody id="repHistoryBody">
+              <tr>
+                <td colspan="6" style="text-align:center; color:var(--text-muted); padding:0.9rem;">
+                  Nenhum cartão concluído registrado ainda.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="report-footer">
+        <button class="btn btn-danger" id="btnClearHistory" type="button">🗑️ Limpar Histórico</button>
+        <div style="display:flex; gap:0.45rem;">
+          <button class="btn" id="btnCopyReport" type="button">📋 Copiar</button>
+          <button class="btn btn-primary" id="btnExportTxt" type="button">⬇️ Exportar Resumo (.txt)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Inspetor 3D do Cubo Físico -->
+  <div class="modal-backdrop" id="modal3D" role="dialog" aria-modal="true" aria-labelledby="modal3DTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-kicker">Visualização Espacial 3D</div>
+          <h2 class="modal-title" id="modal3DTitle">Cubo Físico de Kohs (6 Faces)</h2>
+        </div>
+        <button class="btn btn-icon" id="btnClose3D" type="button" aria-label="Fechar visualização 3D">✕</button>
+      </div>
+
+      <p class="modal-desc">
+        Arraste com o dedo ou mouse para girar o cubo em 3D, ou toque nos atalhos para centralizar cada face:
+      </p>
+
+      <div class="canvas-3d-box" id="canvas3DBox">
+        <canvas id="cube3DCanvas" width="360" height="215"></canvas>
+      </div>
+
+      <div class="face-shortcuts">
+        <button class="btn" type="button" data-yaw="0" data-pitch="0">Frente (Diag. 0°)</button>
+        <button class="btn" type="button" data-yaw="3.14159" data-pitch="0">Trás (Diag. 180°)</button>
+        <button class="btn" type="button" data-yaw="-1.5708" data-pitch="0">Direita (Verm.)</button>
+        <button class="btn" type="button" data-yaw="1.5708" data-pitch="0">Esquerda (Bran.)</button>
+        <button class="btn" type="button" data-yaw="0" data-pitch="1.5708">Topo (Diag. 90°)</button>
+        <button class="btn" type="button" data-yaw="0" data-pitch="-1.5708">Base (Diag. 270°)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-msg" id="toastMsg" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      /**
+       * Catálogo completo dos 18 cartões clínicos progressivos de Kohs (Branco / Vermelho):
+       * Faces:
+       * 0 = Branco sólido
+       * 1 = Vermelho sólido
+       * 2 = Diagonal Sup-Esq Vermelho (0°)
+       * 3 = Diagonal Sup-Dir Vermelho (90°)
+       * 4 = Diagonal Inf-Dir Vermelho (180°)
+       * 5 = Diagonal Inf-Esq Vermelho (270°)
+       */
+      const CARDS = [
+        // 8 Cartões Clínicos 2x2
+        {
+          id: "2x2-1",
+          name: "Cartão 01 • Listras Verticais (2×2)",
+          size: 2,
+          desc: "Nível inicial: metade esquerda vermelha e metade direita branca.",
+          pattern: [1, 0, 1, 0]
+        },
+        {
+          id: "2x2-2",
+          name: "Cartão 02 • Xadrez Simples (2×2)",
+          size: 2,
+          desc: "Alternância de cores sólidas nas diagonais principais.",
+          pattern: [1, 0, 0, 1]
+        },
+        {
+          id: "2x2-3",
+          name: "Cartão 03 • Faixa Diagonal (2×2)",
+          size: 2,
+          desc: "Combine duas faces sólidas com duas faces divididas na diagonal.",
+          pattern: [1, 5, 3, 0]
+        },
+        {
+          id: "2x2-4",
+          name: "Cartão 04 • Losango Central (2×2)",
+          size: 2,
+          desc: "Forme um losango vermelho centralizado sobre fundo branco.",
+          pattern: [4, 5, 3, 2]
+        },
+        {
+          id: "2x2-5",
+          name: "Cartão 05 • Ampulheta (2×2)",
+          size: 2,
+          desc: "Dois triângulos vermelhos opostos encontrando-se no centro.",
+          pattern: [3, 2, 4, 5]
+        },
+        {
+          id: "2x2-6",
+          name: "Cartão 06 • Seta Apontando (2×2)",
+          size: 2,
+          desc: "Padrão direcional assimétrico exigindo rotação mental.",
+          pattern: [2, 1, 5, 1]
+        },
+        {
+          id: "2x2-7",
+          name: "Cartão 07 • Catavento (2×2)",
+          size: 2,
+          desc: "Rotação sequencial de 90° em cada quadrante do bloco.",
+          pattern: [5, 2, 4, 3]
+        },
+        {
+          id: "2x2-8",
+          name: "Cartão 08 • Moldura Invertida (2×2)",
+          size: 2,
+          desc: "Losango branco interno cercado por bordas vermelhas.",
+          pattern: [2, 3, 5, 4]
+        },
+
+        // 10 Cartões Clássicos 3x3 (9 Cubos)
+        {
+          id: "3x3-1",
+          name: "Cartão 09 • Cruz Vermelha (3×3)",
+          size: 3,
+          desc: "Grade 3×3 (9 cubos): forme uma cruz simétrica em vermelho.",
+          pattern: [0, 1, 0, 1, 1, 1, 0, 1, 0]
+        },
+        {
+          id: "3x3-2",
+          name: "Cartão 10 • Xis Diagonal (3×3)",
+          size: 3,
+          desc: "Cruzamento diagonal de ponta a ponta com faces sólidas.",
+          pattern: [1, 0, 1, 0, 1, 0, 1, 0, 1]
+        },
+        {
+          id: "3x3-3",
+          name: "Cartão 11 • Losango Clássico (3×3)",
+          size: 3,
+          desc: "Figura clássica de Kohs: losango vermelho com centro preenchido.",
+          pattern: [0, 4, 0, 4, 1, 5, 0, 3, 0]
+        },
+        {
+          id: "3x3-4",
+          name: "Cartão 12 • Losango Vazado (3×3)",
+          size: 3,
+          desc: "Contorno de losango vermelho com núcleo branco.",
+          pattern: [4, 5, 0, 3, 0, 5, 0, 3, 2]
+        },
+        {
+          id: "3x3-5",
+          name: "Cartão 13 • Estrela de 4 Pontas (3×3)",
+          size: 3,
+          desc: "Simetria radial combinando pontas diagonais e eixo sólido.",
+          pattern: [4, 1, 5, 1, 0, 1, 3, 1, 2]
+        },
+        {
+          id: "3x3-6",
+          name: "Cartão 14 • Chevron Duplo (3×3)",
+          size: 3,
+          desc: "Ondas em V apontando para cima sem linhas divisórias.",
+          pattern: [5, 4, 5, 3, 2, 3, 5, 4, 5]
+        },
+        {
+          id: "3x3-7",
+          name: "Cartão 15 • Coroa Geométrica (3×3)",
+          size: 3,
+          desc: "Base sólida vermelha com três pontas triangulares superiores.",
+          pattern: [5, 4, 5, 1, 1, 1, 1, 0, 1]
+        },
+        {
+          id: "3x3-8",
+          name: "Cartão 16 • Zigue-Zague (3×3)",
+          size: 3,
+          desc: "Desafio analítico: atenção às orientações individuais.",
+          pattern: [2, 3, 2, 4, 5, 4, 2, 3, 2]
+        },
+        {
+          id: "3x3-9",
+          name: "Cartão 17 • Mosaico Espelhado (3×3)",
+          size: 3,
+          desc: "Reflexão bilateral complexa entre esquerda e direita.",
+          pattern: [2, 1, 3, 5, 0, 4, 3, 1, 2]
+        },
+        {
+          id: "3x3-10",
+          name: "Cartão 18 • Labirinto Kohs (3×3)",
+          size: 3,
+          desc: "Nível avançado: alta densidade de diagonais intercaladas.",
+          pattern: [4, 3, 5, 2, 1, 4, 3, 5, 2]
+        }
+      ];
+
+      const STORAGE_HISTORY_KEY = "kohs_session_history_v1";
+      const STORAGE_SOLVED_KEY = "kohs_solved_count";
+
+      let activeFilter = "all"; // "all" | "2" | "3"
+      let filteredCards = [...CARDS];
+      let filteredIndex = 0;
+      let activeCard = filteredCards[0];
+      let randomToggleSize = 2;
+
+      let userGrid = [];
+      let initialUserGrid = [];
+      let theoreticalMinMoves = 1;
+      let usedGuideInCurrentAttempt = false;
+      let usedHintInCurrentAttempt = false;
+
+      // Modo de toque mobile: "face" (+1 mod 6) | "rotate" (gira diagonal em 90°)
+      let tapMode = "face";
+
+      let moves = 0;
+      let sessionHistory = [];
+      let solvedCount = 0;
+
+      try {
+        const rawHist = localStorage.getItem(STORAGE_HISTORY_KEY);
+        if (rawHist) {
+          const parsed = JSON.parse(rawHist);
+          if (Array.isArray(parsed)) sessionHistory = parsed;
+        }
+        solvedCount = Math.max(
+          sessionHistory.length,
+          Number(localStorage.getItem(STORAGE_SOLVED_KEY) || 0)
+        );
+      } catch (e) {
+        sessionHistory = [];
+        solvedCount = 0;
+      }
+
+      let therapeuticMode = true;
+      let soundEnabled = true;
+      let showGuides = false;
+      let timerSeconds = 0;
+      let timerInterval = null;
+      let hasStartedMove = false;
+      let cardCompleted = false;
+      let confirmClearArmed = false;
+      let confirmClearTimer = null;
+
+      function showToast(msg) {
+        const el = document.getElementById("toastMsg");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._hideTimer);
+        el._hideTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      // Síntese sonora Web Audio API
+      let audioCtx = null;
+      function playSound(freq, dur = 0.07, type = "sine", vol = 0.06) {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + dur);
+        } catch (e) {}
+      }
+
+      function playVictorySound() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          setTimeout(() => playSound(f, 0.16, "triangle", 0.08), idx * 95);
+        });
+      }
+
+      // Renderização SVG das 6 faces possíveis do cubo
+      function getFaceSVG(state) {
+        const red = "#dc2626";
+        const white = "#f8fafc";
+        switch (state) {
+          case 0:
+            return `<svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="none"><rect width="100" height="100" fill="${white}"/></svg>`;
+          case 1:
+            return `<svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="none"><rect width="100" height="100" fill="${red}"/></svg>`;
+          case 2:
+            return `<svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="none"><rect width="100" height="100" fill="${white}"/><polygon points="0,0 100,0 0,100" fill="${red}"/></svg>`;
+          case 3:
+            return `<svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="none"><rect width="100" height="100" fill="${white}"/><polygon points="0,0 100,0 100,100" fill="${red}"/></svg>`;
+          case 4:
+            return `<svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="none"><rect width="100" height="100" fill="${white}"/><polygon points="100,0 100,100 0,100" fill="${red}"/></svg>`;
+          case 5:
+          default:
+            return `<svg viewBox="0 0 100 100" width="100%" height="100%" preserveAspectRatio="none"><rect width="100" height="100" fill="${white}"/><polygon points="0,0 100,100 0,100" fill="${red}"/></svg>`;
+        }
+      }
+
+      /**
+       * Calcula o mínimo teórico exato de toques (BFS sobre os 6 estados de cada cubo)
+       * combinando troca de face (+1 mod 6) e rotação de diagonal (90°).
+       */
+      function shortestCubeSteps(startState, targetState) {
+        if (startState === targetState) return 0;
+        const dist = new Array(6).fill(-1);
+        dist[startState] = 0;
+        const queue = [startState];
+
+        while (queue.length > 0) {
+          const curr = queue.shift();
+          const nextFace = (curr + 1) % 6;
+          const nextRot = curr < 2 ? 2 : 2 + ((curr - 2 + 1) % 4);
+
+          for (const nxt of [nextFace, nextRot]) {
+            if (dist[nxt] === -1) {
+              dist[nxt] = dist[curr] + 1;
+              if (nxt === targetState) return dist[nxt];
+              queue.push(nxt);
+            }
+          }
+        }
+        return 1;
+      }
+
+      function computeMinTheoreticalMoves(startGrid, targetPattern) {
+        let totalMin = 0;
+        for (let i = 0; i < targetPattern.length; i++) {
+          totalMin += shortestCubeSteps(startGrid[i], targetPattern[i]);
+        }
+        return Math.max(1, totalMin);
+      }
+
+      const cardSelect = document.getElementById("cardSelect");
+      const targetGrid = document.getElementById("targetGrid");
+      const blocksGrid = document.getElementById("blocksGrid");
+      const gridSizeBadge = document.getElementById("gridSizeBadge");
+      const cardDescription = document.getElementById("cardDescription");
+      const statMoves = document.getElementById("statMoves");
+      const timerText = document.getElementById("timerText");
+      const statSolved = document.getElementById("statSolved");
+
+      function applyCardFilter(filterValue, preserveCurrent = false) {
+        activeFilter = filterValue;
+
+        document.querySelectorAll(".seg-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-filter") === activeFilter);
+        });
+
+        if (activeFilter === "all") {
+          filteredCards = [...CARDS];
+        } else {
+          const targetSize = Number(activeFilter);
+          filteredCards = CARDS.filter((c) => c.size === targetSize);
+        }
+
+        cardSelect.innerHTML = "";
+        filteredCards.forEach((c, idx) => {
+          const opt = document.createElement("option");
+          opt.value = String(idx);
+          opt.textContent = c.name;
+          cardSelect.appendChild(opt);
+        });
+
+        if (preserveCurrent) {
+          const existingIdx = filteredCards.findIndex((c) => c.id === activeCard.id);
+          if (existingIdx !== -1) {
+            filteredIndex = existingIdx;
+            cardSelect.value = String(filteredIndex);
+            return;
+          }
+        }
+
+        filteredIndex = 0;
+        cardSelect.value = "0";
+        loadCard(filteredCards[0], true);
+      }
+
+      function formatTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        return `${m}:${s}`;
+      }
+
+      function resetTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerSeconds = 0;
+        hasStartedMove = false;
+        updateTimerUI();
+      }
+
+      function startTimerIfNeeded() {
+        if (hasStartedMove || therapeuticMode || cardCompleted) return;
+        hasStartedMove = true;
+        timerInterval = setInterval(() => {
+          timerSeconds++;
+          updateTimerUI();
+        }, 1000);
+      }
+
+      function updateTimerUI() {
+        if (therapeuticMode) {
+          timerText.innerHTML = `<strong>Livre</strong>`;
+        } else {
+          timerText.innerHTML = `<strong>${formatTime(timerSeconds)}</strong>`;
+        }
+      }
+
+      function loadCard(cardObj, shuffleInitial = true) {
+        activeCard = cardObj;
+        cardCompleted = false;
+        moves = 0;
+        usedGuideInCurrentAttempt = showGuides;
+        usedHintInCurrentAttempt = false;
+        statMoves.textContent = "0";
+        statSolved.textContent = String(solvedCount);
+        resetTimer();
+
+        const n = activeCard.size;
+        gridSizeBadge.textContent = `${n}×${n}`;
+        cardDescription.textContent = activeCard.desc;
+
+        targetGrid.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+        targetGrid.style.gridTemplateRows = `repeat(${n}, 1fr)`;
+        blocksGrid.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+        blocksGrid.style.gridTemplateRows = `repeat(${n}, 1fr)`;
+
+        targetGrid.innerHTML = "";
+        activeCard.pattern.forEach((state) => {
+          const cell = document.createElement("div");
+          cell.className = "target-cell";
+          cell.innerHTML = getFaceSVG(state);
+          targetGrid.appendChild(cell);
+        });
+
+        const total = n * n;
+        userGrid = Array.from({ length: total }, () =>
+          shuffleInitial ? Math.floor(Math.random() * 6) : 0
+        );
+        if (userGrid.every((v, idx) => v === activeCard.pattern[idx])) {
+          userGrid[0] = (userGrid[0] + 1) % 6;
+        }
+
+        initialUserGrid = [...userGrid];
+        theoreticalMinMoves = computeMinTheoreticalMoves(initialUserGrid, activeCard.pattern);
+
+        renderBlocks();
+      }
+
+      function rotateDiagonalState(idx) {
+        if (userGrid[idx] < 2) {
+          userGrid[idx] = 2;
+        } else {
+          userGrid[idx] = 2 + ((userGrid[idx] - 2 + 1) % 4);
+        }
+      }
+
+      function renderBlocks(highlightMismatches = false) {
+        blocksGrid.innerHTML = "";
+        userGrid.forEach((faceState, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "kohs-cube-btn";
+          btn.setAttribute("aria-label", `Cubo ${idx + 1}, face ${faceState + 1} de 6`);
+
+          if (highlightMismatches && faceState !== activeCard.pattern[idx]) {
+            btn.classList.add("mismatch-hint");
+          }
+
+          const wrap = document.createElement("div");
+          wrap.className = "cube-face-wrap";
+          wrap.innerHTML = getFaceSVG(faceState);
+          btn.appendChild(wrap);
+
+          btn.addEventListener("click", () => {
+            if (cardCompleted) return;
+            startTimerIfNeeded();
+
+            if (tapMode === "rotate") {
+              rotateDiagonalState(idx);
+              playSound(560, 0.06, "sine", 0.05);
+            } else {
+              userGrid[idx] = (userGrid[idx] + 1) % 6;
+              playSound(380 + userGrid[idx] * 45, 0.06, "triangle", 0.05);
+            }
+
+            moves++;
+            statMoves.textContent = String(moves);
+            renderBlocks(false);
+            checkSolution();
+          });
+
+          btn.addEventListener("contextmenu", (e) => {
+            e.preventDefault();
+            if (cardCompleted) return;
+            startTimerIfNeeded();
+            rotateDiagonalState(idx);
+            moves++;
+            statMoves.textContent = String(moves);
+            playSound(560, 0.06, "sine", 0.05);
+            renderBlocks(false);
+            checkSolution();
+          });
+
+          blocksGrid.appendChild(btn);
+        });
+      }
+
+      function persistHistory() {
+        try {
+          localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(sessionHistory));
+          localStorage.setItem(STORAGE_SOLVED_KEY, String(solvedCount));
+        } catch (e) {}
+      }
+
+      function checkSolution() {
+        const isMatch = userGrid.every((val, i) => val === activeCard.pattern[i]);
+        if (!isMatch) return;
+
+        cardCompleted = true;
+        clearInterval(timerInterval);
+        solvedCount++;
+
+        const diagonalCount = activeCard.pattern.filter((f) => f >= 2).length;
+        const solidCount = activeCard.pattern.length - diagonalCount;
+        const effPercent = Math.min(100, Math.round((theoreticalMinMoves / Math.max(1, moves)) * 100));
+        const excessMoves = Math.max(0, moves - theoreticalMinMoves);
+
+        const record = {
+          id: `${activeCard.id}-${Date.now()}`,
+          timestamp: new Date().toISOString(),
+          cardId: activeCard.id,
+          cardName: activeCard.name,
+          size: activeCard.size,
+          usedGuide: usedGuideInCurrentAttempt,
+          usedHint: usedHintInCurrentAttempt,
+          moves,
+          minMoves: theoreticalMinMoves,
+          excessMoves,
+          efficiency: effPercent,
+          timed: !therapeuticMode,
+          seconds: !therapeuticMode ? timerSeconds : null,
+          diagonalCells: diagonalCount,
+          solidCells: solidCount
+        };
+
+        sessionHistory.unshift(record);
+        if (sessionHistory.length > 200) sessionHistory.length = 200;
+        persistHistory();
+
+        statSolved.textContent = String(solvedCount);
+        playVictorySound();
+
+        const cubeBtns = blocksGrid.querySelectorAll(".kohs-cube-btn");
+        cubeBtns.forEach((b, i) => {
+          setTimeout(() => b.classList.add("solved-pop"), i * 45);
+        });
+
+        setTimeout(() => {
+          document.getElementById("winCardName").textContent = activeCard.name.split("•")[0].trim();
+          document.getElementById("winMoves").textContent = `${moves} (mín ${theoreticalMinMoves})`;
+          document.getElementById("winTime").textContent = therapeuticMode
+            ? "Livre"
+            : formatTime(timerSeconds);
+          document.getElementById("winEfficiency").textContent = `${effPercent}%`;
+          document.getElementById("modalWin").classList.add("open");
+        }, 420);
+      }
+
+      function generateRandomFromFilter() {
+        let size;
+        if (activeFilter === "2") {
+          size = 2;
+        } else if (activeFilter === "3") {
+          size = 3;
+        } else {
+          size = randomToggleSize;
+          randomToggleSize = randomToggleSize === 2 ? 3 : 2;
+        }
+
+        const total = size * size;
+        const pattern = Array.from({ length: total }, () => Math.floor(Math.random() * 6));
+        loadCard(
+          {
+            id: `rand-${size}-${Date.now()}`,
+            name: `Aleatório ${size}×${size}`,
+            size,
+            desc: `Padrão gerado aleatoriamente com ${total} cubos (${size}×${size}).`,
+            pattern
+          },
+          true
+        );
+        playSound(480, 0.08, "triangle");
+      }
+
+      // =========================================================================
+      // Motor de Análise do Relatório da Sessão
+      // =========================================================================
+      function computeReportStats() {
+        const total = sessionHistory.length;
+        const list2x2 = sessionHistory.filter((r) => r.size === 2);
+        const list3x3 = sessionHistory.filter((r) => r.size === 3);
+
+        const timed2x2 = list2x2.filter((r) => r.timed && typeof r.seconds === "number");
+        const timed3x3 = list3x3.filter((r) => r.timed && typeof r.seconds === "number");
+
+        const avgTime2x2 = timed2x2.length
+          ? Math.round(timed2x2.reduce((s, r) => s + r.seconds, 0) / timed2x2.length)
+          : null;
+        const avgTime3x3 = timed3x3.length
+          ? Math.round(timed3x3.reduce((s, r) => s + r.seconds, 0) / timed3x3.length)
+          : null;
+
+        const avgEfficiency = total
+          ? Math.round(sessionHistory.reduce((s, r) => s + r.efficiency, 0) / total)
+          : null;
+        const avgExcess = total
+          ? (sessionHistory.reduce((s, r) => s + r.excessMoves, 0) / total).toFixed(1)
+          : null;
+
+        const noGuideList = sessionHistory.filter((r) => !r.usedGuide);
+        const guideList = sessionHistory.filter((r) => r.usedGuide);
+        const noGuidePct = total ? Math.round((noGuideList.length / total) * 100) : null;
+
+        const timedNoGuide = noGuideList.filter((r) => r.timed && typeof r.seconds === "number");
+        const timedGuide = guideList.filter((r) => r.timed && typeof r.seconds === "number");
+        const avgTimeNoGuide = timedNoGuide.length
+          ? Math.round(timedNoGuide.reduce((s, r) => s + r.seconds, 0) / timedNoGuide.length)
+          : null;
+        const avgTimeGuide = timedGuide.length
+          ? Math.round(timedGuide.reduce((s, r) => s + r.seconds, 0) / timedGuide.length)
+          : null;
+
+        const highDiagList = sessionHistory.filter(
+          (r) => r.diagonalCells / (r.size * r.size) >= 0.5
+        );
+        const lowDiagList = sessionHistory.filter(
+          (r) => r.diagonalCells / (r.size * r.size) < 0.5
+        );
+        const avgEffHighDiag = highDiagList.length
+          ? Math.round(highDiagList.reduce((s, r) => s + r.efficiency, 0) / highDiagList.length)
+          : null;
+        const avgEffLowDiag = lowDiagList.length
+          ? Math.round(lowDiagList.reduce((s, r) => s + r.efficiency, 0) / lowDiagList.length)
+          : null;
+
+        return {
+          total,
+          count2x2: list2x2.length,
+          count3x3: list3x3.length,
+          timedTotal: timed2x2.length + timed3x3.length,
+          avgTime2x2,
+          avgTime3x3,
+          avgEfficiency,
+          avgExcess,
+          noGuideCount: noGuideList.length,
+          guideCount: guideList.length,
+          noGuidePct,
+          avgTimeNoGuide,
+          avgTimeGuide,
+          avgEffHighDiag,
+          avgEffLowDiag
+        };
+      }
+
+      function buildQualitativeInsights(stats) {
+        if (stats.total === 0) {
+          return [
+            "Conclua ao menos um cartão-modelo para gerar a síntese de organização perceptual, independência de grade e planejamento executivo."
+          ];
+        }
+
+        const notes = [];
+
+        if (stats.noGuidePct >= 75) {
+          notes.push(
+            `Alta autonomia visuoespacial (${stats.noGuidePct}% dos cartões concluídos sem Grade Guia): indica forte capacidade de segmentar mentalmente o todo em unidades individuais sem apoio de linhas divisórias.`
+          );
+        } else if (stats.noGuidePct >= 35) {
+          notes.push(
+            `Transição equilibrada de pistas visuais (${stats.noGuideCount} sem grade vs. ${stats.guideCount} com grade): alternância funcional entre estruturação guiada e abstração espacial pura.`
+          );
+        } else {
+          notes.push(
+            `Predomínio de apoio estruturado (${stats.guideCount} de ${stats.total} cartões com Grade Guia): o suporte de delimitação explícita facilita a segmentação inicial; recomenda-se reduzir gradualmente o uso da grade conforme a familiarização.`
+          );
+        }
+
+        if (stats.avgEfficiency >= 75) {
+          notes.push(
+            `Planejamento executivo assertivo (${stats.avgEfficiency}% de eficiência motora, excesso médio de +${stats.avgExcess} toques): baixa impulsividade motora e seleção direta das faces-alvo.`
+          );
+        } else if (stats.avgEfficiency >= 45) {
+          notes.push(
+            `Exploração tátil moderada (${stats.avgEfficiency}% de eficiência motora, excesso médio de +${stats.avgExcess} toques): estratégia mista entre antecipação visual e ajuste sequencial por tentativa.`
+          );
+        } else {
+          notes.push(
+            `Alta exploração por tentativa e erro (${stats.avgEfficiency}% de eficiência motora, excesso médio de +${stats.avgExcess} toques): sugere oportunidade para estimular inspeção prévia do modelo antes de girar os cubos.`
+          );
+        }
+
+        if (stats.avgEffHighDiag !== null && stats.avgEffLowDiag !== null) {
+          const diff = stats.avgEffLowDiag - stats.avgEffHighDiag;
+          if (diff >= 18) {
+            notes.push(
+              `Sensibilidade à rotação diagonal: eficiência de ${stats.avgEffLowDiag}% em padrões predominantes sólidos contra ${stats.avgEffHighDiag}% em padrões com muitas diagonais, refletindo maior demanda na orientação angular.`
+            );
+          } else {
+            notes.push(
+              `Consistência na rotação angular: desempenho estável tanto em faces sólidas (${stats.avgEffLowDiag}%) quanto em composições diagonais complexas (${stats.avgEffHighDiag}%).`
+            );
+          }
+        } else if (stats.avgEffHighDiag !== null) {
+          notes.push(
+            `Foco em composições diagonais: eficiência média de ${stats.avgEffHighDiag}% em modelos de alta demanda angular.`
+          );
+        }
+
+        if (stats.count2x2 > 0 && stats.count3x3 > 0) {
+          const timeInfo =
+            stats.avgTime2x2 !== null && stats.avgTime3x3 !== null
+              ? ` (tempo médio ${formatTime(stats.avgTime2x2)} no 2×2 vs. ${formatTime(stats.avgTime3x3)} no 3×3)`
+              : "";
+          notes.push(
+            `Progressão de complexidade espacial: ${stats.count2x2} cartão(ões) 2×2 e ${stats.count3x3} cartão(ões) 3×3 concluídos${timeInfo}.`
+          );
+        }
+
+        return notes;
+      }
+
+      function renderReportModal() {
+        const stats = computeReportStats();
+
+        document.getElementById("repTotalCards").textContent = String(stats.total);
+        document.getElementById("repSplitSizes").textContent =
+          `2×2: ${stats.count2x2} • 3×3: ${stats.count3x3}`;
+
+        const t2 = stats.avgTime2x2 !== null ? formatTime(stats.avgTime2x2) : "—";
+        const t3 = stats.avgTime3x3 !== null ? formatTime(stats.avgTime3x3) : "—";
+        document.getElementById("repAvgTimes").textContent = `${t2} / ${t3}`;
+        document.getElementById("repTimedCount").textContent =
+          `${stats.timedTotal} tentativa(s) cronometrada(s)`;
+
+        document.getElementById("repEfficiency").textContent =
+          stats.avgEfficiency !== null ? `${stats.avgEfficiency}%` : "—";
+        document.getElementById("repExcessMoves").textContent =
+          stats.avgExcess !== null ? `Excesso médio: +${stats.avgExcess} toques` : "Excesso médio: —";
+
+        document.getElementById("repNoGuideRate").textContent =
+          stats.noGuidePct !== null ? `${stats.noGuidePct}% sem grade` : "—";
+        const gComp = [];
+        if (stats.avgTimeNoGuide !== null) gComp.push(`Sem: ${formatTime(stats.avgTimeNoGuide)}`);
+        if (stats.avgTimeGuide !== null) gComp.push(`Com: ${formatTime(stats.avgTimeGuide)}`);
+        document.getElementById("repGuideCompare").textContent =
+          gComp.length ? gComp.join(" • ") : `${stats.noGuideCount} puras / ${stats.guideCount} guiadas`;
+
+        const qualList = document.getElementById("repQualitativeList");
+        qualList.innerHTML = "";
+        buildQualitativeInsights(stats).forEach((text) => {
+          const li = document.createElement("li");
+          li.textContent = text;
+          qualList.appendChild(li);
+        });
+
+        const tbody = document.getElementById("repHistoryBody");
+        tbody.innerHTML = "";
+        if (sessionHistory.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" style="text-align:center; color:var(--text-muted); padding:0.9rem;">
+                Nenhum cartão concluído registrado ainda.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        sessionHistory.forEach((item) => {
+          const tr = document.createElement("tr");
+          const shortTitle = item.cardName.includes("•")
+            ? item.cardName.split("•")[1].replace(/\(\d×\d\)/, "").trim()
+            : item.cardName;
+          const guideBadge = item.usedGuide
+            ? `<span class="pill-tag pill-guide">Com Grade</span>`
+            : `<span class="pill-tag pill-pure">Sem Grade</span>`;
+          const timeStr = item.timed && typeof item.seconds === "number"
+            ? formatTime(item.seconds)
+            : "Livre";
+
+          tr.innerHTML = `
+            <td title="${item.cardName}">${shortTitle}</td>
+            <td><strong>${item.size}×${item.size}</strong></td>
+            <td>${guideBadge}</td>
+            <td>${item.moves} / ${item.minMoves}</td>
+            <td><strong>${item.efficiency}%</strong></td>
+            <td>${timeStr}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function generateReportPlainText() {
+        const stats = computeReportStats();
+        const insights = buildQualitativeInsights(stats);
+        const nowStr = new Date().toLocaleString("pt-BR");
+
+        const lines = [
+          "=================================================================",
+          "RELATÓRIO DA SESSÃO — TESTE DOS CUBOS DE KOHS 3D (BRANCO/VERMELHO)",
+          `Data/Hora de Exportação: ${nowStr}`,
+          "=================================================================",
+          "",
+          "1. MÉTRICAS VISUOESPACIAIS E EXECUTIVAS",
+          `- Total de cartões concluídos: ${stats.total} (2×2: ${stats.count2x2} | 3×3: ${stats.count3x3})`,
+          `- Tempo médio 2×2: ${stats.avgTime2x2 !== null ? formatTime(stats.avgTime2x2) : "N/A (modo livre)"}`,
+          `- Tempo médio 3×3: ${stats.avgTime3x3 !== null ? formatTime(stats.avgTime3x3) : "N/A (modo livre)"}`,
+          `- Eficiência Motora Média: ${stats.avgEfficiency !== null ? stats.avgEfficiency + "%" : "N/A"} (excesso médio: ${stats.avgExcess !== null ? "+" + stats.avgExcess + " toques" : "N/A"})`,
+          `- Independência de Grade Guia: ${stats.noGuidePct !== null ? stats.noGuidePct + "% sem grade" : "N/A"} (${stats.noGuideCount} sem grade / ${stats.guideCount} com grade)`,
+          "",
+          "2. PERFIL QUALITATIVO INTERPRETATIVO (EDUCACIONAL / TERAPÊUTICO)",
+          ...insights.map((i) => `* ${i}`),
+          "",
+          "Nota: Estes indicadores têm caráter informativo e de acompanhamento,",
+          "não substituindo avaliação neuropsicológica clínica formal.",
+          "",
+          "3. HISTÓRICO DETALHADO DE TENTATIVAS CONCLUÍDAS",
+          "-----------------------------------------------------------------"
+        ];
+
+        if (sessionHistory.length === 0) {
+          lines.push("Nenhum registro concluído nesta sessão.");
+        } else {
+          sessionHistory.forEach((item, idx) => {
+            const dt = new Date(item.timestamp).toLocaleTimeString("pt-BR", {
+              hour: "2-digit",
+              minute: "2-digit"
+            });
+            const timeStr = item.timed && typeof item.seconds === "number"
+              ? formatTime(item.seconds)
+              : "Livre";
+            lines.push(
+              `${String(idx + 1).padStart(2, "0")}. [${dt}] ${item.cardName} | ${item.usedGuide ? "Com Grade" : "Sem Grade"} | Toques: ${item.moves} (Mín: ${item.minMoves}, Efic: ${item.efficiency}%) | Tempo: ${timeStr}`
+            );
+          });
+        }
+
+        return lines.join("\n");
+      }
+
+      // Eventos do filtro segmentado (Todos | 2×2 | 3×3)
+      document.querySelectorAll(".seg-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.getAttribute("data-filter");
+          if (val === activeFilter) return;
+          applyCardFilter(val, false);
+          playSound(500, 0.05);
+        });
+      });
+
+      cardSelect.addEventListener("change", (e) => {
+        filteredIndex = Number(e.target.value);
+        loadCard(filteredCards[filteredIndex], true);
+      });
+
+      document.getElementById("btnPrevCard").addEventListener("click", () => {
+        filteredIndex = (filteredIndex - 1 + filteredCards.length) % filteredCards.length;
+        cardSelect.value = String(filteredIndex);
+        loadCard(filteredCards[filteredIndex], true);
+        playSound(420, 0.04);
+      });
+
+      document.getElementById("btnNextCard").addEventListener("click", () => {
+        filteredIndex = (filteredIndex + 1) % filteredCards.length;
+        cardSelect.value = String(filteredIndex);
+        loadCard(filteredCards[filteredIndex], true);
+        playSound(440, 0.04);
+      });
+
+      document.getElementById("btnRandomCard").addEventListener("click", generateRandomFromFilter);
+
+      document.getElementById("btnGuideToggle").addEventListener("click", (e) => {
+        showGuides = !showGuides;
+        if (showGuides) usedGuideInCurrentAttempt = true;
+        targetGrid.classList.toggle("show-guides", showGuides);
+        e.currentTarget.classList.toggle("btn-active", showGuides);
+        e.currentTarget.setAttribute("aria-pressed", String(showGuides));
+        playSound(520, 0.05);
+      });
+
+      document.getElementById("btnTapActionToggle").addEventListener("click", (e) => {
+        tapMode = tapMode === "face" ? "rotate" : "face";
+        const btn = e.currentTarget;
+        if (tapMode === "rotate") {
+          btn.textContent = "🔄 Girar 90°";
+          btn.classList.add("btn-tap-rotate");
+        } else {
+          btn.textContent = "👆 Face";
+          btn.classList.remove("btn-tap-rotate");
+        }
+        playSound(tapMode === "rotate" ? 580 : 450, 0.05);
+      });
+
+      document.getElementById("btnCheckHint").addEventListener("click", () => {
+        usedHintInCurrentAttempt = true;
+        renderBlocks(true);
+        playSound(310, 0.09, "sine");
+      });
+
+      document.getElementById("btnShuffle").addEventListener("click", () => {
+        loadCard(activeCard, true);
+        playSound(420, 0.07);
+      });
+
+      document.getElementById("btnResetWhite").addEventListener("click", () => {
+        loadCard(activeCard, false);
+        playSound(340, 0.07);
+      });
+
+      document.getElementById("btnModeToggle").addEventListener("click", (e) => {
+        therapeuticMode = !therapeuticMode;
+        e.currentTarget.textContent = therapeuticMode ? "🧘 Livre" : "⏱️ Tempo";
+        e.currentTarget.classList.toggle("btn-active", !therapeuticMode);
+        resetTimer();
+        playSound(500, 0.06);
+      });
+
+      document.getElementById("btnSoundToggle").addEventListener("click", (e) => {
+        soundEnabled = !soundEnabled;
+        e.currentTarget.textContent = soundEnabled ? "🔊" : "🔇";
+        if (soundEnabled) playSound(540, 0.07);
+      });
+
+      document.getElementById("btnThemeToggle").addEventListener("click", () => {
+        document.body.classList.toggle("light-theme");
+        playSound(460, 0.05);
+      });
+
+      // Eventos do Modal Relatório (aberto a partir do modal de conclusão)
+      const modalReport = document.getElementById("modalReport");
+
+      document.getElementById("btnOpenReportFromWin").addEventListener("click", () => {
+        document.getElementById("modalWin").classList.remove("open");
+        renderReportModal();
+        modalReport.classList.add("open");
+        playSound(540, 0.06);
+      });
+
+      document.getElementById("btnCloseReport").addEventListener("click", () => {
+        modalReport.classList.remove("open");
+      });
+
+      document.getElementById("btnClearHistory").addEventListener("click", (e) => {
+        const btn = e.currentTarget;
+        if (!confirmClearArmed) {
+          confirmClearArmed = true;
+          btn.textContent = "⚠️ Confirmar Limpeza?";
+          clearTimeout(confirmClearTimer);
+          confirmClearTimer = setTimeout(() => {
+            confirmClearArmed = false;
+            btn.textContent = "🗑️ Limpar Histórico";
+          }, 3200);
+          return;
+        }
+
+        confirmClearArmed = false;
+        clearTimeout(confirmClearTimer);
+        btn.textContent = "🗑️ Limpar Histórico";
+        sessionHistory = [];
+        solvedCount = 0;
+        statSolved.textContent = "0";
+        persistHistory();
+        renderReportModal();
+        playSound(320, 0.08);
+        showToast("Histórico da sessão limpo.");
+      });
+
+      document.getElementById("btnCopyReport").addEventListener("click", () => {
+        const txt = generateReportPlainText();
+        const ta = document.createElement("textarea");
+        ta.value = txt;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Resumo copiado para a área de transferência!");
+          playSound(600, 0.06);
+        } catch (err) {
+          showToast("Não foi possível copiar automaticamente.");
+        }
+        document.body.removeChild(ta);
+      });
+
+      document.getElementById("btnExportTxt").addEventListener("click", () => {
+        const txt = generateReportPlainText();
+        const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const dateTag = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `relatorio-cubos-kohs-${dateTag}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Arquivo .txt exportado!");
+        playSound(640, 0.07);
+      });
+
+      // Modal Vitória
+      document.getElementById("btnCloseWin").addEventListener("click", () => {
+        document.getElementById("modalWin").classList.remove("open");
+      });
+
+      document.getElementById("btnReplayCard").addEventListener("click", () => {
+        document.getElementById("modalWin").classList.remove("open");
+        loadCard(activeCard, true);
+      });
+
+      document.getElementById("btnNextAfterWin").addEventListener("click", () => {
+        document.getElementById("modalWin").classList.remove("open");
+        filteredIndex = (filteredIndex + 1) % filteredCards.length;
+        cardSelect.value = String(filteredIndex);
+        loadCard(filteredCards[filteredIndex], true);
+      });
+
+      // =========================================================================
+      // Motor 3D Sólido do Cubo Demonstrativo (Backface Culling + Yaw/Pitch)
+      // =========================================================================
+      const modal3D = document.getElementById("modal3D");
+      const canvas3D = document.getElementById("cube3DCanvas");
+      const ctx3D = canvas3D.getContext("2d");
+
+      let cubeYaw = 0.55;
+      let cubePitch = 0.42;
+      let targetYaw = null;
+      let targetPitch = null;
+      let isDragging3D = false;
+      let lastPointerX = 0;
+      let lastPointerY = 0;
+      let velYaw = 0;
+      let velPitch = 0;
+      let anim3DId = null;
+
+      const VERTS = [
+        [-1, -1,  1],
+        [ 1, -1,  1],
+        [ 1,  1,  1],
+        [-1,  1,  1],
+        [-1, -1, -1],
+        [ 1, -1, -1],
+        [ 1,  1, -1],
+        [-1,  1, -1]
+      ];
+
+      const FACES_3D = [
+        { indices: [0, 3, 2, 1], normal: [ 0,  0,  1], type: "diag-tl" },
+        { indices: [5, 6, 7, 4], normal: [ 0,  0, -1], type: "diag-br" },
+        { indices: [1, 2, 6, 5], normal: [ 1,  0,  0], type: "solid-red" },
+        { indices: [4, 7, 3, 0], normal: [-1,  0,  0], type: "solid-white" },
+        { indices: [4, 0, 1, 5], normal: [ 0, -1,  0], type: "diag-tr" },
+        { indices: [3, 7, 6, 2], normal: [ 0,  1,  0], type: "diag-bl" }
+      ];
+
+      function rotatePoint(p, yaw, pitch) {
+        const cy = Math.cos(yaw);
+        const sy = Math.sin(yaw);
+        const cp = Math.cos(pitch);
+        const sp = Math.sin(pitch);
+
+        const x1 = p[0] * cy + p[2] * sy;
+        const y1 = p[1];
+        const z1 = -p[0] * sy + p[2] * cy;
+
+        const x2 = x1;
+        const y2 = y1 * cp - z1 * sp;
+        const z2 = y1 * sp + z1 * cp;
+
+        return [x2, y2, z2];
+      }
+
+      function shadeHex(hex, factor) {
+        const num = parseInt(hex.slice(1), 16);
+        const r = Math.min(255, Math.max(0, Math.round(((num >> 16) & 255) * factor)));
+        const g = Math.min(255, Math.max(0, Math.round(((num >> 8) & 255) * factor)));
+        const b = Math.min(255, Math.max(0, Math.round((num & 255) * factor)));
+        return `rgb(${r}, ${g}, ${b})`;
+      }
+
+      function drawPolygon(pts, fillStyle, strokeStyle) {
+        ctx3D.beginPath();
+        ctx3D.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) {
+          ctx3D.lineTo(pts[i].x, pts[i].y);
+        }
+        ctx3D.closePath();
+        ctx3D.fillStyle = fillStyle;
+        ctx3D.fill();
+        if (strokeStyle) {
+          ctx3D.strokeStyle = strokeStyle;
+          ctx3D.lineWidth = 2;
+          ctx3D.lineJoin = "round";
+          ctx3D.stroke();
+        }
+      }
+
+      function renderCube3D() {
+        const w = canvas3D.width;
+        const h = canvas3D.height;
+        ctx3D.clearRect(0, 0, w, h);
+
+        const shadowGrad = ctx3D.createRadialGradient(w / 2, h - 18, 6, w / 2, h - 18, 70);
+        shadowGrad.addColorStop(0, "rgba(0, 0, 0, 0.55)");
+        shadowGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx3D.fillStyle = shadowGrad;
+        ctx3D.beginPath();
+        ctx3D.ellipse(w / 2, h - 18, 70, 14, 0, 0, Math.PI * 2);
+        ctx3D.fill();
+
+        const camDist = 5.2;
+        const focal = 215;
+        const lightDir = [0.42, -0.58, 0.70];
+
+        const rotatedVerts = VERTS.map((v) => rotatePoint(v, cubeYaw, cubePitch));
+        const projectedVerts = rotatedVerts.map(([x, y, z]) => {
+          const scale = focal / (camDist - z);
+          return {
+            x: w / 2 + x * scale,
+            y: h / 2 - 5 + y * scale,
+            z
+          };
+        });
+
+        const visibleFaces = [];
+        for (const face of FACES_3D) {
+          const nRot = rotatePoint(face.normal, cubeYaw, cubePitch);
+          const center3D = face.indices.reduce(
+            (acc, idx) => [
+              acc[0] + rotatedVerts[idx][0] / 4,
+              acc[1] + rotatedVerts[idx][1] / 4,
+              acc[2] + rotatedVerts[idx][2] / 4
+            ],
+            [0, 0, 0]
+          );
+
+          const toCam = [-center3D[0], -center3D[1], camDist - center3D[2]];
+          const dotCam = nRot[0] * toCam[0] + nRot[1] * toCam[1] + nRot[2] * toCam[2];
+
+          if (dotCam > 0) {
+            const dotLight = Math.max(
+              0,
+              nRot[0] * lightDir[0] + nRot[1] * lightDir[1] + nRot[2] * lightDir[2]
+            );
+            const shade = 0.68 + dotLight * 0.36;
+            visibleFaces.push({
+              face,
+              pts: face.indices.map((i) => projectedVerts[i]),
+              avgZ: center3D[2],
+              shade
+            });
+          }
+        }
+
+        visibleFaces.sort((a, b) => a.avgZ - b.avgZ);
+
+        for (const item of visibleFaces) {
+          const { face, pts, shade } = item;
+          const redColor = shadeHex("#dc2626", shade);
+          const whiteColor = shadeHex("#f8fafc", Math.min(1.0, shade * 0.98));
+          const border = "rgba(15, 23, 42, 0.72)";
+
+          if (face.type === "solid-red") {
+            drawPolygon(pts, redColor, border);
+          } else if (face.type === "solid-white") {
+            drawPolygon(pts, whiteColor, border);
+          } else if (face.type === "diag-tl") {
+            drawPolygon([pts[0], pts[1], pts[3]], redColor, null);
+            drawPolygon([pts[1], pts[2], pts[3]], whiteColor, null);
+            drawPolygon(pts, "transparent", border);
+          } else if (face.type === "diag-tr") {
+            drawPolygon([pts[0], pts[1], pts[2]], redColor, null);
+            drawPolygon([pts[0], pts[2], pts[3]], whiteColor, null);
+            drawPolygon(pts, "transparent", border);
+          } else if (face.type === "diag-br") {
+            drawPolygon([pts[1], pts[2], pts[3]], redColor, null);
+            drawPolygon([pts[0], pts[1], pts[3]], whiteColor, null);
+            drawPolygon(pts, "transparent", border);
+          } else if (face.type === "diag-bl") {
+            drawPolygon([pts[0], pts[2], pts[3]], redColor, null);
+            drawPolygon([pts[0], pts[1], pts[2]], whiteColor, null);
+            drawPolygon(pts, "transparent", border);
+          }
+        }
+      }
+
+      function animate3DLoop() {
+        if (!modal3D.classList.contains("open")) {
+          anim3DId = null;
+          return;
+        }
+
+        if (targetYaw !== null && targetPitch !== null) {
+          cubeYaw += (targetYaw - cubeYaw) * 0.16;
+          cubePitch += (targetPitch - cubePitch) * 0.16;
+          if (Math.abs(targetYaw - cubeYaw) < 0.005 && Math.abs(targetPitch - cubePitch) < 0.005) {
+            cubeYaw = targetYaw;
+            cubePitch = targetPitch;
+            targetYaw = null;
+            targetPitch = null;
+          }
+        } else if (!isDragging3D) {
+          cubeYaw += velYaw;
+          cubePitch += velPitch;
+          velYaw *= 0.92;
+          velPitch *= 0.92;
+        }
+
+        renderCube3D();
+        anim3DId = requestAnimationFrame(animate3DLoop);
+      }
+
+      const canvas3DBox = document.getElementById("canvas3DBox");
+
+      canvas3DBox.addEventListener("pointerdown", (e) => {
+        isDragging3D = true;
+        targetYaw = null;
+        targetPitch = null;
+        velYaw = 0;
+        velPitch = 0;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+        canvas3DBox.setPointerCapture(e.pointerId);
+      });
+
+      canvas3DBox.addEventListener("pointermove", (e) => {
+        if (!isDragging3D) return;
+        const stepX = e.clientX - lastPointerX;
+        const stepY = e.clientY - lastPointerY;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+
+        velYaw = stepX * 0.0085;
+        velPitch = -stepY * 0.0085;
+        cubeYaw += velYaw;
+        cubePitch += velPitch;
+      });
+
+      const endDrag3D = () => {
+        isDragging3D = false;
+      };
+      canvas3DBox.addEventListener("pointerup", endDrag3D);
+      canvas3DBox.addEventListener("pointercancel", endDrag3D);
+
+      document.getElementById("btnInspect3D").addEventListener("click", () => {
+        modal3D.classList.add("open");
+        if (!anim3DId) animate3DLoop();
+        playSound(520, 0.06);
+      });
+
+      document.getElementById("btnClose3D").addEventListener("click", () => {
+        modal3D.classList.remove("open");
+      });
+
+      document.querySelectorAll(".face-shortcuts .btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          velYaw = 0;
+          velPitch = 0;
+          targetYaw = parseFloat(btn.getAttribute("data-yaw"));
+          targetPitch = parseFloat(btn.getAttribute("data-pitch"));
+          playSound(460, 0.05);
+        });
+      });
+
+      // Inicialização
+      applyCardFilter("all", false);
+    })();
+  </script>
+</body>
+</html>

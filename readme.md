@@ -23,6 +23,7 @@ Uma coleção interativa de brinquedos eletrônicos retrô, passatempos de tabul
 | **[Campo Minado Pro](./campo-minado/)** | Lógica & Dedução | Versão responsiva do clássico *Minesweeper* com 1º clique seguro, abertura rápida (*Chording*), dica lógica e temas Dark Moderno e Clássico Anos 90. | [Jogar Campo Minado](https://denis-tek.github.io/jogos/campo-minado/) |
 | **[Come-Come](./come-come/)** | Arcade & Labirinto | Clássico *Pac-Man* em labirinto neon com IA individual para os 4 fantasmas (*Blinky*, *Pinky*, *Inky* e *Clyde*), pílulas de poder, frutas bônus e áudio procedural. | [Jogar Come-Come](https://denis-tek.github.io/jogos/come-come/) |
 | **[Cubo Mágico 3x3](./cubo-magico/)** | Quebra-Cabeça 3D | Simulador 3D interativo com motor gráfico próprio em Canvas 2D, notação oficial WCA, cronômetro de *Speedcubing*, *Auto-Solve* e temas claro/escuro. | [Jogar Cubo Mágico](https://denis-tek.github.io/jogos/cubo-magico/) |
+| **[Cubos de Kohs 3D](./cubos-kohs/)** | Lógica & Visuoespacial | Reproduza cartões-modelo geométricos `2×2` e `3×3` girando cubos 3D com faces coloridas e diagonais. Inclui 18 cartões clínicos, inspetor 3D, modo terapêutico e relatório via BFS. | [Jogar Cubos de Kohs 3D](https://denis-tek.github.io/jogos/cubos-kohs/) |
 | **[Dots & Boxes](./dots-and-boxes/)** | Estratégia & Tabuleiro | O clássico *Jogo dos Pontinhos* em SVG vetorial com modos 1P vs IA (3 níveis com análise de cadeias) ou 2 Jogadores, 3 tamanhos de grade e temas claro/escuro. | [Jogar Dots & Boxes](https://denis-tek.github.io/jogos/dots-and-boxes/) |
 | **[Food Hunt](./food-hunt/)** | Puzzle & Estratégia | Quebra-cabeça casual onde você gerencia 5 slots de cores para comandar formigas pixeladas que escavam desenhos e fotos enviadas pelo jogador. | [Jogar Food Hunt](https://denis-tek.github.io/jogos/food-hunt/) |
 | **[Genius Estrela](./genius-estrela/)** | Memória & Som | Recriação fiel do brinquedo eletrônico dos anos 80 com 4 arcos luminosos, visor LED de 4 segmentos, 3 modos de jogo e 4 níveis de dificuldade. | [Jogar Genius Estrela](https://denis-tek.github.io/jogos/genius-estrela/) |
@@ -52,21 +53,25 @@ Uma coleção interativa de brinquedos eletrônicos retrô, passatempos de tabul
 Todo o ecossistema foi projetado sob o conceito **Single-File Self-Contained Architecture** (cada jogo encapsulado em seu próprio `index.html`, com catálogo desacoplado em `jogos.json` e miniaturas `thumb.svg` dedicadas no launcher), garantindo portabilidade instantânea, carregamento ultrarrápido e compatibilidade nativa com qualquer navegador moderno ou hospedagem estática.
 
 ### 1. Arquitetura, Dados & Persistência (`JSON` & `Web Storage API`)
+
 * **Catálogo e Bancos Desacoplados (`JSON`):** Carregamento dinâmico do menu principal via `jogos.json` e leitura de conteúdos externos editáveis para palavras bíblicas (`palavras.json` no *Jogo da Forca*, *Caça-Palavras* e *Palavras Cruzadas*) e traçados de pistas (`circuitos.json` no *Grand Prix 3D*).
 * **Armazenamento Local (`localStorage`):** Persistência automática de jogos favoritados no launcher, recordes de pontuação/tempo, fases desbloqueadas, partidas em andamento e preferências de tema e áudio.
 
 ### 2. Renderização Gráfica & Interface (`HTML5 Canvas 2D`, `SVG` & `CSS3`)
-* **Motores 3D & Pseudo-3D em Software (`Canvas 2D`):** Projeção 3D com matrizes ortonormais $3\times3$ (*Cubo Mágico 3x3*), renderização 3D volumétrica em duas passagens (*Torre de Hanói 3D*) e motor pseudo-3D estilo *OutRun* com câmeras *Externa* e *Cockpit* (*Grand Prix 3D*).
+
+* **Motores 3D & Pseudo-3D em Software (`Canvas 2D`):** Projeção 3D com matrizes ortonormais $3\times3$ e *backface culling* (*Cubo Mágico 3x3* e *Cubos de Kohs 3D*), renderização 3D volumétrica em duas passagens (*Torre de Hanói 3D*) e motor pseudo-3D estilo *OutRun* com câmeras *Externa* e *Cockpit* (*Grand Prix 3D*).
 * **Renderização Arcade & Física em 60 FPS (`Canvas 2D`):** Simulação de tanque aquático e argolas (*Aquaplay*), mesa de fliperama com iluminação dinâmica (*Pinball*), rolagem lateral *side-scrolling* com câmera (*Super Mario Web*) e renderização High-DPI com partículas (*Arkanoid & Pong*, *Come-Come*, *Snake* e *Tetris*).
 * **Gráficos Vetoriais & Acessibilidade (`SVG` & `HTML5 Semântico`):** Peças Staunton (*Xadrez*), símbolos temáticos (*Mahjong Brasil*), recortes por curvas de Bézier cúbicas (*Quebra-Cabeça Studio*), traçados dinâmicos (*Caça-Palavras*), miniaturas `thumb.svg` do launcher e atributos ARIA com áreas de toque ampliadas (`hit-area`).
 * **Estilização Responsiva (`CSS3` & `Tailwind CSS`):** Variáveis dinâmicas (`Custom Properties`) para temas Claro/Escuro, `CSS Grid`, `Flexbox`, `clamp()`, `100dvh`, `ResizeObserver`, `scroll-snap` e transformações aceleradas por GPU (`translate3d`) para layouts *zero-scroll*.
 
 ### 3. Inteligência Artificial, Algoritmos & Física (`JavaScript ES2020+`)
+
 * **IA & Árvores de Decisão:** *Minimax* com poda Alfa-Beta e *Piece-Square Tables* (*Xadrez* e *Damas*), mapa de densidade probabilística e *Hunt & Target* (*Batalha Naval*), análise heurística de cadeias (*Dots & Boxes*) e máquina de estados individualizada (*Come-Come*).
-* **Busca, Grafos & Geração Procedural:** `DFS` com `BigInt` Bitboard (*Resta Um* e *Water Sort*), solucionador recursivo ótimo $2^n - 1$ (*Torre de Hanói 3D*), geração de labirintos e rota mínima via `BFS` (*Labirinto*), *Flood-Fill* e detector de impasses (*Campo Minado* e *Paciência*), *backtracking* com unicidade (*Sudoku*), geração reversa solucionável em 3D (*Mahjong*), cruzamentos por interseção (*Palavras Cruzadas* e *Caça-Palavras*), detecção de *loops* e agrupamento magnético por grafos (*Two Dots* e *Quebra-Cabeça*) e clusterização *K-Means* (*Food Hunt*).
+* **Busca, Grafos & Geração Procedural:** `DFS` com `BigInt` Bitboard (*Resta Um* e *Water Sort*), solucionador recursivo ótimo $2^n - 1$ (*Torre de Hanói 3D*), cálculo de movimentos mínimos via `BFS` (*Cubos de Kohs 3D*), geração de labirintos e rota mínima via `BFS` (*Labirinto*), *Flood-Fill* e detector de impasses (*Campo Minado* e *Paciência*), *backtracking* com unicidade (*Sudoku*), geração reversa solucionável em 3D (*Mahjong*), cruzamentos por interseção (*Palavras Cruzadas* e *Caça-Palavras*), detecção de *loops* e agrupamento magnético por grafos (*Two Dots* e *Quebra-Cabeça*) e clusterização *K-Means* (*Food Hunt*).
 * **Simulação Física & Controles Híbridos:** Empuxo e jatos hidrodinâmicos (*Aquaplay*), corpo rígido em sub-passos com colisões elásticas (*Pinball* e *Arkanoid*), plataforma com *Coyote Time* e *Jump Buffering* (*Super Mario Web*), dinâmica veicular com vácuo e desgaste de pneus (*Grand Prix 3D*), *7-Bag* com *Wall Kicks* (*Tetris*), *Input Buffering* e eventos unificados (`Pointer Events`, *multi-touch* e *Long Press*).
 
 ### 4. Áudio Procedural (`Web Audio API`)
+
 * **Síntese Sonora em Tempo Real:** Motor 100% procedural baseado em osciladores, ruído filtrado (bolhas d'água), escalas pentatônicas e envelopes ADSR que gera tons musicais, ronco de motor por RPM, efeitos chiptune, sons mecânicos de fliperama, fluxos líquidos e fanfarras sem depender de arquivos `.mp3` ou `.wav`.
 
 ---
@@ -121,6 +126,11 @@ jogos/
 │   ├── thumb.svg                  # Miniatura vetorial exibida no launcher
 │   ├── imagem.png                 # Captura de tela do jogo em execução
 │   └── README.md                  # Documentação técnica, controles e algoritmos do Cubo Mágico
+├── cubos-kohs/
+│   ├── index.html                 # Aplicação completa dos Cubos de Kohs 3D (18 cartões e modo terapêutico)
+│   ├── thumb.svg                  # Miniatura vetorial exibida no launcher
+│   ├── imagem.png                 # Captura de tela do jogo em execução
+│   └── README.md                  # Documentação técnica, modos clínicos e relatório BFS dos Cubos de Kohs 3D
 ├── damas/
 │   ├── index.html                 # Aplicação completa do Jogo de Damas — Edição de Luxo
 │   ├── thumb.svg                  # Miniatura vetorial exibida no launcher
