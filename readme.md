@@ -36,6 +36,7 @@ Uma coleção interativa de brinquedos eletrônicos retrô, passatempos de tabul
 | [**Pinball**](./pinball/) | Arcade & Física | Mesa de fliperama arcade em Canvas 2D com física contínua em sub-passos, flippers responsivos, bumpers luminosos, rampas, multiplicadores de bônus e áudio procedural. | [Jogar Pinball](https://denis-tek.github.io/jogos/pinball/) | 
 | [**Quebra-Cabeça Studio**](./quebra-cabeca/) | Puzzle & Montagem | Jigsaw Puzzle com recorte realista por curvas de Bézier, 8 cenários procedurais, upload de fotos próprias, agrupamento magnético e modo rotação `90°`. | [Jogar Quebra-Cabeça](https://denis-tek.github.io/jogos/quebra-cabeca/) | 
 | [**Resta Um**](./resta-um/) | Raciocínio & Tabuleiro | O clássico *Peg Solitaire* em tabuleiro circular de madeira nobre com 5 variantes, 4 acabamentos de peças e solucionador inteligente integrado. | [Jogar Resta Um](https://denis-tek.github.io/jogos/resta-um/) | 
+| [**Sinuca Pro**](./sinuca/) | Arcade & Física | Bilhar 2D com *Mata-Mata Par ou Ímpar* (Bola 15 decisiva), *Bola 8 (8-Ball)* e *Sinuca 7 Bolas*, física *sub-stepped*, efeito *spin* na bola branca, IA em 3 níveis e modo 2 jogadores. | [Jogar Sinuca Pro](https://denis-tek.github.io/jogos/sinuca/) | 
 | [**Snake**](./snake/) | Arcade & Reflexos | Clássico Jogo da Cobrinha em Canvas 2D com temas **Neon Moderno** e **Nokia 3310**, arenas com ou sem paredes, fruta bônus temporária e D-Pad tátil. | [Jogar Snake](https://denis-tek.github.io/jogos/snake/) | 
 | [**Sudoku Pro**](./sudoku/) | Lógica & Números | Quebra-cabeça numérico com geração de solução única via *backtracking*, modo lápis, dicas pedagógicas (*Naked/Hidden Single*) e temas claro/escuro. | [Jogar Sudoku Pro](https://denis-tek.github.io/jogos/sudoku/) | 
 | [**Super Mario Web**](./super-mario/) | Arcade & Plataforma | Aventura de plataforma em 3 fases temáticas (*Reino dos Cogumelos*, *Subterrâneo* e *Fortaleza*) com *Super Cogumelo*, *Flor de Fogo*, cascos de *Koopa* e áudio chiptune. | [Jogar Super Mario Web](https://denis-tek.github.io/jogos/super-mario/) | 
@@ -59,7 +60,7 @@ Todo o ecossistema foi projetado sob o conceito **Single-File Self-Contained Arc
 
 * **Motores 3D & Pseudo-3D em Software (`Canvas 2D`):** Projeção 3D com matrizes ortonormais $3\times3$ e *backface culling* (*Cubo Mágico 3x3* e *Cubos de Kohs 3D*), renderização 3D volumétrica em duas passagens (*Torre de Hanói 3D*) e motor pseudo-3D estilo *OutRun* com câmeras *Externa* e *Cockpit* (*Grand Prix 3D*).
 
-* **Renderização Arcade & Física em 60 FPS (`Canvas 2D`):** Simulação de tanque aquático e argolas (*Aquaplay*), mesa de fliperama com iluminação dinâmica (*Pinball*), rolagem lateral *side-scrolling* com câmera (*Super Mario Web*) e renderização High-DPI com partículas (*Arkanoid & Pong*, *Come-Come*, *Snake* e *Tetris*).
+* **Renderização Arcade & Física em 60 FPS (`Canvas 2D`):** Simulação de tanque aquático e argolas (*Aquaplay*), mesa de fliperama com iluminação dinâmica (*Pinball*), mesa de bilhar com rotação adaptativa retrato/paisagem e mira *Ghost Ball* (*Sinuca Pro*), rolagem lateral *side-scrolling* com câmera (*Super Mario Web*) e renderização High-DPI com partículas (*Arkanoid & Pong*, *Come-Come*, *Snake* e *Tetris*).
 
 * **Gráficos Vetoriais & Acessibilidade (`SVG` & `HTML5 Semântico`):** Peças Staunton (*Xadrez*), símbolos temáticos (*Mahjong Brasil*), projeção isométrica 3D interativa com 3 planos empilhados (*Jogo da Velha 2D & 3D*), recortes por curvas de Bézier cúbicas (*Quebra-Cabeça Studio*), traçados dinâmicos (*Caça-Palavras*), miniaturas `thumb.svg` do launcher e atributos ARIA com áreas de toque ampliadas (`hit-area`).
 
@@ -67,19 +68,19 @@ Todo o ecossistema foi projetado sob o conceito **Single-File Self-Contained Arc
 
 ### 3. Inteligência Artificial, Algoritmos & Física (`JavaScript ES2020+`)
 
-* **IA & Árvores de Decisão:** *Minimax* com poda Alfa-Beta e *Piece-Square Tables* (*Xadrez*, *Damas* e *Jogo da Velha 2D*), avaliação heurística das 49 linhas vencedoras em $3\times3\times3$ (*Jogo da Velha 3D*), mapa de densidade probabilística e *Hunt & Target* (*Batalha Naval*), análise heurística de cadeias (*Dots & Boxes*) e máquina de estados individualizada (*Come-Come*).
+* **IA & Árvores de Decisão:** *Minimax* com poda Alfa-Beta e *Piece-Square Tables* (*Xadrez*, *Damas* e *Jogo da Velha 2D*), avaliação heurística das 49 linhas vencedoras em $3\times3\times3$ (*Jogo da Velha 3D*), avaliação geométrica de ângulos de encaçapamento em 6 caçapas (*Sinuca Pro*), mapa de densidade probabilística e *Hunt & Target* (*Batalha Naval*), análise heurística de cadeias (*Dots & Boxes*) e máquina de estados individualizada (*Come-Come*).
 
 * **Busca, Grafos & Geração Procedural:** `DFS` com `BigInt` Bitboard (*Resta Um* e *Water Sort*), solucionador recursivo ótimo $2^n - 1$ (*Torre de Hanói 3D*), cálculo de movimentos mínimos via `BFS` (*Cubos de Kohs 3D*), geração de labirintos e rota mínima via `BFS` (*Labirinto*), *Flood-Fill* e detector de impasses (*Campo Minado* e *Paciência*), *backtracking* com unicidade (*Sudoku*), geração reversa solucionável em 3D (*Mahjong*), cruzamentos por interseção (*Palavras Cruzadas* e *Caça-Palavras*), detecção de *loops* e agrupamento magnético por grafos (*Two Dots* e *Quebra-Cabeça*) e clusterização *K-Means* (*Food Hunt*).
 
-* **Simulação Física & Controles Híbridos:** Empuxo e jatos hidrodinâmicos (*Aquaplay*), corpo rígido em sub-passos com colisões elásticas (*Pinball* e *Arkanoid*), plataforma com *Coyote Time* e *Jump Buffering* (*Super Mario Web*), dinâmica veicular com vácuo e desgaste de pneus (*Grand Prix 3D*), *7-Bag* com *Wall Kicks* (*Tetris*), *Input Buffering* e eventos unificados (`Pointer Events`, *multi-touch* e *Long Press*).
+* **Simulação Física & Controles Híbridos:** Empuxo e jatos hidrodinâmicos (*Aquaplay*), corpo rígido 2D em sub-passos com colisões elásticas, atrito contínuo e efeito *spin* na bola branca (*Sinuca Pro*, *Pinball* e *Arkanoid*), plataforma com *Coyote Time* e *Jump Buffering* (*Super Mario Web*), dinâmica veicular com vácuo e desgaste de pneus (*Grand Prix 3D*), *7-Bag* com *Wall Kicks* (*Tetris*), *Input Buffering* e eventos unificados (`Pointer Events`, *multi-touch* e *Long Press*).
 
 ### 4. Áudio Procedural (`Web Audio API`)
 
-* **Síntese Sonora em Tempo Real:** Motor 100% procedural baseado em osciladores, ruído filtrado (bolhas d'água), escalas pentatônicas e envelopes ADSR que gera tons musicais, ronco de motor por RPM, efeitos chiptune, sons mecânicos de fliperama, fluxos líquidos e fanfarras sem depender de arquivos `.mp3` ou `.wav`.
+* **Síntese Sonora em Tempo Real:** Motor 100% procedural baseado em osciladores, ruído filtrado (bolhas d'água), escalas pentatônicas e envelopes ADSR que gera tons musicais, impacto entre esferas de bilhar, ronco de motor por RPM, efeitos chiptune, sons mecânicos de fliperama, fluxos líquidos e fanfarras sem depender de arquivos `.mp3` ou `.wav`.
 
 ## 📁 Estrutura do Repositório
 
-```text
+```
 jogos/
 ├── index.html                     # Launcher principal dinâmico alimentado por jogos.json
 ├── jogos.json                     # Catálogo estruturado dos jogos, categorias, tags e miniaturas
@@ -200,6 +201,11 @@ jogos/
 │   ├── thumb.svg                  # Miniatura vetorial exibida no launcher
 │   ├── imagem.png                 # Captura de tela do jogo em execução
 │   └── README.md                  # Documentação técnica, variantes e algoritmos do Resta Um
+├── sinuca/
+│   ├── index.html                 # Aplicação completa do Sinuca Pro (Par ou Ímpar, Bola 8 e Sinuca 7 Bolas)
+│   ├── thumb.svg                  # Miniatura vetorial exibida no launcher
+│   ├── imagem.png                 # Captura de tela do jogo em execução
+│   └── README.md                  # Documentação técnica, modalidades, física 2D e controles do Sinuca Pro
 ├── snake/
 │   ├── index.html                 # Aplicação completa do Snake — Jogo da Cobrinha
 │   ├── thumb.svg                  # Miniatura vetorial exibida no launcher
@@ -252,15 +258,21 @@ jogos/
 Como o launcher carrega o catálogo dinamicamente via `fetch('./jogos.json')` (e os jogos de palavras e corrida leem seus respectivos arquivos JSON externos), utilize um servidor HTTP local simples na raiz do projeto:
 
 1. Clone este repositório:
+
    ```bash
    git clone https://github.com/Denis-Tek/jogos.git
    ```
+
 2. Inicie o servidor local na pasta raiz `jogos/`:
+
    * **Via script Windows:** execute `levantar-servidor-python.bat` e abra `Abrir no navegador.url`.
+
    * **Via terminal (qualquer sistema):**
+
      ```bash
      python -m http.server 8000
      ```
+
 3. Acesse `http://localhost:8000/` no seu navegador preferido.
 
 Desenvolvido por [**Denis-Tek**](https://github.com/Denis-Tek).

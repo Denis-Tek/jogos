@@ -294,13 +294,13 @@
       "titulo": "Jogo da Velha 2D & 3D",
       "categoria": "tabuleiro",
       "categoriaLabel": "Raciocínio & Tabuleiro",
-      "visualClass": "visual-velha",
+      "visualClass": "visual-jogodavelha",
       "url": "./jogo-da-velha/",
       "thumb": "./jogo-da-velha/thumb.svg",
-      "keywords": "jogo da velha tic tac toe 2d 3d cubo 3x3x3 infinito minimax ia 49 linhas",
-      "descricao": "Clássico 2D (3×3), modo Infinito de 3 peças sem empates e Cubo 3D (3×3×3) com 49 linhas vencedoras, IA em 3 níveis e 2 jogadores.",
+      "keywords": "jogo da velha tic tac toe 2d 3d cubo 3x3 3x3x3 infinito minimax ia",
+      "descricao": "Clássico 2D (3×3), modo Infinito (3 peças) e Cubo 3D (3×3×3 com 49 linhas vencedoras), com IA em 3 níveis e 2 jogadores.",
       "tags": [
-        "Clássico, Infinito & 3D",
+        "2D, Infinito & 3D",
         "IA 3 Níveis",
         "1P & 2P Local"
       ]
@@ -475,6 +475,22 @@
         "tipo": "pecas-min",
         "prefixo": "restaum_rec_"
       }
+    },
+    {
+      "id": "sinuca",
+      "titulo": "Sinuca Pro",
+      "categoria": "arcade",
+      "categoriaLabel": "Arcade & Ação",
+      "visualClass": "visual-sinuca",
+      "url": "./sinuca/",
+      "thumb": "./sinuca/thumb.svg",
+      "keywords": "sinuca bilhar pool bola 8 mata mata par ou impar taco fisica spin 2 jogadores",
+      "descricao": "Bilhar 2D com Mata-Mata Par ou Ímpar, Bola 8 e Sinuca 7 Bolas, física realista, efeito spin na bola branca, IA em 3 níveis e modo 2P.",
+      "tags": [
+        "3 Modalidades",
+        "Física & Efeito Spin",
+        "1P & 2P Local"
+      ]
     },
     {
       "id": "snake",

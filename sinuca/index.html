@@ -1,0 +1,2948 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Sinuca Pro — Par ou Ímpar, Bola 8 & Sinuca 7 Bolas</title>
+  <style>
+    /* ==========================================================================
+       VARIÁVEIS DE TEMA & DESIGN TOKENS (ZERO-SCROLL 100dvh)
+       ========================================================================== */
+    :root {
+      --bg-app: #0b1120;
+      --bg-panel: rgba(15, 23, 42, 0.92);
+      --bg-card: #1e293b;
+      --bg-card-hover: #334155;
+      --border-subtle: rgba(148, 163, 184, 0.22);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --p1-color: #38bdf8;
+      --p2-color: #f43f5e;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 30%, #162038 0%, var(--bg-app) 85%);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      touch-action: none;
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* ==========================================================================
+       CABEÇALHO COMPACTO & PLACAR
+       ========================================================================== */
+    .topbar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px 6px 46px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-subtle);
+      backdrop-filter: blur(8px);
+      z-index: 15;
+    }
+
+    @media (min-width: 720px) {
+      .topbar {
+        padding-left: 14px;
+      }
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #475569, #090d16 75%);
+      border: 1.5px solid #cbd5e1;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 900;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+
+    .btn-icon, .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-icon {
+      width: 30px;
+      padding: 0;
+      font-size: 0.9rem;
+    }
+
+    .btn-icon:hover, .btn-pill:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(148, 163, 184, 0.45);
+    }
+
+    .btn-icon:active, .btn-pill:active {
+      transform: scale(0.95);
+    }
+
+    .mode-select {
+      height: 30px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: #0f172a;
+      color: var(--text-primary);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+    }
+
+    /* Barra de Placar e Turno */
+    .scoreboard {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      background: rgba(15, 23, 42, 0.72);
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 12;
+    }
+
+    .player-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      background: rgba(30, 41, 59, 0.55);
+      border: 1.5px solid transparent;
+      transition: all 0.2s ease;
+      min-width: 0;
+    }
+
+    .player-card.p2 {
+      flex-direction: row-reverse;
+      text-align: right;
+    }
+
+    .player-card.active.p1 {
+      border-color: var(--p1-color);
+      background: rgba(56, 189, 248, 0.14);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.22);
+    }
+
+    .player-card.active.p2 {
+      border-color: var(--p2-color);
+      background: rgba(244, 63, 94, 0.14);
+      box-shadow: 0 0 12px rgba(244, 63, 94, 0.22);
+    }
+
+    .player-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .player-name {
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .player-card.p2 .player-name {
+      justify-content: flex-end;
+    }
+
+    .turn-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0;
+    }
+
+    .player-card.active .turn-dot {
+      opacity: 1;
+      animation: pulseDot 1.1s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.5; }
+    }
+
+    .player-sub {
+      font-size: 0.67rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .ball-rack-mini {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-wrap: wrap;
+      max-width: 96px;
+    }
+
+    .mini-ball {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: inset -2px -2px 3px rgba(0, 0, 0, 0.5);
+    }
+
+    .mini-ball.pocketed {
+      opacity: 0.2;
+      filter: grayscale(1);
+    }
+
+    .score-num {
+      font-size: 1.05rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: #f8fafc;
+    }
+
+    .status-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      min-width: 110px;
+      max-width: 185px;
+    }
+
+    .mode-pill {
+      font-size: 0.64rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-bottom: 2px;
+    }
+
+    .status-text {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* ==========================================================================
+       ÁREA CENTRAL DA MESA
+       ========================================================================== */
+    .stage-wrap {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 0;
+      padding: 6px;
+      overflow: hidden;
+    }
+
+    #tableCanvas {
+      display: block;
+      border-radius: 14px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .toast-banner {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--accent);
+      color: #f8fafc;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 14;
+      white-space: nowrap;
+    }
+
+    .toast-banner.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-banner.foul {
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+
+    .toast-banner.good {
+      border-color: var(--success);
+      color: #bbf7d0;
+    }
+
+    /* ==========================================================================
+       BARRA INFERIOR DE CONTROLES HÍBRIDOS (SPIN, MIRA FINA & FORÇA DO TACO)
+       ========================================================================== */
+    .controls-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border-subtle);
+      z-index: 15;
+    }
+
+    .spin-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .cue-spin-pad {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e2e8f0 62%, #94a3b8 100%);
+      border: 2px solid #475569;
+      box-shadow: inset -3px -3px 6px rgba(15, 23, 42, 0.35), 0 2px 8px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .cue-spin-pad::before,
+    .cue-spin-pad::after {
+      content: "";
+      position: absolute;
+      background: rgba(100, 116, 139, 0.35);
+      pointer-events: none;
+    }
+
+    .cue-spin-pad::before {
+      left: 50%;
+      top: 4px;
+      bottom: 4px;
+      width: 1px;
+      transform: translateX(-50%);
+    }
+
+    .cue-spin-pad::after {
+      top: 50%;
+      left: 4px;
+      right: 4px;
+      height: 1px;
+      transform: translateY(-50%);
+    }
+
+    .spin-dot {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ef4444;
+      border: 1.5px solid #fff;
+      box-shadow: 0 0 4px rgba(239, 68, 68, 0.85);
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .spin-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .spin-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .btn-mini {
+      padding: 2px 6px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      border-radius: 5px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .aim-fine-group {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .btn-fine {
+      width: 34px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-fine:active {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .power-control {
+      flex: 1;
+      max-width: 290px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 115px;
+    }
+
+    .power-slider-wrap {
+      flex: 1;
+      position: relative;
+      height: 36px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+      cursor: ew-resize;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+    }
+
+    .power-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e 0%, #eab308 55%, #ef4444 100%);
+      opacity: 0.85;
+      pointer-events: none;
+      transition: width 0.04s linear;
+    }
+
+    .power-text {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: #f8fafc;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      pointer-events: none;
+    }
+
+    .btn-shoot {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+      flex-shrink: 0;
+    }
+
+    .btn-shoot:active {
+      transform: scale(0.95);
+    }
+
+    .btn-shoot:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* ==========================================================================
+       MODAIS (NOVA PARTIDA, REGRAS & FIM DE JOGO)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 40;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 450px;
+      max-height: 88dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-card.rules-modal {
+      overflow: hidden;
+      padding: 0;
+      gap: 0;
+    }
+
+    .rules-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      background: #1e293b;
+    }
+
+    .rules-body {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      color: #cbd5e1;
+    }
+
+    .rules-footer {
+      flex-shrink: 0;
+      padding: 12px 18px;
+      border-top: 1px solid var(--border-subtle);
+      background: #1e293b;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .option-grid.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .opt-btn {
+      padding: 9px 10px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-subtle);
+      background: #0f172a;
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .opt-btn small {
+      font-size: 0.66rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .opt-btn.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.15);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.22);
+    }
+
+    .stats-box {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #0f172a;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .stat-lbl {
+      font-size: 0.65rem;
+      color: var(--text-secondary);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 11px;
+      border-radius: var(--radius-md);
+      border: none;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.35);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .rule-item {
+      background: #0f172a;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--accent);
+    }
+
+    .rule-item strong {
+      color: #f8fafc;
+    }
+
+    @media (max-width: 480px) {
+      .brand span {
+        display: none;
+      }
+      .mode-select {
+        max-width: 124px;
+        font-size: 0.7rem;
+        padding: 0 5px;
+      }
+      .ball-rack-mini {
+        max-width: 66px;
+      }
+      .mini-ball {
+        width: 9px;
+        height: 9px;
+      }
+      .spin-meta {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <!-- CABEÇALHO SUPERIOR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">15</div>
+      <span>Sinuca Pro</span>
+    </div>
+
+    <div class="top-actions">
+      <select class="mode-select" id="quickModeSelect" title="Trocar Modalidade">
+        <option value="parimpar" selected>⚡ Par ou Ímpar</option>
+        <option value="8ball">🎱 Bola 8 (8-Ball)</option>
+        <option value="brazilian">🇧🇷 Sinuca 7 Bolas</option>
+      </select>
+      <button class="btn-pill" id="btnTheme" title="Alternar Tema da Mesa">🎨 <span id="themeName">Verde</span></button>
+      <button class="btn-pill" id="btnSetup" title="Configurar Nova Partida">⚙️ Jogo</button>
+      <button class="btn-icon" id="btnSound" title="Ativar/Silenciar Som">🔊</button>
+      <button class="btn-icon" id="btnRules" title="Regras & Controles">?</button>
+    </div>
+  </header>
+
+  <!-- PLACAR E TURNO -->
+  <section class="scoreboard">
+    <div class="player-card p1 active" id="cardP1">
+      <div class="player-info">
+        <div class="player-name"><span class="turn-dot"></span><span id="nameP1">Jogador 1</span></div>
+        <div class="player-sub" id="subP1">Aberta (Par ou Ímpar)</div>
+      </div>
+      <div id="rackP1" class="ball-rack-mini"></div>
+    </div>
+
+    <div class="status-center">
+      <div class="mode-pill" id="modeBadge">Par ou Ímpar • vs IA</div>
+      <div class="status-text" id="statusText">Tacada de Abertura</div>
+    </div>
+
+    <div class="player-card p2" id="cardP2">
+      <div class="player-info">
+        <div class="player-name"><span id="nameP2">IA (Médio)</span><span class="turn-dot"></span></div>
+        <div class="player-sub" id="subP2">Aberta (Par ou Ímpar)</div>
+      </div>
+      <div id="rackP2" class="ball-rack-mini"></div>
+    </div>
+  </section>
+
+  <!-- PALCO DA MESA (CANVAS HIGH-DPI) -->
+  <main class="stage-wrap" id="stageWrap">
+    <div class="toast-banner" id="toastBanner">Bola na Mão: posicione a branca</div>
+    <canvas id="tableCanvas"></canvas>
+  </main>
+
+  <!-- CONTROLES HÍBRIDOS (SPIN, MIRA FINA & FORÇA DO TACO) -->
+  <footer class="controls-bar">
+    <div class="spin-box" title="Ponto de impacto na bola branca (Efeito / Spin)">
+      <div class="cue-spin-pad" id="spinPad">
+        <div class="spin-dot" id="spinDot"></div>
+      </div>
+      <div class="spin-meta">
+        <span class="spin-label" id="spinLabel">Centro</span>
+        <button class="btn-mini" id="btnResetSpin">Zerar</button>
+      </div>
+    </div>
+
+    <div class="aim-fine-group">
+      <button class="btn-fine" id="btnAimLeft" title="Ajustar mira à esquerda (←)">◀</button>
+      <button class="btn-fine" id="btnAimRight" title="Ajustar mira à direita (→)">▶</button>
+    </div>
+
+    <div class="power-control">
+      <div class="power-slider-wrap" id="powerBar" title="Arraste para dosar a força e solte para tacar">
+        <div class="power-fill" id="powerFill"></div>
+        <div class="power-text">
+          <span>FORÇA</span>
+          <span id="powerPct">0%</span>
+        </div>
+      </div>
+      <button class="btn-shoot" id="btnQuickShoot" title="Tacada rápida (Espaço)">TACAR</button>
+    </div>
+  </footer>
+</div>
+
+<!-- MODAL DE CONFIGURAÇÃO DE PARTIDA -->
+<div class="modal-backdrop open" id="modalSetup">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title">🎱 Nova Partida de Sinuca</div>
+      <button class="btn-icon" id="btnCloseSetup" title="Fechar">✕</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Modalidade</label>
+      <div class="option-grid cols-3" id="optMode">
+        <button class="opt-btn selected" data-val="parimpar">
+          <span>⚡ Par ou Ímpar</span>
+          <small>Ímpar/Par + Bola 15</small>
+        </button>
+        <button class="opt-btn" data-val="8ball">
+          <span>🎱 Bola 8</span>
+          <small>Lisas vs Listradas</small>
+        </button>
+        <button class="opt-btn" data-val="brazilian">
+          <span>🇧🇷 7 Bolas</span>
+          <small>Pontos de 1 a 7</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Adversário</label>
+      <div class="option-grid" id="optOpponent">
+        <button class="opt-btn selected" data-val="ai">
+          <span>🤖 1 Jogador vs IA</span>
+          <small>Desafio solo inteligente</small>
+        </button>
+        <button class="opt-btn" data-val="pvp">
+          <span>👥 2 Jogadores Local</span>
+          <small>Passar e jogar na mesma tela</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="form-group" id="aiDiffGroup">
+      <label class="form-label">Nível da Inteligência Artificial</label>
+      <div class="option-grid cols-3" id="optDiff">
+        <button class="opt-btn" data-val="easy">Fácil</button>
+        <button class="opt-btn selected" data-val="medium">Médio</button>
+        <button class="opt-btn" data-val="hard">Difícil</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Tema da Mesa</label>
+      <div class="option-grid cols-3" id="optTableTheme">
+        <button class="opt-btn selected" data-val="green">Verde Clássico</button>
+        <button class="opt-btn" data-val="blue">Azul Torneio</button>
+        <button class="opt-btn" data-val="neon">Neon Cyber</button>
+      </div>
+    </div>
+
+    <div class="stats-box">
+      <div>
+        <div class="stat-val" id="statWins">0</div>
+        <div class="stat-lbl">Vitórias</div>
+      </div>
+      <div>
+        <div class="stat-val" id="statGames">0</div>
+        <div class="stat-lbl">Partidas</div>
+      </div>
+      <div>
+        <div class="stat-val" id="statBestRun">0</div>
+        <div class="stat-lbl">Maior Sequência</div>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="btnStartMatch">INICIAR PARTIDA</button>
+  </div>
+</div>
+
+<!-- MODAL DE FIM DE JOGO -->
+<div class="modal-backdrop" id="modalGameOver">
+  <div class="modal-card" style="text-align: center;">
+    <div style="font-size: 2.6rem;" id="overEmoji">🏆</div>
+    <h2 style="font-size: 1.25rem; font-weight: 800;" id="overTitle">Vitória!</h2>
+    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.45;" id="overReason">
+      Você encaçapou a bola decisiva com maestria!
+    </p>
+    <div class="stats-box">
+      <div>
+        <div class="stat-val" id="overScoreP1">0</div>
+        <div class="stat-lbl" id="overLblP1">Jogador 1</div>
+      </div>
+      <div>
+        <div class="stat-val" id="overRun">0</div>
+        <div class="stat-lbl">Maior Sequência</div>
+      </div>
+      <div>
+        <div class="stat-val" id="overScoreP2">0</div>
+        <div class="stat-lbl" id="overLblP2">IA</div>
+      </div>
+    </div>
+    <button class="btn-primary" id="btnPlayAgain">JOGAR NOVAMENTE</button>
+    <button class="btn-pill" id="btnBackSetup" style="width: 100%; height: 36px; justify-content: center;">Alterar Modo / Configurações</button>
+  </div>
+</div>
+
+<!-- MODAL DE REGRAS E CONTROLES -->
+<div class="modal-backdrop" id="modalRules">
+  <div class="modal-card rules-modal">
+    <div class="rules-header">
+      <div class="modal-title">📖 Regras & Controles</div>
+      <button class="btn-icon" id="btnCloseRules">✕</button>
+    </div>
+    <div class="rules-body" id="rulesBody">
+      <div class="rule-item">
+        <strong>⚡ Mata-Mata Par ou Ímpar (15 Bolas • Bola 15 Decisiva):</strong><br/>
+        • Jogado com as <b>15 bolas numeradas</b> armadas em triângulo, com a <b>Bola 15 no centro</b> como bola decisiva final.<br/>
+        • <b>Grupo Ímpares (7 bolas):</b> <code>1, 3, 5, 7, 9, 11, 13</code>.<br/>
+        • <b>Grupo Pares (7 bolas):</b> <code>2, 4, 6, 8, 10, 12, 14</code>.<br/>
+        • Após o estouro (<i>break</i>), o primeiro jogador a encaçapar legalmente uma bola (exceto a 15) assume o grupo correspondente ao número dela e o adversário fica com o outro grupo. Você pode encaçapar qualquer bola do seu grupo em qualquer ordem.<br/>
+        • Faltas (branca na caçapa, não acertar nenhuma bola ou tocar primeiro em bola adversária / na 15 antes da hora) dão <b>Bola na Mão</b> ao oponente. Encaçapar a <b>Bola 15</b> antes de limpar suas 7 bolas (ou junto com falta) causa derrota imediata; limpando seu grupo, encaçape a <b>Bola 15</b> para vencer!
+      </div>
+      <div class="rule-item">
+        <strong>🎱 Bola 8 (8-Ball Pool Internacional):</strong><br/>
+        Após o estouro (<i>break</i>), a primeira bola encaçapada define quem fica com as <b>Lisas (1–7)</b> e quem fica com as <b>Listradas (9–15)</b>. Limpe todas as suas bolas em qualquer ordem e encaçape a <b>Bola 8 preta</b> por último.
+      </div>
+      <div class="rule-item">
+        <strong>🇧🇷 Sinuca Brasileira (7 Bolas • 1 a 7 Pontos):</strong><br/>
+        Disputada com 7 bolas coloridas: <b>1 Vermelha (1pt), 2 Amarela (2pts), 3 Verde (3pts), 4 Marrom (4pts), 5 Azul (5pts), 6 Rosa (6pts) e 7 Preta (7pts)</b>. Qualquer bola pode ser encaçapada somando seus pontos; cometer falta cede +4 pontos de penalidade e <b>Bola na Mão</b> ao adversário.
+      </div>
+      <div class="rule-item">
+        <strong>🎯 Controles:</strong><br/>
+        • <b>Mirar:</b> Toque/arraste na mesa para apontar a linha guia, ou use os botões <code>◀</code> / <code>▶</code> (e setas do teclado).<br/>
+        • <b>Tacar:</b> Puxe o taco para trás na mesa ou deslize a barra <b>FORÇA</b> na base e solte.<br/>
+        • <b>Efeito (Spin):</b> Toque na miniatura da bola branca no canto inferior esquerdo para aplicar seguida, puxada ou efeito lateral.
+      </div>
+    </div>
+    <div class="rules-footer">
+      <button class="btn-primary" id="btnOkRules">ENTENDI</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==========================================================================
+     1. SINTETIZADOR DE ÁUDIO PROCEDURAL (WEB AUDIO API)
+     ========================================================================== */
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.muted = localStorage.getItem('sinuca_muted') === '1';
+    }
+
+    init() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+
+    toggleMute() {
+      this.muted = !this.muted;
+      localStorage.setItem('sinuca_muted', this.muted ? '1' : '0');
+      return this.muted;
+    }
+
+    playCueHit(power) {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      const baseFreq = 140 + power * 90;
+      osc.frequency.setValueAtTime(baseFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(48, now + 0.085);
+
+      gain.gain.setValueAtTime(Math.min(0.55, 0.14 + power * 0.42), now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.095);
+    }
+
+    playBallCollision(relSpeed) {
+      if (this.muted || relSpeed < 12) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const norm = Math.min(1, relSpeed / 950);
+
+      const osc1 = this.ctx.createOscillator();
+      const osc2 = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc1.type = 'sine';
+      osc2.type = 'triangle';
+      osc1.frequency.setValueAtTime(1450 + norm * 420, now);
+      osc1.frequency.exponentialRampToValueAtTime(520, now + 0.045);
+
+      osc2.frequency.setValueAtTime(2850 + norm * 650, now);
+      osc2.frequency.exponentialRampToValueAtTime(880, now + 0.03);
+
+      gain.gain.setValueAtTime(Math.max(0.02, norm * 0.42), now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.048);
+
+      osc1.connect(gain);
+      osc2.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + 0.05);
+      osc2.stop(now + 0.05);
+    }
+
+    playCushion(speed) {
+      if (this.muted || speed < 18) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const norm = Math.min(1, speed / 850);
+
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(115 + norm * 35, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.075);
+
+      gain.gain.setValueAtTime(Math.max(0.02, norm * 0.32), now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.085);
+    }
+
+    playPocket() {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(95, now + 0.18);
+
+      gain.gain.setValueAtTime(0.35, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.2);
+    }
+
+    playFoul() {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      [220, 165].forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+        gain.gain.setValueAtTime(0.18, now + idx * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.16);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now + idx * 0.14);
+        osc.stop(now + idx * 0.14 + 0.17);
+      });
+    }
+
+    playWin() {
+      if (this.muted) return;
+      this.init();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, i) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + i * 0.11);
+        gain.gain.setValueAtTime(0.24, now + i * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.35);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now + i * 0.11);
+        osc.stop(now + i * 0.11 + 0.36);
+      });
+    }
+  }
+
+  const sfx = new SoundEngine();
+
+  /* ==========================================================================
+     2. CONSTANTES GEOMÉTRICAS DA MESA & PALETAS DE CORES
+     ========================================================================== */
+  const WORLD_W = 1000;
+  const WORLD_H = 560;
+  const RAIL = 46;
+  const PLAY_LEFT = RAIL;
+  const PLAY_RIGHT = WORLD_W - RAIL;
+  const PLAY_TOP = RAIL;
+  const PLAY_BOTTOM = WORLD_H - RAIL;
+  const PLAY_W = PLAY_RIGHT - PLAY_LEFT;
+  const PLAY_H = PLAY_BOTTOM - PLAY_TOP;
+  const BALL_R = 13.5;
+  const CORNER_POCKET_R = 23.5;
+  const SIDE_POCKET_R = 21.5;
+  const HEAD_STRING_X = PLAY_LEFT + PLAY_W * 0.25;
+  const FOOT_SPOT_X = PLAY_LEFT + PLAY_W * 0.75;
+  const CENTER_Y = (PLAY_TOP + PLAY_BOTTOM) * 0.5;
+
+  const TABLE_THEMES = {
+    green: {
+      label: 'Verde',
+      feltLight: '#15803d',
+      feltDark: '#14532d',
+      cushion: '#166534',
+      woodOuter: '#451a03',
+      woodInner: '#78350f',
+      metal: '#fbbf24',
+      line: 'rgba(255, 255, 255, 0.22)',
+      pocketRim: '#292524'
+    },
+    blue: {
+      label: 'Azul',
+      feltLight: '#0284c7',
+      feltDark: '#0c4a6e',
+      cushion: '#0369a1',
+      woodOuter: '#1e293b',
+      woodInner: '#334155',
+      metal: '#e2e8f0',
+      line: 'rgba(255, 255, 255, 0.24)',
+      pocketRim: '#0f172a'
+    },
+    neon: {
+      label: 'Neon',
+      feltLight: '#1e1b4b',
+      feltDark: '#090d16',
+      cushion: '#312e81',
+      woodOuter: '#020617',
+      woodInner: '#1e293b',
+      metal: '#38bdf8',
+      line: 'rgba(56, 189, 248, 0.35)',
+      pocketRim: '#38bdf8'
+    }
+  };
+
+  const BALL_COLORS = {
+    0: '#f8fafc',
+    1: '#eab308',
+    2: '#2563eb',
+    3: '#dc2626',
+    4: '#7c3aed',
+    5: '#ea580c',
+    6: '#16a34a',
+    7: '#881337',
+    8: '#0f172a',
+    9: '#eab308',
+    10: '#2563eb',
+    11: '#dc2626',
+    12: '#7c3aed',
+    13: '#ea580c',
+    14: '#16a34a',
+    15: '#881337'
+  };
+
+  // Grupos oficiais por modalidade
+  const ODD_BALL_IDS = [1, 3, 5, 7, 9, 11, 13];
+  const EVEN_BALL_IDS = [2, 4, 6, 8, 10, 12, 14];
+  const SOLID_BALL_IDS = [1, 2, 3, 4, 5, 6, 7];
+  const STRIPE_BALL_IDS = [9, 10, 11, 12, 13, 14, 15];
+
+  const BRAZILIAN_BALLS = {
+    1: { color: '#dc2626', points: 1, name: 'Vermelha' },
+    2: { color: '#eab308', points: 2, name: 'Amarela' },
+    3: { color: '#16a34a', points: 3, name: 'Verde' },
+    4: { color: '#78350f', points: 4, name: 'Marrom' },
+    5: { color: '#2563eb', points: 5, name: 'Azul' },
+    6: { color: '#ec4899', points: 6, name: 'Rosa' },
+    7: { color: '#0f172a', points: 7, name: 'Preta' }
+  };
+
+  const POCKETS = [
+    { x: PLAY_LEFT + 2, y: PLAY_TOP + 2, r: CORNER_POCKET_R, corner: true },
+    { x: (PLAY_LEFT + PLAY_RIGHT) * 0.5, y: PLAY_TOP - 4, r: SIDE_POCKET_R, corner: false },
+    { x: PLAY_RIGHT - 2, y: PLAY_TOP + 2, r: CORNER_POCKET_R, corner: true },
+    { x: PLAY_LEFT + 2, y: PLAY_BOTTOM - 2, r: CORNER_POCKET_R, corner: true },
+    { x: (PLAY_LEFT + PLAY_RIGHT) * 0.5, y: PLAY_BOTTOM + 4, r: SIDE_POCKET_R, corner: false },
+    { x: PLAY_RIGHT - 2, y: PLAY_BOTTOM - 2, r: CORNER_POCKET_R, corner: true }
+  ];
+
+  /* ==========================================================================
+     3. ESTADO GLOBAL DA PARTIDA & PERSISTÊNCIA
+     ========================================================================== */
+  const stats = {
+    wins: parseInt(localStorage.getItem('sinuca_wins') || '0', 10),
+    games: parseInt(localStorage.getItem('sinuca_games') || '0', 10),
+    bestRun: parseInt(localStorage.getItem('sinuca_best_run') || '0', 10)
+  };
+
+  function saveStats() {
+    localStorage.setItem('sinuca_wins', String(stats.wins));
+    localStorage.setItem('sinuca_games', String(stats.games));
+    localStorage.setItem('sinuca_best_run', String(stats.bestRun));
+    document.getElementById('statWins').textContent = stats.wins;
+    document.getElementById('statGames').textContent = stats.games;
+    document.getElementById('statBestRun').textContent = stats.bestRun;
+  }
+
+  const state = {
+    mode: 'parimpar',        // 'parimpar' | '8ball' | 'brazilian'
+    opponent: 'ai',          // 'ai' | 'pvp'
+    aiDiff: 'medium',        // 'easy' | 'medium' | 'hard'
+    themeKey: 'green',       // 'green' | 'blue' | 'neon'
+    phase: 'aiming',         // 'aiming' | 'moving' | 'ball_in_hand' | 'ai_thinking' | 'gameover'
+    turn: 1,                 // 1 ou 2
+    isBreakShot: true,
+    restrictHeadString: true,
+    groups: { 1: null, 2: null },
+    scores: { 1: 0, 2: 0 },
+    currentRun: 0,
+    maxRunMatch: 0,
+    balls: [],
+    aimAngle: 0,
+    power: 0,                // 0..1
+    spinX: 0,                // -1..1
+    spinY: 0,                // -1..1
+    shotInfo: {
+      firstHit: null,
+      pocketed: [],
+      cuePocketed: false
+    },
+    particles: [],
+    portraitRotated: false,
+    canvasScale: 1,
+    offsetX: 0,
+    offsetY: 0
+  };
+
+  /* ==========================================================================
+     4. INICIALIZAÇÃO DAS BOLAS & REGRAS DE GRUPO
+     ========================================================================== */
+  function createBall(id, x, y, color, points = 1, striped = false) {
+    return {
+      id,
+      x,
+      y,
+      vx: 0,
+      vy: 0,
+      spinX: 0,
+      spinY: 0,
+      r: BALL_R,
+      color,
+      points,
+      striped,
+      pocketed: false,
+      sinkAnim: 0,
+      sinkX: 0,
+      sinkY: 0
+    };
+  }
+
+  function setupBalls() {
+    state.balls = [];
+    state.particles = [];
+    state.balls.push(createBall(0, HEAD_STRING_X - 35, CENTER_Y, BALL_COLORS[0], 0, false));
+
+    const spacing = BALL_R * 2 + 0.6;
+    const dx = spacing * Math.cos(Math.PI / 6);
+    const dy = spacing;
+
+    if (state.mode === '8ball' || state.mode === 'parimpar') {
+      // No modo Par ou Ímpar, a Bola 15 é a decisiva armada no centro do triângulo;
+      // no modo Bola 8, a Bola 8 é a decisiva armada no centro do triângulo.
+      const order = state.mode === 'parimpar'
+        ? [
+            1,
+            2, 3,
+            4, 15, 5,
+            6, 7, 8, 9,
+            10, 11, 13, 14, 12
+          ]
+        : [
+            1,
+            9, 2,
+            3, 8, 10,
+            11, 4, 12, 5,
+            6, 13, 14, 7, 15
+          ];
+      let idx = 0;
+      for (let col = 0; col < 5; col++) {
+        const count = col + 1;
+        const startY = CENTER_Y - ((count - 1) * dy) * 0.5;
+        for (let row = 0; row < count; row++) {
+          const id = order[idx++];
+          const bx = FOOT_SPOT_X + col * dx;
+          const by = startY + row * dy;
+          state.balls.push(createBall(id, bx, by, BALL_COLORS[id], 1, id > 8));
+        }
+      }
+    } else {
+      // Sinuca Brasileira (7 bolas coloridas de 1 a 7 pontos)
+      const order = [1, 2, 3, 4, 5, 6];
+      let idx = 0;
+      for (let col = 0; col < 3; col++) {
+        const count = col + 1;
+        const startY = CENTER_Y - ((count - 1) * dy) * 0.5;
+        for (let row = 0; row < count; row++) {
+          const id = order[idx++];
+          const info = BRAZILIAN_BALLS[id];
+          const bx = FOOT_SPOT_X + col * dx;
+          const by = startY + row * dy;
+          state.balls.push(createBall(id, bx, by, info.color, info.points, false));
+        }
+      }
+      const b7 = BRAZILIAN_BALLS[7];
+      state.balls.push(createBall(7, FOOT_SPOT_X + 3 * dx + 14, CENTER_Y, b7.color, b7.points, false));
+    }
+  }
+
+  function getCueBall() {
+    return state.balls[0];
+  }
+
+  function isGroupMode() {
+    return state.mode === '8ball' || state.mode === 'parimpar';
+  }
+
+  function getDecisiveBallId() {
+    return state.mode === 'parimpar' ? 15 : 8;
+  }
+
+  function getGroupBallIds(group) {
+    if (group === 'odds') return ODD_BALL_IDS;
+    if (group === 'evens') return EVEN_BALL_IDS;
+    if (group === 'solids') return SOLID_BALL_IDS;
+    if (group === 'stripes') return STRIPE_BALL_IDS;
+    return [];
+  }
+
+  function belongsToGroup(ball, group) {
+    if (!ball || ball.id === 0 || ball.id === getDecisiveBallId()) return false;
+    return getGroupBallIds(group).includes(ball.id);
+  }
+
+  function getGroupLabel(group, short = false) {
+    if (state.mode === 'parimpar') {
+      if (group === 'odds') return short ? 'Ímpares' : 'Ímpares (1,3,5,7,9,11,13)';
+      if (group === 'evens') return short ? 'Pares' : 'Pares (2,4,6,8,10,12,14)';
+    } else {
+      if (group === 'solids') return short ? 'Lisas 1–7' : 'Lisas (1–7)';
+      if (group === 'stripes') return short ? 'Listradas 9–15' : 'Listradas (9–15)';
+    }
+    return 'Mesa Aberta';
+  }
+
+  /* ==========================================================================
+     5. MOTOR DE FÍSICA 2D SUB-STEPPED (10 SUB-PASSOS POR FRAME)
+     ========================================================================== */
+  const SUBSTEPS = 10;
+  const FRICTION = 0.9885;
+  const CUSHION_RESTITUTION = 0.84;
+  const BALL_RESTITUTION = 0.96;
+  const MIN_SPEED = 4.2;
+
+  function spawnPocketParticles(x, y, color) {
+    for (let i = 0; i < 16; i++) {
+      const ang = (Math.PI * 2 * i) / 16 + Math.random() * 0.3;
+      const spd = 40 + Math.random() * 110;
+      state.particles.push({
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        r: 2 + Math.random() * 2.5,
+        color,
+        life: 1
+      });
+    }
+  }
+
+  function stepPhysics(dt) {
+    const subDt = dt / SUBSTEPS;
+    let anyMoving = false;
+
+    for (let step = 0; step < SUBSTEPS; step++) {
+      for (let i = 0; i < state.balls.length; i++) {
+        const b = state.balls[i];
+        if (b.pocketed) continue;
+
+        b.x += b.vx * subDt;
+        b.y += b.vy * subDt;
+
+        // Efeito de spin na bola branca após primeiro impacto
+        if (b.id === 0 && state.shotInfo.firstHit !== null) {
+          const spd = Math.hypot(b.vx, b.vy);
+          if (spd > 15) {
+            const dirX = b.vx / spd;
+            const dirY = b.vy / spd;
+            b.vx += dirX * b.spinY * 320 * subDt;
+            b.vy += dirY * b.spinY * 320 * subDt;
+            b.vx += -dirY * b.spinX * 140 * subDt;
+            b.vy += dirX * b.spinX * 140 * subDt;
+            b.spinX *= 0.96;
+            b.spinY *= 0.96;
+          }
+        }
+
+        // Verificar queda nas 6 caçapas
+        let fellInPocket = false;
+        for (let p = 0; p < POCKETS.length; p++) {
+          const pk = POCKETS[p];
+          const dist = Math.hypot(b.x - pk.x, b.y - pk.y);
+          if (dist < pk.r - 1.5) {
+            b.pocketed = true;
+            b.vx = 0;
+            b.vy = 0;
+            b.sinkAnim = 1;
+            b.sinkX = pk.x;
+            b.sinkY = pk.y;
+            fellInPocket = true;
+            sfx.playPocket();
+            spawnPocketParticles(pk.x, pk.y, b.color);
+
+            if (b.id === 0) {
+              state.shotInfo.cuePocketed = true;
+            } else {
+              state.shotInfo.pocketed.push(b);
+            }
+            break;
+          }
+        }
+        if (fellInPocket) continue;
+
+        // Rebote nas tabelas (com abertura para as caçapas)
+        const nearSidePocketX = Math.abs(b.x - (PLAY_LEFT + PLAY_RIGHT) * 0.5) < SIDE_POCKET_R - 3;
+        const nearCornerTop = b.y < PLAY_TOP + CORNER_POCKET_R - 4;
+        const nearCornerBottom = b.y > PLAY_BOTTOM - CORNER_POCKET_R + 4;
+        const nearCornerLeft = b.x < PLAY_LEFT + CORNER_POCKET_R - 4;
+        const nearCornerRight = b.x > PLAY_RIGHT - CORNER_POCKET_R + 4;
+
+        if (b.x - b.r < PLAY_LEFT && !nearCornerTop && !nearCornerBottom) {
+          b.x = PLAY_LEFT + b.r;
+          const speed = Math.abs(b.vx);
+          b.vx = -b.vx * CUSHION_RESTITUTION;
+          if (b.id === 0 && Math.abs(b.spinX) > 0.05) {
+            b.vy += b.spinX * speed * 0.32;
+            b.spinX *= 0.5;
+          }
+          if (step === 0) sfx.playCushion(speed);
+        } else if (b.x + b.r > PLAY_RIGHT && !nearCornerTop && !nearCornerBottom) {
+          b.x = PLAY_RIGHT - b.r;
+          const speed = Math.abs(b.vx);
+          b.vx = -b.vx * CUSHION_RESTITUTION;
+          if (b.id === 0 && Math.abs(b.spinX) > 0.05) {
+            b.vy -= b.spinX * speed * 0.32;
+            b.spinX *= 0.5;
+          }
+          if (step === 0) sfx.playCushion(speed);
+        }
+
+        if (b.y - b.r < PLAY_TOP && !nearSidePocketX && !nearCornerLeft && !nearCornerRight) {
+          b.y = PLAY_TOP + b.r;
+          const speed = Math.abs(b.vy);
+          b.vy = -b.vy * CUSHION_RESTITUTION;
+          if (b.id === 0 && Math.abs(b.spinX) > 0.05) {
+            b.vx -= b.spinX * speed * 0.32;
+            b.spinX *= 0.5;
+          }
+          if (step === 0) sfx.playCushion(speed);
+        } else if (b.y + b.r > PLAY_BOTTOM && !nearSidePocketX && !nearCornerLeft && !nearCornerRight) {
+          b.y = PLAY_BOTTOM - b.r;
+          const speed = Math.abs(b.vy);
+          b.vy = -b.vy * CUSHION_RESTITUTION;
+          if (b.id === 0 && Math.abs(b.spinX) > 0.05) {
+            b.vx += b.spinX * speed * 0.32;
+            b.spinX *= 0.5;
+          }
+          if (step === 0) sfx.playCushion(speed);
+        }
+      }
+
+      // Colisões elásticas esfera-esfera
+      for (let i = 0; i < state.balls.length; i++) {
+        const a = state.balls[i];
+        if (a.pocketed) continue;
+        for (let j = i + 1; j < state.balls.length; j++) {
+          const b = state.balls[j];
+          if (b.pocketed) continue;
+
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy);
+          const minDist = a.r + b.r;
+
+          if (dist > 0 && dist < minDist) {
+            const nx = dx / dist;
+            const ny = dy / dist;
+            const overlap = minDist - dist;
+
+            a.x -= nx * overlap * 0.5;
+            a.y -= ny * overlap * 0.5;
+            b.x += nx * overlap * 0.5;
+            b.y += ny * overlap * 0.5;
+
+            const rvx = b.vx - a.vx;
+            const rvy = b.vy - a.vy;
+            const velAlongNormal = rvx * nx + rvy * ny;
+
+            if (velAlongNormal < 0) {
+              const impulse = -(1 + BALL_RESTITUTION) * velAlongNormal * 0.5;
+              a.vx -= impulse * nx;
+              a.vy -= impulse * ny;
+              b.vx += impulse * nx;
+              b.vy += impulse * ny;
+
+              if (a.id === 0 && state.shotInfo.firstHit === null) {
+                state.shotInfo.firstHit = b.id;
+              } else if (b.id === 0 && state.shotInfo.firstHit === null) {
+                state.shotInfo.firstHit = a.id;
+              }
+
+              sfx.playBallCollision(Math.abs(velAlongNormal));
+            }
+          }
+        }
+      }
+    }
+
+    // Atrito contínuo por frame
+    const frameFriction = Math.pow(FRICTION, dt * 60);
+    for (let i = 0; i < state.balls.length; i++) {
+      const b = state.balls[i];
+      if (b.sinkAnim > 0) {
+        b.sinkAnim = Math.max(0, b.sinkAnim - dt * 4.5);
+      }
+      if (b.pocketed) continue;
+
+      b.vx *= frameFriction;
+      b.vy *= frameFriction;
+
+      const spd = Math.hypot(b.vx, b.vy);
+      if (spd < MIN_SPEED) {
+        b.vx = 0;
+        b.vy = 0;
+      } else {
+        anyMoving = true;
+      }
+    }
+
+    // Atualizar partículas
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vx *= 0.92;
+      pt.vy *= 0.92;
+      pt.life -= dt * 2.4;
+      if (pt.life <= 0) state.particles.splice(i, 1);
+    }
+
+    if (!anyMoving && state.phase === 'moving') {
+      evaluateShotOutcome();
+    }
+  }
+
+  /* ==========================================================================
+     6. ARBITRAGEM DE REGRAS (PAR OU ÍMPAR, BOLA 8 & SINUCA 7 BOLAS)
+     ========================================================================== */
+  function isValidCuePosition(x, y, restrictHead) {
+    const maxX = restrictHead ? HEAD_STRING_X : PLAY_RIGHT - BALL_R - 2;
+    if (x < PLAY_LEFT + BALL_R + 2 || x > maxX) return false;
+    if (y < PLAY_TOP + BALL_R + 2 || y > PLAY_BOTTOM - BALL_R - 2) return false;
+
+    for (let i = 1; i < state.balls.length; i++) {
+      const b = state.balls[i];
+      if (b.pocketed) continue;
+      if (Math.hypot(x - b.x, y - b.y) < BALL_R * 2 + 2) return false;
+    }
+    return true;
+  }
+
+  function respawnCueBall(restrictHead = false) {
+    const cue = getCueBall();
+    cue.pocketed = false;
+    cue.vx = 0;
+    cue.vy = 0;
+    cue.spinX = 0;
+    cue.spinY = 0;
+
+    const candidates = [
+      { x: HEAD_STRING_X - 35, y: CENTER_Y },
+      { x: HEAD_STRING_X - 35, y: CENTER_Y - 70 },
+      { x: HEAD_STRING_X - 35, y: CENTER_Y + 70 },
+      { x: PLAY_LEFT + 90, y: CENTER_Y }
+    ];
+    for (const pos of candidates) {
+      if (isValidCuePosition(pos.x, pos.y, restrictHead)) {
+        cue.x = pos.x;
+        cue.y = pos.y;
+        return;
+      }
+    }
+    cue.x = PLAY_LEFT + 60;
+    cue.y = CENTER_Y;
+  }
+
+  function evaluateShotOutcome() {
+    const p = state.turn;
+    const opp = p === 1 ? 2 : 1;
+    const info = state.shotInfo;
+    const wasBreak = state.isBreakShot;
+    state.isBreakShot = false;
+    state.restrictHeadString = false;
+
+    if (isGroupMode()) {
+      const decisiveId = getDecisiveBallId();
+      const decisiveBall = state.balls.find(b => b.id === decisiveId);
+      const decisivePocketed = decisiveBall && decisiveBall.pocketed;
+      const myGroup = state.groups[p];
+      const remainingMine = myGroup
+        ? state.balls.filter(b => !b.pocketed && belongsToGroup(b, myGroup)).length
+        : 7;
+
+      // 1. Verificar se a bola decisiva (Bola 15 no Par ou Ímpar, Bola 8 no 8-Ball) foi encaçapada
+      if (decisivePocketed) {
+        if (wasBreak) {
+          if (info.cuePocketed) {
+            endMatch(opp, `Falta na tacada de abertura ao encaçapar a Bola ${decisiveId}!`);
+          } else {
+            endMatch(p, `Vitória incrível! Encaçapou a Bola ${decisiveId} na abertura sem cometer falta!`);
+          }
+          return;
+        }
+        if (myGroup && remainingMine === 0 && !info.cuePocketed) {
+          endMatch(p, `${getPlayerName(p)} limpou seu grupo (${getGroupLabel(myGroup, true)}) e encaçapou a Bola ${decisiveId}!`);
+        } else {
+          const reason = info.cuePocketed
+            ? `${getPlayerName(p)} encaçapou a bola branca junto com a Bola ${decisiveId}!`
+            : `${getPlayerName(p)} encaçapou a Bola ${decisiveId} antes de limpar seu grupo!`;
+          endMatch(opp, reason);
+        }
+        return;
+      }
+
+      // 2. Verificar faltas
+      let foulReason = null;
+      if (info.cuePocketed) {
+        foulReason = 'Falta! A bola branca caiu na caçapa.';
+      } else if (info.firstHit === null) {
+        foulReason = 'Falta! A bola branca não atingiu nenhuma bola.';
+      } else if (!wasBreak && myGroup) {
+        const hitBall = state.balls.find(b => b.id === info.firstHit);
+        const isLegalFirstHit = remainingMine === 0
+          ? hitBall.id === decisiveId
+          : belongsToGroup(hitBall, myGroup);
+        if (!isLegalFirstHit) {
+          const targetDesc = remainingMine === 0
+            ? `Bola ${decisiveId} (Decisiva)`
+            : getGroupLabel(myGroup, true);
+          foulReason = `Falta! Primeiro toque deve ser em ${targetDesc}.`;
+        }
+      }
+
+      if (foulReason) {
+        sfx.playFoul();
+        state.currentRun = 0;
+        if (info.cuePocketed) respawnCueBall(wasBreak);
+        state.turn = opp;
+        state.restrictHeadString = wasBreak;
+        enterTurnState(true, `${foulReason} Bola na mão para ${getPlayerName(opp)}.`);
+        return;
+      }
+
+      // 3. Definir grupos se a mesa ainda estiver aberta (após o break)
+      const nonDecisivePocketed = info.pocketed.filter(b => b.id !== decisiveId);
+      let keepTurn = false;
+
+      if (!wasBreak && state.groups[1] === null && nonDecisivePocketed.length > 0) {
+        const firstPotted = nonDecisivePocketed[0];
+        let chosenGroup;
+        let oppGroup;
+        if (state.mode === 'parimpar') {
+          const isOdd = firstPotted.id % 2 === 1;
+          chosenGroup = isOdd ? 'odds' : 'evens';
+          oppGroup = isOdd ? 'evens' : 'odds';
+        } else {
+          const isHigh = firstPotted.id >= 9;
+          chosenGroup = isHigh ? 'stripes' : 'solids';
+          oppGroup = isHigh ? 'solids' : 'stripes';
+        }
+        state.groups[p] = chosenGroup;
+        state.groups[opp] = oppGroup;
+        keepTurn = true;
+        showToast(`${getPlayerName(p)} ficou com ${getGroupLabel(chosenGroup)}!`, 'good', 3000);
+      } else if (nonDecisivePocketed.length > 0) {
+        if (state.groups[p] === null) {
+          keepTurn = true;
+        } else {
+          keepTurn = nonDecisivePocketed.some(b => belongsToGroup(b, state.groups[p]));
+        }
+      }
+
+      if (keepTurn) {
+        state.currentRun += nonDecisivePocketed.length;
+        state.maxRunMatch = Math.max(state.maxRunMatch, state.currentRun);
+        enterTurnState(false, `Boa tacada! ${getPlayerName(p)} continua na mesa.`);
+      } else {
+        state.currentRun = 0;
+        state.turn = opp;
+        enterTurnState(false, `Vez de ${getPlayerName(opp)}.`);
+      }
+
+    } else {
+      // MODO SINUCA BRASILEIRA (7 BOLAS, 1 A 7 PONTOS)
+      let foulReason = null;
+      if (info.cuePocketed) {
+        foulReason = 'Falta! Branca na caçapa (+4 pts para o oponente).';
+      } else if (info.firstHit === null) {
+        foulReason = 'Falta! Nenhuma bola atingida (+4 pts para o oponente).';
+      }
+
+      if (foulReason) {
+        sfx.playFoul();
+        state.scores[opp] += 4;
+        state.currentRun = 0;
+        if (info.cuePocketed) respawnCueBall(false);
+
+        const remaining = state.balls.filter(b => b.id !== 0 && !b.pocketed).length;
+        if (remaining === 0) {
+          finishBrazilianMatch();
+          return;
+        }
+        state.turn = opp;
+        enterTurnState(true, foulReason);
+        return;
+      }
+
+      if (info.pocketed.length > 0) {
+        let gained = 0;
+        info.pocketed.forEach(b => { gained += b.points; });
+        state.scores[p] += gained;
+        state.currentRun += info.pocketed.length;
+        state.maxRunMatch = Math.max(state.maxRunMatch, state.currentRun);
+
+        const remaining = state.balls.filter(b => b.id !== 0 && !b.pocketed).length;
+        if (remaining === 0) {
+          finishBrazilianMatch();
+          return;
+        }
+        enterTurnState(false, `+${gained} pt(s)! ${getPlayerName(p)} continua na mesa.`);
+      } else {
+        state.currentRun = 0;
+        state.turn = opp;
+        enterTurnState(false, `Vez de ${getPlayerName(opp)}.`);
+      }
+    }
+  }
+
+  function finishBrazilianMatch() {
+    if (state.scores[1] > state.scores[2]) {
+      endMatch(1, `${getPlayerName(1)} venceu por ${state.scores[1]} a ${state.scores[2]} pontos!`);
+    } else if (state.scores[2] > state.scores[1]) {
+      endMatch(2, `${getPlayerName(2)} venceu por ${state.scores[2]} a ${state.scores[1]} pontos!`);
+    } else {
+      endMatch(1, `Empate técnico em ${state.scores[1]} pontos! Vitória no critério de desempate.`);
+    }
+  }
+
+  function enterTurnState(ballInHand, statusMsg) {
+    updateHUD();
+    document.getElementById('statusText').textContent = statusMsg;
+
+    const isAI = state.opponent === 'ai' && state.turn === 2;
+    if (isAI) {
+      state.phase = 'ai_thinking';
+      if (ballInHand) {
+        placeCueBallForAI();
+      }
+      setTimeout(executeAIShot, 850);
+    } else {
+      state.phase = ballInHand ? 'ball_in_hand' : 'aiming';
+      if (ballInHand) {
+        showToast('Bola na Mão: arraste a branca e toque para confirmar', 'foul', 3600);
+      }
+      autoAimNearestTarget();
+    }
+  }
+
+  function autoAimNearestTarget() {
+    const cue = getCueBall();
+    const targets = getLegalTargets(state.turn);
+    if (targets.length === 0) return;
+
+    let best = targets[0];
+    let minD = Infinity;
+    targets.forEach(t => {
+      const d = Math.hypot(t.x - cue.x, t.y - cue.y);
+      if (d < minD) {
+        minD = d;
+        best = t;
+      }
+    });
+    state.aimAngle = Math.atan2(best.y - cue.y, best.x - cue.x);
+  }
+
+  function endMatch(winner, reason) {
+    state.phase = 'gameover';
+    updateHUD();
+    sfx.playWin();
+
+    stats.games += 1;
+    if (winner === 1) stats.wins += 1;
+    if (state.maxRunMatch > stats.bestRun) stats.bestRun = state.maxRunMatch;
+    saveStats();
+
+    const isHumanWin = !(state.opponent === 'ai' && winner === 2);
+    document.getElementById('overEmoji').textContent = isHumanWin ? '🏆' : '🤖';
+    document.getElementById('overTitle').textContent = isHumanWin
+      ? `${getPlayerName(winner)} Venceu!`
+      : 'Vitória da Inteligência Artificial';
+    document.getElementById('overReason').textContent = reason;
+
+    if (state.mode === 'brazilian') {
+      document.getElementById('overScoreP1').textContent = `${state.scores[1]} pts`;
+      document.getElementById('overScoreP2').textContent = `${state.scores[2]} pts`;
+    } else {
+      document.getElementById('overScoreP1').textContent = `${7 - countRemainingForPlayer(1)}/7`;
+      document.getElementById('overScoreP2').textContent = `${7 - countRemainingForPlayer(2)}/7`;
+    }
+    document.getElementById('overLblP1').textContent = getPlayerName(1);
+    document.getElementById('overLblP2').textContent = getPlayerName(2);
+    document.getElementById('overRun').textContent = state.maxRunMatch;
+
+    document.getElementById('modalGameOver').classList.add('open');
+  }
+
+  /* ==========================================================================
+     7. INTELIGÊNCIA ARTIFICIAL (AVALIAÇÃO GEOMÉTRICA DE CAÇAPAS & ÂNGULOS)
+     ========================================================================== */
+  function getLegalTargets(player) {
+    if (state.mode === 'brazilian') {
+      return state.balls.filter(b => b.id !== 0 && !b.pocketed);
+    }
+    const decisiveId = getDecisiveBallId();
+    const grp = state.groups[player];
+    if (!grp) {
+      return state.balls.filter(b => b.id !== 0 && b.id !== decisiveId && !b.pocketed);
+    }
+    const mine = state.balls.filter(b => !b.pocketed && belongsToGroup(b, grp));
+    if (mine.length > 0) return mine;
+    return state.balls.filter(b => b.id === decisiveId && !b.pocketed);
+  }
+
+  function isLineClear(x1, y1, x2, y2, ignoreIds = []) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const len = Math.hypot(dx, dy);
+    if (len < 1) return true;
+    const ux = dx / len;
+    const uy = dy / len;
+
+    for (let i = 0; i < state.balls.length; i++) {
+      const b = state.balls[i];
+      if (b.pocketed || ignoreIds.includes(b.id)) continue;
+      const vx = b.x - x1;
+      const vy = b.y - y1;
+      const proj = vx * ux + vy * uy;
+      if (proj > 0 && proj < len) {
+        const perp = Math.abs(vx * uy - vy * ux);
+        if (perp < BALL_R * 2 - 1) return false;
+      }
+    }
+    return true;
+  }
+
+  function placeCueBallForAI() {
+    const cue = getCueBall();
+    const targets = getLegalTargets(2);
+    let bestPos = { x: HEAD_STRING_X - 30, y: CENTER_Y };
+    let bestScore = -Infinity;
+
+    for (let x = PLAY_LEFT + 40; x <= (state.restrictHeadString ? HEAD_STRING_X : PLAY_RIGHT - 40); x += 45) {
+      for (let y = PLAY_TOP + 40; y <= PLAY_BOTTOM - 40; y += 45) {
+        if (!isValidCuePosition(x, y, state.restrictHeadString)) continue;
+        for (const t of targets) {
+          for (const pk of POCKETS) {
+            const toPkX = pk.x - t.x;
+            const toPkY = pk.y - t.y;
+            const distPk = Math.hypot(toPkX, toPkY);
+            const ghostX = t.x - (toPkX / distPk) * (BALL_R * 2);
+            const ghostY = t.y - (toPkY / distPk) * (BALL_R * 2);
+
+            if (isLineClear(x, y, ghostX, ghostY, [0, t.id]) && isLineClear(t.x, t.y, pk.x, pk.y, [0, t.id])) {
+              const cutCos = ((ghostX - x) * toPkX + (ghostY - y) * toPkY) /
+                             (Math.hypot(ghostX - x, ghostY - y) * distPk);
+              if (cutCos > 0.35 && cutCos * 100 - distPk * 0.05 > bestScore) {
+                bestScore = cutCos * 100 - distPk * 0.05;
+                bestPos = { x, y };
+              }
+            }
+          }
+        }
+      }
+    }
+    cue.x = bestPos.x;
+    cue.y = bestPos.y;
+  }
+
+  function executeAIShot() {
+    if (state.phase !== 'ai_thinking') return;
+    const cue = getCueBall();
+    const targets = getLegalTargets(2);
+    if (targets.length === 0) return;
+
+    let bestShot = null;
+    let bestScore = -Infinity;
+
+    for (const t of targets) {
+      for (const pk of POCKETS) {
+        const toPkX = pk.x - t.x;
+        const toPkY = pk.y - t.y;
+        const distPk = Math.hypot(toPkX, toPkY);
+        if (distPk < 1) continue;
+        const ux = toPkX / distPk;
+        const uy = toPkY / distPk;
+
+        const ghostX = t.x - ux * (BALL_R * 2);
+        const ghostY = t.y - uy * (BALL_R * 2);
+
+        const toGhostX = ghostX - cue.x;
+        const toGhostY = ghostY - cue.y;
+        const distGhost = Math.hypot(toGhostX, toGhostY);
+        if (distGhost < 1) continue;
+
+        const cutCos = (toGhostX * ux + toGhostY * uy) / distGhost;
+        if (cutCos <= 0.18) continue;
+
+        const clearCue = isLineClear(cue.x, cue.y, ghostX, ghostY, [0, t.id]);
+        const clearTarget = isLineClear(t.x, t.y, pk.x, pk.y, [0, t.id]);
+
+        let score = cutCos * 140 - (distGhost + distPk) * 0.06;
+        if (clearCue) score += 90;
+        if (clearTarget) score += 110;
+        if (state.mode === 'brazilian') score += t.points * 8;
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestShot = {
+            angle: Math.atan2(toGhostY, toGhostX),
+            power: Math.min(0.88, Math.max(0.36, (distGhost + distPk) / 920))
+          };
+        }
+      }
+    }
+
+    if (!bestShot) {
+      const t = targets[0];
+      bestShot = {
+        angle: Math.atan2(t.y - cue.y, t.x - cue.x),
+        power: 0.58
+      };
+    }
+
+    const jitterMap = { easy: 0.075, medium: 0.028, hard: 0.006 };
+    const jitter = jitterMap[state.aiDiff] || 0.028;
+    state.aimAngle = bestShot.angle + (Math.random() - 0.5) * 2 * jitter;
+    state.spinX = 0;
+    state.spinY = 0;
+    updateSpinUI();
+
+    fireCueBall(bestShot.power);
+  }
+
+  /* ==========================================================================
+     8. DISPARO DO TACO & CONTROLES DE MIRA / POTÊNCIA / SPIN
+     ========================================================================== */
+  function fireCueBall(powerNorm) {
+    if (state.phase !== 'aiming' && state.phase !== 'ai_thinking') return;
+    const pwr = Math.max(0.12, Math.min(1, powerNorm));
+    const cue = getCueBall();
+    const maxSpeed = 1280;
+    const speed = pwr * maxSpeed;
+
+    cue.vx = Math.cos(state.aimAngle) * speed;
+    cue.vy = Math.sin(state.aimAngle) * speed;
+    cue.spinX = state.spinX * pwr;
+    cue.spinY = state.spinY * pwr;
+
+    state.shotInfo = {
+      firstHit: null,
+      pocketed: [],
+      cuePocketed: false
+    };
+    state.power = 0;
+    updatePowerUI(0);
+    state.phase = 'moving';
+    sfx.playCueHit(pwr);
+    document.getElementById('statusText').textContent = 'Bolas em movimento...';
+  }
+
+  /* ==========================================================================
+     9. RENDERIZAÇÃO HIGH-DPI COM ROTAÇÃO ADAPTATIVA EM MODO RETRATO
+     ========================================================================== */
+  const canvas = document.getElementById('tableCanvas');
+  const ctx = canvas.getContext('2d');
+  const stageWrap = document.getElementById('stageWrap');
+
+  function resizeCanvas() {
+    const rect = stageWrap.getBoundingClientRect();
+    const availW = Math.max(240, rect.width - 12);
+    const availH = Math.max(200, rect.height - 12);
+    const isPortrait = availH > availW * 1.12;
+    state.portraitRotated = isPortrait;
+
+    const logicalW = isPortrait ? WORLD_H : WORLD_W;
+    const logicalH = isPortrait ? WORLD_W : WORLD_H;
+    const scale = Math.min(availW / logicalW, availH / logicalH);
+
+    const cssW = Math.floor(logicalW * scale);
+    const cssH = Math.floor(logicalH * scale);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.style.width = `${cssW}px`;
+    canvas.style.height = `${cssH}px`;
+    canvas.width = Math.floor(cssW * dpr);
+    canvas.height = Math.floor(cssH * dpr);
+
+    state.canvasScale = scale;
+  }
+
+  function clientToWorld(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const sx = (clientX - rect.left) / state.canvasScale;
+    const sy = (clientY - rect.top) / state.canvasScale;
+    if (!state.portraitRotated) {
+      return { x: sx, y: sy };
+    }
+    return {
+      x: sy,
+      y: WORLD_H - sx
+    };
+  }
+
+  function computeAimPreview() {
+    const cue = getCueBall();
+    const dx = Math.cos(state.aimAngle);
+    const dy = Math.sin(state.aimAngle);
+
+    let minT = 1600;
+    let hitBall = null;
+
+    if (dx > 0.0001) {
+      const t = (PLAY_RIGHT - BALL_R - cue.x) / dx;
+      if (t > 0 && t < minT) minT = t;
+    } else if (dx < -0.0001) {
+      const t = (PLAY_LEFT + BALL_R - cue.x) / dx;
+      if (t > 0 && t < minT) minT = t;
+    }
+    if (dy > 0.0001) {
+      const t = (PLAY_BOTTOM - BALL_R - cue.y) / dy;
+      if (t > 0 && t < minT) minT = t;
+    } else if (dy < -0.0001) {
+      const t = (PLAY_TOP + BALL_R - cue.y) / dy;
+      if (t > 0 && t < minT) minT = t;
+    }
+
+    const rSum = BALL_R * 2;
+    for (let i = 1; i < state.balls.length; i++) {
+      const b = state.balls[i];
+      if (b.pocketed) continue;
+      const ocx = cue.x - b.x;
+      const ocy = cue.y - b.y;
+      const bCoef = ocx * dx + ocy * dy;
+      const cCoef = ocx * ocx + ocy * ocy - rSum * rSum;
+      const disc = bCoef * bCoef - cCoef;
+      if (disc >= 0) {
+        const t = -bCoef - Math.sqrt(disc);
+        if (t > 0 && t < minT) {
+          minT = t;
+          hitBall = b;
+        }
+      }
+    }
+
+    return {
+      ghostX: cue.x + dx * minT,
+      ghostY: cue.y + dy * minT,
+      hitBall
+    };
+  }
+
+  function drawTable() {
+    const theme = TABLE_THEMES[state.themeKey];
+    const dpr = canvas.width / (parseFloat(canvas.style.width) || 1);
+
+    ctx.save();
+    ctx.scale(dpr * state.canvasScale, dpr * state.canvasScale);
+
+    if (state.portraitRotated) {
+      ctx.translate(0, WORLD_W);
+      ctx.rotate(-Math.PI / 2);
+    }
+
+    // 1. Moldura externa de madeira
+    const woodGrad = ctx.createLinearGradient(0, 0, WORLD_W, WORLD_H);
+    woodGrad.addColorStop(0, theme.woodInner);
+    woodGrad.addColorStop(0.5, theme.woodOuter);
+    woodGrad.addColorStop(1, theme.woodInner);
+    ctx.fillStyle = woodGrad;
+    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+    // Detalhes metálicos decorativos nos cantos e marcadores de diamante
+    ctx.fillStyle = theme.metal;
+    for (let i = 1; i <= 3; i++) {
+      const mx1 = PLAY_LEFT + (PLAY_W * 0.5) * (i / 4);
+      const mx2 = PLAY_LEFT + PLAY_W * 0.5 + (PLAY_W * 0.5) * (i / 4);
+      [mx1, mx2].forEach(mx => {
+        ctx.beginPath(); ctx.arc(mx, RAIL * 0.42, 2.6, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(mx, WORLD_H - RAIL * 0.42, 2.6, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+    for (let i = 1; i <= 3; i++) {
+      const my = PLAY_TOP + PLAY_H * (i / 4);
+      ctx.beginPath(); ctx.arc(RAIL * 0.42, my, 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(WORLD_W - RAIL * 0.42, my, 2.6, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // 2. Feltro iluminado
+    const feltGrad = ctx.createRadialGradient(
+      WORLD_W * 0.5, WORLD_H * 0.5, 40,
+      WORLD_W * 0.5, WORLD_H * 0.5, WORLD_W * 0.62
+    );
+    feltGrad.addColorStop(0, theme.feltLight);
+    feltGrad.addColorStop(1, theme.feltDark);
+    ctx.fillStyle = feltGrad;
+    ctx.fillRect(PLAY_LEFT - 10, PLAY_TOP - 10, PLAY_W + 20, PLAY_H + 20);
+
+    // 3. Tabelas de borracha chanfradas
+    ctx.fillStyle = theme.cushion;
+    const cThick = 11;
+    const cornerGap = CORNER_POCKET_R + 4;
+    const sideGap = SIDE_POCKET_R + 3;
+    const midX = (PLAY_LEFT + PLAY_RIGHT) * 0.5;
+
+    ctx.beginPath();
+    ctx.moveTo(PLAY_LEFT + cornerGap, PLAY_TOP - cThick);
+    ctx.lineTo(midX - sideGap, PLAY_TOP - cThick);
+    ctx.lineTo(midX - sideGap - 6, PLAY_TOP);
+    ctx.lineTo(PLAY_LEFT + cornerGap + 7, PLAY_TOP);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(midX + sideGap, PLAY_TOP - cThick);
+    ctx.lineTo(PLAY_RIGHT - cornerGap, PLAY_TOP - cThick);
+    ctx.lineTo(PLAY_RIGHT - cornerGap - 7, PLAY_TOP);
+    ctx.lineTo(midX + sideGap + 6, PLAY_TOP);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(PLAY_LEFT + cornerGap, PLAY_BOTTOM + cThick);
+    ctx.lineTo(midX - sideGap, PLAY_BOTTOM + cThick);
+    ctx.lineTo(midX - sideGap - 6, PLAY_BOTTOM);
+    ctx.lineTo(PLAY_LEFT + cornerGap + 7, PLAY_BOTTOM);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(midX + sideGap, PLAY_BOTTOM + cThick);
+    ctx.lineTo(PLAY_RIGHT - cornerGap, PLAY_BOTTOM + cThick);
+    ctx.lineTo(PLAY_RIGHT - cornerGap - 7, PLAY_BOTTOM);
+    ctx.lineTo(midX + sideGap + 6, PLAY_BOTTOM);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(PLAY_LEFT - cThick, PLAY_TOP + cornerGap);
+    ctx.lineTo(PLAY_LEFT - cThick, PLAY_BOTTOM - cornerGap);
+    ctx.lineTo(PLAY_LEFT, PLAY_BOTTOM - cornerGap - 7);
+    ctx.lineTo(PLAY_LEFT, PLAY_TOP + cornerGap + 7);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(PLAY_RIGHT + cThick, PLAY_TOP + cornerGap);
+    ctx.lineTo(PLAY_RIGHT + cThick, PLAY_BOTTOM - cornerGap);
+    ctx.lineTo(PLAY_RIGHT, PLAY_BOTTOM - cornerGap - 7);
+    ctx.lineTo(PLAY_RIGHT, PLAY_TOP + cornerGap + 7);
+    ctx.closePath();
+    ctx.fill();
+
+    // 4. Marcações da mesa (Linha de cabeceira e ponto do triângulo)
+    ctx.strokeStyle = theme.line;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(HEAD_STRING_X, PLAY_TOP);
+    ctx.lineTo(HEAD_STRING_X, PLAY_BOTTOM);
+    ctx.stroke();
+
+    ctx.fillStyle = theme.line;
+    ctx.beginPath();
+    ctx.arc(FOOT_SPOT_X, CENTER_Y, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (state.phase === 'ball_in_hand' && state.restrictHeadString) {
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+      ctx.fillRect(PLAY_LEFT, PLAY_TOP, HEAD_STRING_X - PLAY_LEFT, PLAY_H);
+    }
+
+    // 5. As 6 Caçapas
+    POCKETS.forEach(pk => {
+      ctx.beginPath();
+      ctx.arc(pk.x, pk.y, pk.r + 4, 0, Math.PI * 2);
+      ctx.fillStyle = theme.pocketRim;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(pk.x, pk.y, pk.r, 0, Math.PI * 2);
+      ctx.fillStyle = '#05080f';
+      ctx.fill();
+    });
+
+    // 6. Bolas (incluindo animação de queda)
+    state.balls.forEach(b => {
+      if (b.pocketed && b.sinkAnim <= 0) return;
+      ctx.save();
+      if (b.pocketed && b.sinkAnim > 0) {
+        const t = 1 - b.sinkAnim;
+        const rx = b.x + (b.sinkX - b.x) * t;
+        const ry = b.y + (b.sinkY - b.y) * t;
+        ctx.translate(rx, ry);
+        ctx.scale(b.sinkAnim, b.sinkAnim);
+      } else {
+        ctx.translate(b.x, b.y);
+      }
+      drawSingleBall(b);
+      ctx.restore();
+    });
+
+    // Indicador visual pulsante em volta da bola branca durante Bola na Mão
+    if (state.phase === 'ball_in_hand') {
+      const cue = getCueBall();
+      const pulse = 1 + Math.sin(performance.now() * 0.008) * 0.16;
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(cue.x, cue.y, (BALL_R + 7) * pulse, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 7. Partículas de encaçapamento
+    state.particles.forEach(pt => {
+      ctx.globalAlpha = Math.max(0, pt.life);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    // 8. Linha guia de mira, Ghost Ball e Taco
+    if (state.phase === 'aiming' || state.phase === 'ai_thinking') {
+      drawAimAndCue();
+    }
+
+    ctx.restore();
+  }
+
+  function drawSingleBall(b) {
+    // Sombra projetada no feltro
+    ctx.beginPath();
+    ctx.arc(2.5, 3, b.r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+    ctx.fill();
+
+    // Corpo base da esfera
+    ctx.beginPath();
+    ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+    ctx.fillStyle = b.striped ? '#f8fafc' : b.color;
+    ctx.fill();
+
+    // Faixa colorida para bolas listradas (9 a 15)
+    if (b.striped) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.fillStyle = b.color;
+      ctx.fillRect(-b.r, -b.r * 0.56, b.r * 2, b.r * 1.12);
+      ctx.restore();
+    }
+
+    // Sombreamento 3D esférico
+    const shadeGrad = ctx.createRadialGradient(-b.r * 0.35, -b.r * 0.35, b.r * 0.1, 0, 0, b.r);
+    shadeGrad.addColorStop(0, 'rgba(255, 255, 255, 0.48)');
+    shadeGrad.addColorStop(0.55, 'rgba(255, 255, 255, 0)');
+    shadeGrad.addColorStop(1, 'rgba(0, 0, 0, 0.45)');
+    ctx.beginPath();
+    ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+    ctx.fillStyle = shadeGrad;
+    ctx.fill();
+
+    // Círculo branco central com número da bola
+    if (b.id > 0) {
+      ctx.beginPath();
+      ctx.arc(0, 0, b.r * 0.47, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '800 9.5px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(b.id), 0, 0.6);
+    } else if (Math.abs(state.spinX) > 0.05 || Math.abs(state.spinY) > 0.05) {
+      ctx.beginPath();
+      ctx.arc(state.spinX * b.r * 0.55, -state.spinY * b.r * 0.55, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#ef4444';
+      ctx.fill();
+    }
+  }
+
+  function drawAimAndCue() {
+    const cue = getCueBall();
+    const preview = computeAimPreview();
+
+    ctx.save();
+    ctx.setLineDash([6, 6]);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(cue.x, cue.y);
+    ctx.lineTo(preview.ghostX, preview.ghostY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.beginPath();
+    ctx.arc(preview.ghostX, preview.ghostY, BALL_R, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    if (preview.hitBall) {
+      const tb = preview.hitBall;
+      const targetAngle = Math.atan2(tb.y - preview.ghostY, tb.x - preview.ghostX);
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(tb.x, tb.y);
+      ctx.lineTo(tb.x + Math.cos(targetAngle) * 72, tb.y + Math.sin(targetAngle) * 72);
+      ctx.stroke();
+
+      const tangentAngle = targetAngle + (Math.sin(state.aimAngle - targetAngle) >= 0 ? Math.PI / 2 : -Math.PI / 2);
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.65)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(preview.ghostX, preview.ghostY);
+      ctx.lineTo(preview.ghostX + Math.cos(tangentAngle) * 48, preview.ghostY + Math.sin(tangentAngle) * 48);
+      ctx.stroke();
+    }
+
+    const pullback = 18 + state.power * 88;
+    const cueLen = 270;
+    const backAngle = state.aimAngle + Math.PI;
+    const tipX = cue.x + Math.cos(backAngle) * pullback;
+    const tipY = cue.y + Math.sin(backAngle) * pullback;
+    const buttX = cue.x + Math.cos(backAngle) * (pullback + cueLen);
+    const buttY = cue.y + Math.sin(backAngle) * (pullback + cueLen);
+
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(tipX + 3, tipY + 4);
+    ctx.lineTo(buttX + 3, buttY + 4);
+    ctx.stroke();
+
+    const cueGrad = ctx.createLinearGradient(tipX, tipY, buttX, buttY);
+    cueGrad.addColorStop(0, '#38bdf8');
+    cueGrad.addColorStop(0.03, '#f8fafc');
+    cueGrad.addColorStop(0.08, '#eab308');
+    cueGrad.addColorStop(0.55, '#b45309');
+    cueGrad.addColorStop(1, '#1e1b4b');
+
+    ctx.strokeStyle = cueGrad;
+    ctx.lineWidth = 6.5;
+    ctx.beginPath();
+    ctx.moveTo(tipX, tipY);
+    ctx.lineTo(buttX, buttY);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  /* ==========================================================================
+     10. ATUALIZAÇÃO DE INTERFACE (PLACAR, TOASTS & CONTROLES)
+     ========================================================================== */
+  let toastTimer = null;
+  function showToast(msg, type = 'info', duration = 2400) {
+    const el = document.getElementById('toastBanner');
+    el.textContent = msg;
+    el.className = 'toast-banner visible' + (type === 'foul' ? ' foul' : type === 'good' ? ' good' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.classList.remove('visible');
+    }, duration);
+  }
+
+  function getPlayerName(p) {
+    if (p === 1) return 'Jogador 1';
+    if (state.opponent === 'ai') {
+      const labels = { easy: 'Fácil', medium: 'Médio', hard: 'Difícil' };
+      return `IA (${labels[state.aiDiff]})`;
+    }
+    return 'Jogador 2';
+  }
+
+  function countRemainingForPlayer(p) {
+    const grp = state.groups[p];
+    if (!grp) return 7;
+    return state.balls.filter(b => !b.pocketed && belongsToGroup(b, grp)).length;
+  }
+
+  function updateHUD() {
+    document.getElementById('nameP1').textContent = getPlayerName(1);
+    document.getElementById('nameP2').textContent = getPlayerName(2);
+
+    const cardP1 = document.getElementById('cardP1');
+    const cardP2 = document.getElementById('cardP2');
+    cardP1.classList.toggle('active', state.turn === 1 && state.phase !== 'gameover');
+    cardP2.classList.toggle('active', state.turn === 2 && state.phase !== 'gameover');
+
+    const modeMap = {
+      parimpar: 'Par ou Ímpar',
+      '8ball': 'Bola 8',
+      brazilian: 'Sinuca 7'
+    };
+    const modeLabel = modeMap[state.mode] || 'Sinuca';
+    const oppLabel = state.opponent === 'ai' ? 'vs IA' : '2P Local';
+    document.getElementById('modeBadge').textContent = `${modeLabel} • ${oppLabel}`;
+
+    const rackP1 = document.getElementById('rackP1');
+    const rackP2 = document.getElementById('rackP2');
+    rackP1.innerHTML = '';
+    rackP2.innerHTML = '';
+
+    if (isGroupMode()) {
+      const decisiveId = getDecisiveBallId();
+      [1, 2].forEach(player => {
+        const grp = state.groups[player];
+        const subEl = document.getElementById(player === 1 ? 'subP1' : 'subP2');
+        const rackEl = player === 1 ? rackP1 : rackP2;
+
+        if (!grp) {
+          subEl.textContent = state.mode === 'parimpar'
+            ? 'Aberta (Par ou Ímpar)'
+            : 'Mesa Aberta';
+        } else {
+          const left = countRemainingForPlayer(player);
+          const lbl = getGroupLabel(grp, true);
+          subEl.textContent = left === 0
+            ? `Alvo: Bola ${decisiveId}!`
+            : `${lbl} (${left} rest.)`;
+
+          const ids = getGroupBallIds(grp);
+          ids.forEach(id => {
+            const b = state.balls.find(ball => ball.id === id);
+            const dot = document.createElement('span');
+            dot.className = 'mini-ball' + (b && b.pocketed ? ' pocketed' : '');
+            dot.style.background = BALL_COLORS[id];
+            dot.title = `Bola ${id}`;
+            rackEl.appendChild(dot);
+          });
+
+          if (left === 0) {
+            const decBall = state.balls.find(ball => ball.id === decisiveId);
+            const decDot = document.createElement('span');
+            decDot.className = 'mini-ball' + (decBall && decBall.pocketed ? ' pocketed' : '');
+            decDot.style.background = BALL_COLORS[decisiveId];
+            decDot.style.border = '1.5px solid #facc15';
+            decDot.title = `Bola ${decisiveId} (Decisiva)`;
+            rackEl.appendChild(decDot);
+          }
+        }
+      });
+    } else {
+      document.getElementById('subP1').textContent = 'Pontuação';
+      document.getElementById('subP2').textContent = 'Pontuação';
+      rackP1.innerHTML = `<span class="score-num">${state.scores[1]}</span>`;
+      rackP2.innerHTML = `<span class="score-num">${state.scores[2]}</span>`;
+    }
+
+    const canShoot = state.phase === 'aiming';
+    document.getElementById('btnQuickShoot').disabled = !canShoot;
+  }
+
+  function updatePowerUI(val) {
+    const pct = Math.round(val * 100);
+    document.getElementById('powerFill').style.width = `${pct}%`;
+    document.getElementById('powerPct').textContent = `${pct}%`;
+  }
+
+  function updateSpinUI() {
+    const dot = document.getElementById('spinDot');
+    const lbl = document.getElementById('spinLabel');
+    const leftPct = 50 + state.spinX * 34;
+    const topPct = 50 - state.spinY * 34;
+    dot.style.left = `${leftPct}%`;
+    dot.style.top = `${topPct}%`;
+
+    if (Math.hypot(state.spinX, state.spinY) < 0.14) {
+      lbl.textContent = 'Centro';
+    } else if (state.spinY > 0.35) {
+      lbl.textContent = 'Seguida';
+    } else if (state.spinY < -0.35) {
+      lbl.textContent = 'Puxada';
+    } else {
+      lbl.textContent = state.spinX < 0 ? 'Esq.' : 'Dir.';
+    }
+  }
+
+  /* ==========================================================================
+     11. INTERAÇÕES DE PONTEIRO (CANVAS, BARRA DE FORÇA, SPIN & TECLADO)
+     ========================================================================== */
+  let canvasDragMode = null;
+  let pullStartPos = null;
+
+  canvas.addEventListener('pointerdown', e => {
+    sfx.init();
+    if (state.phase !== 'aiming' && state.phase !== 'ball_in_hand') return;
+    canvas.setPointerCapture(e.pointerId);
+    const pt = clientToWorld(e.clientX, e.clientY);
+    const cue = getCueBall();
+
+    if (state.phase === 'ball_in_hand') {
+      canvasDragMode = 'placing';
+      if (isValidCuePosition(pt.x, pt.y, state.restrictHeadString)) {
+        cue.x = pt.x;
+        cue.y = pt.y;
+      }
+      return;
+    }
+
+    const distToCue = Math.hypot(pt.x - cue.x, pt.y - cue.y);
+    if (distToCue < 42) {
+      canvasDragMode = 'pulling';
+      pullStartPos = pt;
+      state.power = 0.12;
+      updatePowerUI(state.power);
+    } else {
+      canvasDragMode = 'aiming';
+      state.aimAngle = Math.atan2(pt.y - cue.y, pt.x - cue.x);
+    }
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!canvasDragMode) return;
+    const pt = clientToWorld(e.clientX, e.clientY);
+    const cue = getCueBall();
+
+    if (canvasDragMode === 'placing') {
+      const maxX = state.restrictHeadString ? HEAD_STRING_X : PLAY_RIGHT - BALL_R - 2;
+      const clampedX = Math.max(PLAY_LEFT + BALL_R + 2, Math.min(maxX, pt.x));
+      const clampedY = Math.max(PLAY_TOP + BALL_R + 2, Math.min(PLAY_BOTTOM - BALL_R - 2, pt.y));
+      if (isValidCuePosition(clampedX, clampedY, state.restrictHeadString)) {
+        cue.x = clampedX;
+        cue.y = clampedY;
+      }
+    } else if (canvasDragMode === 'aiming') {
+      state.aimAngle = Math.atan2(pt.y - cue.y, pt.x - cue.x);
+    } else if (canvasDragMode === 'pulling' && pullStartPos) {
+      const dx = pt.x - cue.x;
+      const dy = pt.y - cue.y;
+      const backX = -Math.cos(state.aimAngle);
+      const backY = -Math.sin(state.aimAngle);
+      const pullDist = dx * backX + dy * backY;
+      if (pullDist > 5) {
+        state.power = Math.max(0.12, Math.min(1, pullDist / 145));
+        updatePowerUI(state.power);
+      } else {
+        state.aimAngle = Math.atan2(cue.y - pt.y, cue.x - pt.x);
+      }
+    }
+  });
+
+  canvas.addEventListener('pointerup', e => {
+    if (!canvasDragMode) return;
+    canvas.releasePointerCapture(e.pointerId);
+
+    if (canvasDragMode === 'placing') {
+      state.phase = 'aiming';
+      updateHUD();
+      autoAimNearestTarget();
+      showToast('Bola branca posicionada! Mire e dê a tacada.', 'info', 2000);
+    } else if (canvasDragMode === 'pulling') {
+      if (state.power >= 0.14) {
+        fireCueBall(state.power);
+      } else {
+        state.power = 0;
+        updatePowerUI(0);
+      }
+    }
+    canvasDragMode = null;
+    pullStartPos = null;
+  });
+
+  const powerBar = document.getElementById('powerBar');
+  let powerDragging = false;
+
+  function setPowerFromPointer(clientX) {
+    const rect = powerBar.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    state.power = ratio;
+    updatePowerUI(ratio);
+  }
+
+  powerBar.addEventListener('pointerdown', e => {
+    sfx.init();
+    if (state.phase !== 'aiming') return;
+    powerDragging = true;
+    powerBar.setPointerCapture(e.pointerId);
+    setPowerFromPointer(e.clientX);
+  });
+
+  powerBar.addEventListener('pointermove', e => {
+    if (!powerDragging) return;
+    setPowerFromPointer(e.clientX);
+  });
+
+  powerBar.addEventListener('pointerup', e => {
+    if (!powerDragging) return;
+    powerDragging = false;
+    powerBar.releasePointerCapture(e.pointerId);
+    if (state.power >= 0.12 && state.phase === 'aiming') {
+      fireCueBall(state.power);
+    } else {
+      state.power = 0;
+      updatePowerUI(0);
+    }
+  });
+
+  document.getElementById('btnQuickShoot').addEventListener('click', () => {
+    sfx.init();
+    if (state.phase === 'aiming') {
+      fireCueBall(state.power > 0.12 ? state.power : 0.65);
+    }
+  });
+
+  let fineAimInterval = null;
+  function startFineAim(delta) {
+    if (state.phase !== 'aiming') return;
+    state.aimAngle += delta;
+    clearInterval(fineAimInterval);
+    fineAimInterval = setInterval(() => {
+      if (state.phase === 'aiming') state.aimAngle += delta * 1.4;
+    }, 45);
+  }
+  function stopFineAim() {
+    clearInterval(fineAimInterval);
+  }
+
+  const btnAimLeft = document.getElementById('btnAimLeft');
+  const btnAimRight = document.getElementById('btnAimRight');
+  btnAimLeft.addEventListener('pointerdown', () => startFineAim(-0.008));
+  btnAimLeft.addEventListener('pointerup', stopFineAim);
+  btnAimLeft.addEventListener('pointerleave', stopFineAim);
+  btnAimRight.addEventListener('pointerdown', () => startFineAim(0.008));
+  btnAimRight.addEventListener('pointerup', stopFineAim);
+  btnAimRight.addEventListener('pointerleave', stopFineAim);
+
+  const spinPad = document.getElementById('spinPad');
+  let spinDragging = false;
+
+  function updateSpinFromPointer(clientX, clientY) {
+    const rect = spinPad.getBoundingClientRect();
+    const cx = rect.left + rect.width * 0.5;
+    const cy = rect.top + rect.height * 0.5;
+    const maxR = rect.width * 0.42;
+    let nx = (clientX - cx) / maxR;
+    let ny = -(clientY - cy) / maxR;
+    const mag = Math.hypot(nx, ny);
+    if (mag > 1) {
+      nx /= mag;
+      ny /= mag;
+    }
+    state.spinX = nx;
+    state.spinY = ny;
+    updateSpinUI();
+  }
+
+  spinPad.addEventListener('pointerdown', e => {
+    spinDragging = true;
+    spinPad.setPointerCapture(e.pointerId);
+    updateSpinFromPointer(e.clientX, e.clientY);
+  });
+  spinPad.addEventListener('pointermove', e => {
+    if (spinDragging) updateSpinFromPointer(e.clientX, e.clientY);
+  });
+  spinPad.addEventListener('pointerup', e => {
+    if (spinDragging) {
+      spinDragging = false;
+      spinPad.releasePointerCapture(e.pointerId);
+    }
+  });
+  document.getElementById('btnResetSpin').addEventListener('click', () => {
+    state.spinX = 0;
+    state.spinY = 0;
+    updateSpinUI();
+  });
+
+  window.addEventListener('keydown', e => {
+    if (state.phase !== 'aiming') return;
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      state.aimAngle -= 0.015;
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      state.aimAngle += 0.015;
+    } else if (e.key === ' ') {
+      e.preventDefault();
+      fireCueBall(state.power > 0.12 ? state.power : 0.68);
+    }
+  });
+
+  /* ==========================================================================
+     12. MODAIS, SELETORES E CONTROLE DE PARTIDA
+     ========================================================================== */
+  function bindOptionGroup(containerId, callback) {
+    const container = document.getElementById(containerId);
+    container.querySelectorAll('.opt-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        container.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        callback(btn.dataset.val);
+      });
+    });
+  }
+
+  bindOptionGroup('optMode', val => {
+    state.mode = val;
+    document.getElementById('quickModeSelect').value = val;
+  });
+
+  bindOptionGroup('optOpponent', val => {
+    state.opponent = val;
+    document.getElementById('aiDiffGroup').style.display = val === 'ai' ? 'flex' : 'none';
+  });
+
+  bindOptionGroup('optDiff', val => {
+    state.aiDiff = val;
+  });
+
+  bindOptionGroup('optTableTheme', val => {
+    state.themeKey = val;
+    document.getElementById('themeName').textContent = TABLE_THEMES[val].label;
+  });
+
+  function startNewMatch() {
+    state.turn = 1;
+    state.isBreakShot = true;
+    state.restrictHeadString = true;
+    state.groups = { 1: null, 2: null };
+    state.scores = { 1: 0, 2: 0 };
+    state.currentRun = 0;
+    state.maxRunMatch = 0;
+    state.power = 0;
+    state.spinX = 0;
+    state.spinY = 0;
+
+    setupBalls();
+    updateSpinUI();
+    updatePowerUI(0);
+    state.phase = 'aiming';
+    state.aimAngle = 0;
+
+    document.getElementById('modalSetup').classList.remove('open');
+    document.getElementById('modalGameOver').classList.remove('open');
+    document.getElementById('statusText').textContent = 'Tacada de Abertura (Break)';
+    updateHUD();
+    showToast('Tacada de abertura! Ajuste a força e dê o estouro.', 'info', 2600);
+  }
+
+  document.getElementById('quickModeSelect').addEventListener('change', e => {
+    state.mode = e.target.value;
+    document.querySelectorAll('#optMode .opt-btn').forEach(b => {
+      b.classList.toggle('selected', b.dataset.val === state.mode);
+    });
+    startNewMatch();
+  });
+
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const keys = Object.keys(TABLE_THEMES);
+    const next = keys[(keys.indexOf(state.themeKey) + 1) % keys.length];
+    state.themeKey = next;
+    document.getElementById('themeName').textContent = TABLE_THEMES[next].label;
+    document.querySelectorAll('#optTableTheme .opt-btn').forEach(b => {
+      b.classList.toggle('selected', b.dataset.val === next);
+    });
+  });
+
+  document.getElementById('btnSetup').addEventListener('click', () => {
+    saveStats();
+    document.getElementById('modalSetup').classList.add('open');
+  });
+
+  document.getElementById('btnCloseSetup').addEventListener('click', () => {
+    document.getElementById('modalSetup').classList.remove('open');
+  });
+
+  document.getElementById('btnStartMatch').addEventListener('click', () => {
+    sfx.init();
+    startNewMatch();
+  });
+
+  document.getElementById('btnPlayAgain').addEventListener('click', () => {
+    startNewMatch();
+  });
+
+  document.getElementById('btnBackSetup').addEventListener('click', () => {
+    document.getElementById('modalGameOver').classList.remove('open');
+    document.getElementById('modalSetup').classList.add('open');
+  });
+
+  const btnSound = document.getElementById('btnSound');
+  btnSound.textContent = sfx.muted ? '🔇' : '🔊';
+  btnSound.addEventListener('click', () => {
+    const muted = sfx.toggleMute();
+    btnSound.textContent = muted ? '🔇' : '🔊';
+  });
+
+  document.getElementById('btnRules').addEventListener('click', () => {
+    const rulesBody = document.getElementById('rulesBody');
+    if (rulesBody) rulesBody.scrollTop = 0;
+    document.getElementById('modalRules').classList.add('open');
+  });
+  document.getElementById('btnCloseRules').addEventListener('click', () => {
+    document.getElementById('modalRules').classList.remove('open');
+  });
+  document.getElementById('btnOkRules').addEventListener('click', () => {
+    document.getElementById('modalRules').classList.remove('open');
+  });
+
+  /* ==========================================================================
+     13. LOOP PRINCIPAL (60 FPS ESTÁVEIS)
+     ========================================================================== */
+  let lastTime = performance.now();
+  function gameLoop(now) {
+    const dt = Math.min(0.033, (now - lastTime) / 1000);
+    lastTime = now;
+
+    if (state.phase === 'moving' || state.particles.length > 0 || state.balls.some(b => b.sinkAnim > 0)) {
+      stepPhysics(dt);
+    }
+
+    drawTable();
+    requestAnimationFrame(gameLoop);
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+  saveStats();
+  setupBalls();
+  updateHUD();
+  resizeCanvas();
+  requestAnimationFrame(gameLoop);
+})();
+</script>
+</body>
+</html>
