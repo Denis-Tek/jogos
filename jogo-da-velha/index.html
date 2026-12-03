@@ -1,0 +1,2709 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jogo da Velha 2D &amp; 3D</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & TEMAS (ESCURO / CLARO)
+       ========================================================================= */
+    :root {
+      --bg-primary: #0b1120;
+      --bg-secondary: #131c31;
+      --bg-card: #19243d;
+      --bg-elevated: #223052;
+      --border: #2c3e66;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+
+      --x-color: #38bdf8;
+      --x-glow: rgba(56, 189, 248, 0.42);
+      --x-bg: rgba(56, 189, 248, 0.14);
+
+      --o-color: #fb7185;
+      --o-glow: rgba(251, 113, 133, 0.42);
+      --o-bg: rgba(251, 113, 133, 0.14);
+
+      --hash-color: #64748b;
+      --hash-glow: rgba(148, 163, 184, 0.28);
+
+      --win-color: #fbbf24;
+      --win-glow: rgba(251, 191, 36, 0.78);
+
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.55);
+
+      --iso-plane-fill: rgba(19, 28, 49, 0.85);
+      --iso-plane-stroke: rgba(99, 102, 241, 0.65);
+      --iso-cell-fill: #1b2845;
+      --iso-cell-hover: #273961;
+      --iso-cell-stroke: #334875;
+    }
+
+    [data-theme="light"] {
+      --bg-primary: #f1f5f9;
+      --bg-secondary: #ffffff;
+      --bg-card: #ffffff;
+      --bg-elevated: #e2e8f0;
+      --border: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+
+      --x-color: #0284c7;
+      --x-glow: rgba(2, 132, 199, 0.28);
+      --x-bg: rgba(2, 132, 199, 0.12);
+
+      --o-color: #e11d48;
+      --o-glow: rgba(225, 29, 72, 0.28);
+      --o-bg: rgba(225, 29, 72, 0.12);
+
+      --hash-color: #475569;
+      --hash-glow: rgba(71, 85, 105, 0.16);
+
+      --win-color: #d97706;
+      --win-glow: rgba(217, 119, 6, 0.48);
+
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --shadow: 0 10px 24px -6px rgba(15, 23, 42, 0.12);
+
+      --iso-plane-fill: rgba(226, 232, 240, 0.88);
+      --iso-plane-stroke: rgba(79, 70, 229, 0.55);
+      --iso-cell-fill: #ffffff;
+      --iso-cell-hover: #eef2ff;
+      --iso-cell-stroke: #cbd5e1;
+    }
+
+    /* =========================================================================
+       2. RESET & LAYOUT ESTRITO 100dvh (ZERO-SCROLL)
+       ========================================================================= */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background 0.22s ease, color 0.22s ease;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 820px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: 8px 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+    }
+
+    /* =========================================================================
+       3. CABEÇALHO COMPACTO ALINHADO TOTALMENTE À ESQUERDA
+       ========================================================================= */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 36px;
+      flex-shrink: 0;
+      padding-left: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .brand h1 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-elevated);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* =========================================================================
+       4. BARRA DE CONFIGURAÇÕES & PLACAR
+       ========================================================================= */
+    .config-bar {
+      display: grid;
+      grid-template-columns: 1.25fr 0.9fr 0.9fr;
+      gap: 6px;
+      flex-shrink: 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px 6px;
+      box-shadow: var(--shadow);
+    }
+
+    .control-field {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .control-field label {
+      font-size: 0.58rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      padding-left: 2px;
+    }
+
+    select {
+      width: 100%;
+      padding: 4px 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    select:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .score-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      transition: all 0.2s ease;
+    }
+
+    .score-card.x.active {
+      border-color: var(--x-color);
+      background: var(--x-bg);
+      box-shadow: 0 0 14px var(--x-glow);
+    }
+
+    .score-card.o.active {
+      border-color: var(--o-color);
+      background: var(--o-bg);
+      box-shadow: 0 0 14px var(--o-glow);
+    }
+
+    .score-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .score-name {
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .symbol-badge {
+      font-weight: 900;
+      font-size: 0.85rem;
+    }
+
+    .x .symbol-badge { color: var(--x-color); }
+    .o .symbol-badge { color: var(--o-color); }
+
+    .score-sub {
+      font-size: 0.62rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .score-val {
+      font-size: 1.2rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      margin-left: 6px;
+    }
+
+    .x .score-val { color: var(--x-color); }
+    .o .score-val { color: var(--o-color); }
+
+    .draw-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      min-width: 58px;
+    }
+
+    .draw-card span {
+      font-size: 0.56rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .draw-card strong {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =========================================================================
+       5. PALCO PRINCIPAL
+       ========================================================================= */
+    .stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-secondary);
+      min-height: 34px;
+      flex-shrink: 0;
+      z-index: 5;
+    }
+
+    .view-switcher {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: var(--bg-primary);
+      padding: 2px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .view-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .stage-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      overflow: hidden;
+    }
+
+    /* =========================================================================
+       6. TABULEIROS 2D COM A AUTÊNTICA GRADE DE CERQUILHA (#)
+       ========================================================================= */
+    .board-2d-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .board-2d-box {
+      position: relative;
+      width: min(84vw, 55dvh, 380px);
+      height: min(84vw, 55dvh, 380px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* SVG da Grade Clássica em Cerquilha (#) com pontas arredondadas */
+    .hash-grid-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      filter: drop-shadow(0 0 6px var(--hash-glow));
+    }
+
+    .hash-bar {
+      stroke: var(--hash-color);
+      stroke-width: 7.5;
+      stroke-linecap: round;
+      transition: stroke 0.22s ease;
+    }
+
+    .board-2d {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 0;
+      position: relative;
+      z-index: 3;
+    }
+
+    .cell-2d {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      border: none;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.14s ease, background 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    .cell-2d::after {
+      content: '';
+      position: absolute;
+      inset: 10px;
+      border-radius: 14px;
+      background: transparent;
+      transition: background 0.16s ease, box-shadow 0.16s ease;
+      pointer-events: none;
+    }
+
+    .cell-2d:hover:not(.occupied)::after {
+      background: rgba(99, 102, 241, 0.1);
+    }
+
+    .cell-2d:active:not(.occupied) {
+      transform: scale(0.93);
+    }
+
+    .cell-2d.occupied {
+      cursor: default;
+    }
+
+    .cell-2d.win-cell::after {
+      background: rgba(251, 191, 36, 0.15);
+      box-shadow: inset 0 0 14px rgba(251, 191, 36, 0.35);
+    }
+
+    .cell-2d.expiring {
+      animation: pulseExpire 0.85s infinite ease-in-out;
+    }
+
+    .cell-2d.expiring::after {
+      border: 2px dashed var(--win-color);
+    }
+
+    @keyframes pulseExpire {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.34; transform: scale(0.89); }
+    }
+
+    .cell-2d svg {
+      width: 62%;
+      height: 62%;
+      overflow: visible;
+      pointer-events: none;
+      position: relative;
+      z-index: 2;
+    }
+
+    .mark-path {
+      stroke-dasharray: 200;
+      stroke-dashoffset: 200;
+      animation: drawStroke 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes drawStroke {
+      to { stroke-dashoffset: 0; }
+    }
+
+    .win-svg-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .win-line-stroke {
+      stroke: var(--win-color);
+      stroke-width: 9.5;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 11px var(--win-glow));
+      stroke-dasharray: 900;
+      stroke-dashoffset: 900;
+      animation: drawWinLine 0.42s ease-out forwards;
+    }
+
+    @keyframes drawWinLine {
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* =========================================================================
+       7. CUBO 3D: SVG VETORIAL ISOMÉTRICO PROJETADO + CAMADAS 2D (#)
+       ========================================================================= */
+    .view-3d-iso-wrap {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      overflow: hidden;
+    }
+
+    .iso-svg-container {
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-bottom: 28px;
+      touch-action: none;
+      position: relative;
+    }
+
+    #isoCubeSvg {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      display: block;
+      touch-action: none;
+      overflow: visible;
+    }
+
+    .iso-cell-poly {
+      fill: var(--iso-cell-fill);
+      stroke: var(--iso-cell-stroke);
+      stroke-width: 1.7;
+      stroke-linejoin: round;
+      cursor: pointer;
+      pointer-events: all;
+      transition: fill 0.14s ease, stroke 0.14s ease;
+    }
+
+    .iso-cell-poly:hover:not(.occupied) {
+      fill: var(--iso-cell-hover);
+      stroke: var(--accent);
+      stroke-width: 2.3;
+    }
+
+    .iso-cell-poly.center-hint:not(.occupied) {
+      fill: rgba(56, 189, 248, 0.13);
+      stroke: rgba(56, 189, 248, 0.68);
+    }
+
+    .iso-cell-poly.last-move {
+      stroke: var(--accent);
+      stroke-width: 2.4;
+    }
+
+    .iso-cell-poly.win-cell {
+      fill: rgba(251, 191, 36, 0.28);
+      stroke: var(--win-color);
+      stroke-width: 2.6;
+    }
+
+    .iso-no-pointer {
+      pointer-events: none !important;
+    }
+
+    .canvas-controls-overlay {
+      position: absolute;
+      bottom: 2px;
+      left: 4px;
+      right: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      gap: 6px;
+      z-index: 20;
+    }
+
+    .coord-pill {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(6px);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.34);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      pointer-events: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    [data-theme="light"] .coord-pill {
+      background: rgba(255, 255, 255, 0.94);
+      color: #0f172a;
+      border-color: rgba(100, 116, 139, 0.38);
+    }
+
+    .cam-btns {
+      display: flex;
+      gap: 4px;
+      pointer-events: auto;
+      flex-shrink: 0;
+    }
+
+    .cam-btn {
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .cam-btn:hover {
+      background: var(--bg-elevated);
+    }
+
+    .cam-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Camadas 2D (Topo | Meio | Base) também com grade cerquilha (#) */
+    .layers-3d-wrap {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    @media (min-width: 600px) {
+      .layers-3d-wrap {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: 1fr;
+        gap: 12px;
+      }
+    }
+
+    .layer-panel {
+      width: 100%;
+      height: 100%;
+      max-width: 240px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .layer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.64rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      padding: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .layer-grid-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .layer-hash-box {
+      position: relative;
+      height: 92%;
+      aspect-ratio: 1 / 1;
+      max-width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .layer-hash-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .layer-hash-bar {
+      stroke: var(--hash-color);
+      stroke-width: 6.5;
+      stroke-linecap: round;
+    }
+
+    .layer-grid {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 0;
+      position: relative;
+      z-index: 3;
+    }
+
+    .cell-layer {
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.14s ease;
+    }
+
+    .cell-layer:hover:not(.occupied) {
+      background: rgba(99, 102, 241, 0.14);
+    }
+
+    .cell-layer.center-hint:not(.occupied) {
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    .cell-layer.win-cell {
+      background: rgba(251, 191, 36, 0.24);
+      box-shadow: inset 0 0 8px var(--win-glow);
+    }
+
+    .cell-layer svg {
+      width: 64%;
+      height: 64%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    /* =========================================================================
+       8. BANNER DE RESULTADO & MODAL DE AJUDA ROLÁVEL (z-index ALTO)
+       ========================================================================= */
+    .result-banner {
+      position: absolute;
+      inset: 0;
+      background: rgba(9, 13, 24, 0.8);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 99999;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .result-banner.open {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .result-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .result-emoji {
+      font-size: 2.4rem;
+      line-height: 1;
+    }
+
+    .result-card h2 {
+      font-size: 1.22rem;
+      font-weight: 800;
+    }
+
+    .result-desc {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-secondary {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      padding: 0 2px;
+    }
+
+    .footer-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .mini-btn:hover {
+      background: var(--bg-elevated);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 24, 0.84);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999999;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .guide-modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 85dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .guide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .guide-header h3 {
+      font-size: 1.02rem;
+      font-weight: 800;
+    }
+
+    .guide-scroll-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .guide-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+    }
+
+    .guide-svg-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .guide-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .guide-item {
+      display: block;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      word-break: normal;
+      overflow-wrap: break-word;
+    }
+
+    .guide-item-title {
+      display: block;
+      color: var(--text-primary);
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .guide-item p {
+      display: block;
+      margin: 0;
+    }
+
+    .guide-item strong,
+    .guide-item span,
+    .guide-item code {
+      display: inline;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Cabeçalho Compacto Alinhado à Esquerda -->
+    <header>
+      <div class="brand">
+        <h1>Jogo da Velha 2D &amp; 3D</h1>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="guideBtn" type="button" title="Como Vencer / 49 Linhas" aria-label="Como Vencer">📘</button>
+        <button class="icon-btn" id="soundBtn" type="button" title="Alternar Áudio" aria-label="Alternar Áudio">🔊</button>
+        <button class="icon-btn" id="themeBtn" type="button" title="Alternar Tema Claro/Escuro" aria-label="Alternar Tema">☀️</button>
+        <button class="icon-btn" id="restartBtn" type="button" title="Nova Partida" aria-label="Nova Partida">🔄</button>
+      </div>
+    </header>
+
+    <!-- Barra de Seleção (Clássico 2D 3x3 como padrão inicial) -->
+    <section class="config-bar" aria-label="Configurações do Jogo">
+      <div class="control-field">
+        <label for="gameModeSelect">Tabuleiro / Regra</label>
+        <select id="gameModeSelect">
+          <option value="classic2d" selected>Clássico 2D (3×3)</option>
+          <option value="infinite2d">Infinito 2D (3 Peças)</option>
+          <option value="cube3d">Cubo 3D (3×3×3)</option>
+        </select>
+      </div>
+      <div class="control-field">
+        <label for="opponentSelect">Adversário</label>
+        <select id="opponentSelect">
+          <option value="pve" selected>1P vs IA</option>
+          <option value="pvp">2 Jogadores</option>
+        </select>
+      </div>
+      <div class="control-field">
+        <label for="difficultySelect">Dificuldade</label>
+        <select id="difficultySelect">
+          <option value="easy">Fácil</option>
+          <option value="medium" selected>Médio</option>
+          <option value="hard">Imbatível</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Placar Persistente -->
+    <section class="scoreboard" aria-label="Placar">
+      <div class="score-card x active" id="cardX">
+        <div class="score-info">
+          <div class="score-name"><span class="symbol-badge">✕</span><span id="nameX">Você</span></div>
+          <div class="score-sub" id="subX">Sua vez</div>
+        </div>
+        <div class="score-val" id="scoreX">0</div>
+      </div>
+
+      <div class="draw-card">
+        <span>Empates</span>
+        <strong id="scoreDraw">0</strong>
+      </div>
+
+      <div class="score-card o" id="cardO">
+        <div class="score-info">
+          <div class="score-name"><span class="symbol-badge">◯</span><span id="nameO">IA (Médio)</span></div>
+          <div class="score-sub" id="subO">Aguardando</div>
+        </div>
+        <div class="score-val" id="scoreO">0</div>
+      </div>
+    </section>
+
+    <!-- Palco Principal -->
+    <main class="stage" id="stage">
+      <div class="stage-toolbar hidden" id="stageToolbar">
+        <div class="view-switcher" id="viewSwitcher3D">
+          <button class="view-btn active" id="btnViewIso" type="button">🧊 Perspectiva 3D</button>
+          <button class="view-btn" id="btnViewLayers" type="button">📑 Camadas 2D</button>
+        </div>
+      </div>
+
+      <div class="stage-body" id="stageBody">
+        <!-- Visão 2D Nativa com Grade Clássica em Cerquilha (#) -->
+        <div class="board-2d-wrap" id="view2DWrap">
+          <div class="board-2d-box">
+            <!-- Grade # Característica do Jogo da Velha -->
+            <svg class="hash-grid-svg" viewBox="0 0 300 300" aria-hidden="true">
+              <line class="hash-bar" x1="100" y1="14" x2="100" y2="286" />
+              <line class="hash-bar" x1="200" y1="14" x2="200" y2="286" />
+              <line class="hash-bar" x1="14" y1="100" x2="286" y2="100" />
+              <line class="hash-bar" x1="14" y1="200" x2="286" y2="200" />
+            </svg>
+            <div class="board-2d" id="board2D"></div>
+            <svg class="win-svg-overlay" id="winSvg2D" viewBox="0 0 300 300"></svg>
+          </div>
+        </div>
+
+        <!-- Visão 3D Perspectiva Isométrica em SVG Vetorial Puro -->
+        <div class="view-3d-iso-wrap hidden" id="view3DIsoWrap">
+          <div class="iso-svg-container" id="isoSvgContainer">
+            <svg id="isoCubeSvg" viewBox="0 0 420 560" preserveAspectRatio="xMidYMid meet" aria-label="Cubo da Velha 3D Interativo"></svg>
+          </div>
+          <div class="canvas-controls-overlay">
+            <div class="coord-pill" id="coordPill">Arraste para girar • Toque para jogar</div>
+            <div class="cam-btns">
+              <button class="cam-btn" id="rotLeftBtn" type="button" title="Girar -30°">-30°</button>
+              <button class="cam-btn" id="rotResetBtn" type="button" title="Centralizar">🎯</button>
+              <button class="cam-btn" id="rotRightBtn" type="button" title="Girar +30°">+30°</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visão 3D Camadas 2D Sincronizadas (Topo | Meio | Base com #) -->
+        <div class="layers-3d-wrap hidden" id="view3DLayersWrap"></div>
+
+        <!-- Banner Flutuante de Fim de Partida -->
+        <div class="result-banner" id="resultBanner">
+          <div class="result-card">
+            <div class="result-emoji" id="resultEmoji">🏆</div>
+            <h2 id="resultTitle">Vitória de X!</h2>
+            <p class="result-desc" id="resultDesc">Diagonal Principal</p>
+            <div class="result-actions">
+              <button class="btn-secondary" id="inspectBoardBtn" type="button">Ver Tabuleiro</button>
+              <button class="btn-primary" id="newRoundBtn" type="button">Nova Partida</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Rodapé -->
+    <footer>
+      <span id="modeHintText">Clássico 2D • Alinhe 3 símbolos na grade #</span>
+      <div class="footer-actions">
+        <button class="mini-btn" id="footerNewBtn" type="button">Nova Partida</button>
+        <button class="mini-btn" id="resetScoresBtn" type="button">Zerar Placar</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal Como Vencer / 49 Linhas -->
+  <div class="modal-overlay" id="guideModal">
+    <div class="guide-modal">
+      <div class="guide-header">
+        <h3>📘 Regras &amp; 49 Linhas (3D)</h3>
+        <button class="icon-btn" id="closeGuideBtn" type="button" aria-label="Fechar">✕</button>
+      </div>
+
+      <div class="guide-scroll-body" id="guideScrollBody">
+        <div class="guide-svg-box">
+          <svg viewBox="0 0 360 155" width="100%" height="145" aria-label="Geometria das 49 linhas vencedoras do Cubo 3x3x3">
+            <polygon points="55,16 125,16 105,40 35,40" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="1.5"/>
+            <text x="10" y="31" fill="var(--text-secondary)" font-size="9" font-weight="700">TOPO</text>
+
+            <polygon points="55,64 125,64 105,88 35,88" fill="rgba(99,102,241,0.16)" stroke="#818cf8" stroke-width="1.5"/>
+            <text x="10" y="79" fill="var(--text-secondary)" font-size="9" font-weight="700">MEIO</text>
+
+            <polygon points="55,112 125,112 105,136 35,136" fill="rgba(244,63,94,0.16)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="10" y="127" fill="var(--text-secondary)" font-size="9" font-weight="700">BASE</text>
+
+            <!-- Coluna Vertical -->
+            <line x1="58" y1="28" x2="58" y2="124" stroke="#34d399" stroke-width="2.5" stroke-dasharray="3,2"/>
+            <circle cx="58" cy="28" r="3.5" fill="#34d399"/>
+            <circle cx="58" cy="76" r="3.5" fill="#34d399"/>
+            <circle cx="58" cy="124" r="3.5" fill="#34d399"/>
+
+            <!-- Diagonal Espacial -->
+            <line x1="112" y1="22" x2="46" y2="130" stroke="#fbbf24" stroke-width="2.8"/>
+            <circle cx="112" cy="22" r="4" fill="#fbbf24"/>
+            <circle cx="79" cy="76" r="4" fill="#fbbf24"/>
+            <circle cx="46" cy="130" r="4" fill="#fbbf24"/>
+
+            <g transform="translate(148, 22)" font-family="sans-serif" font-size="10.5">
+              <rect x="0" y="-8" width="10" height="10" rx="2" fill="#38bdf8"/>
+              <text x="16" y="1" fill="var(--text-primary)" font-weight="700">24 Planas (8 por andar)</text>
+
+              <rect x="0" y="18" width="10" height="10" rx="2" fill="#34d399"/>
+              <text x="16" y="27" fill="var(--text-primary)" font-weight="700">9 Colunas Verticais</text>
+
+              <rect x="0" y="44" width="10" height="10" rx="2" fill="#818cf8"/>
+              <text x="16" y="53" fill="var(--text-primary)" font-weight="700">12 Diagonais de Plano</text>
+
+              <rect x="0" y="70" width="10" height="10" rx="2" fill="#fbbf24"/>
+              <text x="16" y="79" fill="var(--text-primary)" font-weight="700">4 Diagonais Espaciais</text>
+
+              <text x="0" y="106" fill="var(--text-secondary)" font-size="9.5" font-weight="600">Total: 49 linhas vencedoras no 3×3×3</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="guide-list">
+          <div class="guide-item">
+            <div class="guide-item-title">1. Clássico 2D (3×3)</div>
+            <p>O jogo tradicional na grade cerquilha (<strong>#</strong>): alinhe 3 símbolos iguais na horizontal, vertical ou diagonal. No nível <strong>Imbatível</strong>, a IA joga perfeitamente usando Minimax com poda Alfa-Beta.</p>
+          </div>
+          <div class="guide-item">
+            <div class="guide-item-title">2. Infinito 2D (3 Peças)</div>
+            <p>Cada jogador mantém no máximo <strong>3 peças ativas</strong> no tabuleiro. Ao colocar a 4ª peça, a mais antiga daquele jogador (destacada com borda tracejada pulsante) desaparece — eliminando empates!</p>
+          </div>
+          <div class="guide-item">
+            <div class="guide-item-title">3. Cubo 3D (3×3×3 — 27 Casas)</div>
+            <p>Os 3 planos (<strong>Topo</strong>, <strong>Meio</strong> e <strong>Base</strong>) formam um cubo com <strong>49 linhas vencedoras</strong>. O <strong>Centro Absoluto (Meio B2)</strong> cruza 13 linhas ao mesmo tempo! Alterne entre <strong>Perspectiva 3D</strong> e <strong>Camadas 2D</strong>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="guide-footer">
+        <button class="btn-primary" id="okGuideBtn" type="button">Entendi, Vamos Jogar!</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // =========================================================================
+      // 1. MOTOR SONORO PROCEDURAL (WEB AUDIO API)
+      // =========================================================================
+      class SoundEngine {
+        constructor() {
+          this.enabled = true;
+          this.ctx = null;
+        }
+
+        init() {
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume();
+            }
+          } catch (e) {}
+        }
+
+        tone(freq, type, duration, gainVal = 0.14, delay = 0, slideTo = null) {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          try {
+            const now = this.ctx.currentTime + delay;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            if (slideTo) {
+              osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+            }
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+          } catch (e) {}
+        }
+
+        playX(layer = 1) {
+          const base = 440 + layer * 45;
+          this.tone(base, 'triangle', 0.11, 0.15, 0, base * 1.25);
+        }
+
+        playO(layer = 1) {
+          const base = 330 + layer * 35;
+          this.tone(base, 'sine', 0.13, 0.16, 0, base * 0.88);
+        }
+
+        playError() {
+          this.tone(190, 'sawtooth', 0.11, 0.08, 0, 145);
+        }
+
+        playExpire() {
+          this.tone(260, 'sine', 0.09, 0.08, 0, 180);
+        }
+
+        playSwitch() {
+          this.tone(560, 'sine', 0.06, 0.08);
+        }
+
+        playWin(humanWon = true) {
+          const notes = humanWon
+            ? [523.25, 659.25, 783.99, 1046.5]
+            : [392.0, 349.23, 311.13, 261.63];
+          notes.forEach((f, idx) => {
+            this.tone(f, humanWon ? 'triangle' : 'sawtooth', 0.24, 0.15, idx * 0.09);
+          });
+        }
+
+        playDraw() {
+          this.tone(392.0, 'triangle', 0.16, 0.12, 0);
+          this.tone(349.23, 'triangle', 0.22, 0.12, 0.14);
+        }
+      }
+
+      const sfx = new SoundEngine();
+
+      // =========================================================================
+      // 2. LINHAS VENCEDORAS (2D = 8 LINHAS | 3D = 49 LINHAS)
+      // =========================================================================
+      const WIN_LINES_2D = [
+        { cells: [0, 1, 2], label: 'Linha Superior Horizontal' },
+        { cells: [3, 4, 5], label: 'Linha Central Horizontal' },
+        { cells: [6, 7, 8], label: 'Linha Inferior Horizontal' },
+        { cells: [0, 3, 6], label: 'Coluna Esquerda Vertical' },
+        { cells: [1, 4, 7], label: 'Coluna Central Vertical' },
+        { cells: [2, 5, 8], label: 'Coluna Direita Vertical' },
+        { cells: [0, 4, 8], label: 'Diagonal Principal' },
+        { cells: [2, 4, 6], label: 'Diagonal Secundária' }
+      ];
+
+      function generate3DWinLines() {
+        const lines = [];
+        const layerNames = ['Plano Topo', 'Plano Meio', 'Plano Base'];
+        const colsLetters = ['A', 'B', 'C'];
+        const idx = (z, r, c) => z * 9 + r * 3 + c;
+
+        // 1. 24 Linhas Planas (8 em cada andar)
+        for (let z = 0; z < 3; z++) {
+          for (let r = 0; r < 3; r++) {
+            lines.push({
+              cells: [idx(z, r, 0), idx(z, r, 1), idx(z, r, 2)],
+              label: `Horizontal no ${layerNames[z]}`
+            });
+          }
+          for (let c = 0; c < 3; c++) {
+            lines.push({
+              cells: [idx(z, 0, c), idx(z, 1, c), idx(z, 2, c)],
+              label: `Vertical no ${layerNames[z]}`
+            });
+          }
+          lines.push({
+            cells: [idx(z, 0, 0), idx(z, 1, 1), idx(z, 2, 2)],
+            label: `Diagonal no ${layerNames[z]}`
+          });
+          lines.push({
+            cells: [idx(z, 0, 2), idx(z, 1, 1), idx(z, 2, 0)],
+            label: `Diagonal no ${layerNames[z]}`
+          });
+        }
+
+        // 2. 9 Colunas Verticais Diretas
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 3; c++) {
+            lines.push({
+              cells: [idx(0, r, c), idx(1, r, c), idx(2, r, c)],
+              label: `Coluna Vertical 3D (${colsLetters[c]}${r + 1})`
+            });
+          }
+        }
+
+        // 3. 12 Diagonais de Plano
+        for (let r = 0; r < 3; r++) {
+          lines.push({
+            cells: [idx(0, r, 0), idx(1, r, 1), idx(2, r, 2)],
+            label: `Diagonal entre Planos (Linha ${r + 1})`
+          });
+          lines.push({
+            cells: [idx(0, r, 2), idx(1, r, 1), idx(2, r, 0)],
+            label: `Diagonal entre Planos (Linha ${r + 1})`
+          });
+        }
+        for (let c = 0; c < 3; c++) {
+          lines.push({
+            cells: [idx(0, 0, c), idx(1, 1, c), idx(2, 2, c)],
+            label: `Diagonal entre Planos (Coluna ${colsLetters[c]})`
+          });
+          lines.push({
+            cells: [idx(0, 2, c), idx(1, 1, c), idx(2, 0, c)],
+            label: `Diagonal entre Planos (Coluna ${colsLetters[c]})`
+          });
+        }
+
+        // 4. 4 Diagonais Espaciais Principais (passando pelo centro 1,1,1 = índice 13)
+        lines.push({
+          cells: [idx(0, 0, 0), idx(1, 1, 1), idx(2, 2, 2)],
+          label: 'Diagonal Espacial Principal 3D'
+        });
+        lines.push({
+          cells: [idx(0, 0, 2), idx(1, 1, 1), idx(2, 2, 0)],
+          label: 'Diagonal Espacial Principal 3D'
+        });
+        lines.push({
+          cells: [idx(0, 2, 0), idx(1, 1, 1), idx(2, 0, 2)],
+          label: 'Diagonal Espacial Principal 3D'
+        });
+        lines.push({
+          cells: [idx(0, 2, 2), idx(1, 1, 1), idx(2, 0, 0)],
+          label: 'Diagonal Espacial Principal 3D'
+        });
+
+        return lines;
+      }
+
+      const WIN_LINES_3D = generate3DWinLines();
+
+      // =========================================================================
+      // 3. ESTADO GLOBAL E PERSISTÊNCIA (CHAVE LIMPA velha_2d_3d_prefs_v2)
+      // =========================================================================
+      const STORAGE_KEY = 'velha_2d_3d_scores_v2';
+      const PREFS_KEY = 'velha_2d_3d_prefs_v2';
+      const THEME_KEY = 'velha_2d_3d_theme_v2';
+      const SOUND_KEY = 'velha_2d_3d_sound_v2';
+
+      function loadAllScores() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              classic2d: parsed.classic2d || { X: 0, O: 0, D: 0 },
+              infinite2d: parsed.infinite2d || { X: 0, O: 0, D: 0 },
+              cube3d: parsed.cube3d || { X: 0, O: 0, D: 0 }
+            };
+          }
+        } catch (e) {}
+        return {
+          classic2d: { X: 0, O: 0, D: 0 },
+          infinite2d: { X: 0, O: 0, D: 0 },
+          cube3d: { X: 0, O: 0, D: 0 }
+        };
+      }
+
+      function loadPrefs() {
+        try {
+          const raw = localStorage.getItem(PREFS_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              mode: ['classic2d', 'infinite2d', 'cube3d'].includes(parsed.mode) ? parsed.mode : 'classic2d',
+              opponent: ['pve', 'pvp'].includes(parsed.opponent) ? parsed.opponent : 'pve',
+              difficulty: ['easy', 'medium', 'hard'].includes(parsed.difficulty) ? parsed.difficulty : 'medium'
+            };
+          }
+        } catch (e) {}
+        return { mode: 'classic2d', opponent: 'pve', difficulty: 'medium' };
+      }
+
+      const initialPrefs = loadPrefs();
+
+      const state = {
+        mode: initialPrefs.mode,             // Padrão inicial: 'classic2d'
+        opponent: initialPrefs.opponent,     // 'pve' | 'pvp'
+        difficulty: initialPrefs.difficulty, // 'easy' | 'medium' | 'hard'
+        view3D: 'iso',                       // 'iso' | 'layers'
+        board: Array(9).fill(null),
+        queues: { X: [], O: [] },
+        turn: 'X',
+        gameOver: false,
+        winInfo: null,
+        isThinking: false,
+        aiTimer: null,
+        watchdogTimer: null,
+        matchId: 0,
+        scores: loadAllScores(),
+        yawDeg: -26,
+        lastMoveCell: -1,
+        projectedCenters: []
+      };
+
+      function saveScores() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.scores));
+        } catch (e) {}
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(PREFS_KEY, JSON.stringify({
+            mode: state.mode,
+            opponent: state.opponent,
+            difficulty: state.difficulty
+          }));
+        } catch (e) {}
+      }
+
+      // =========================================================================
+      // 4. REFERÊNCIAS DO DOM
+      // =========================================================================
+      const gameModeSelect = document.getElementById('gameModeSelect');
+      const opponentSelect = document.getElementById('opponentSelect');
+      const difficultySelect = document.getElementById('difficultySelect');
+
+      // Sincroniza selects com o estado inicial ('classic2d')
+      gameModeSelect.value = state.mode;
+      opponentSelect.value = state.opponent;
+      difficultySelect.value = state.difficulty;
+
+      const cardX = document.getElementById('cardX');
+      const cardO = document.getElementById('cardO');
+      const nameX = document.getElementById('nameX');
+      const nameO = document.getElementById('nameO');
+      const subX = document.getElementById('subX');
+      const subO = document.getElementById('subO');
+      const scoreXEl = document.getElementById('scoreX');
+      const scoreOEl = document.getElementById('scoreO');
+      const scoreDrawEl = document.getElementById('scoreDraw');
+
+      const stageToolbar = document.getElementById('stageToolbar');
+      const viewSwitcher3D = document.getElementById('viewSwitcher3D');
+      const btnViewIso = document.getElementById('btnViewIso');
+      const btnViewLayers = document.getElementById('btnViewLayers');
+
+      const view2DWrap = document.getElementById('view2DWrap');
+      const board2DEl = document.getElementById('board2D');
+      const winSvg2DEl = document.getElementById('winSvg2D');
+
+      const view3DIsoWrap = document.getElementById('view3DIsoWrap');
+      const isoCubeSvg = document.getElementById('isoCubeSvg');
+      const coordPill = document.getElementById('coordPill');
+
+      const view3DLayersWrap = document.getElementById('view3DLayersWrap');
+      const modeHintText = document.getElementById('modeHintText');
+
+      const resultBanner = document.getElementById('resultBanner');
+      const resultEmoji = document.getElementById('resultEmoji');
+      const resultTitle = document.getElementById('resultTitle');
+      const resultDesc = document.getElementById('resultDesc');
+
+      const guideModal = document.getElementById('guideModal');
+      const guideScrollBody = document.getElementById('guideScrollBody');
+
+      // =========================================================================
+      // 5. TEMA CLARO / ESCURO & SOM PERSISTENTES
+      // =========================================================================
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        document.getElementById('themeBtn').textContent = theme === 'dark' ? '☀️' : '🌙';
+        try {
+          localStorage.setItem(THEME_KEY, theme);
+        } catch (e) {}
+      }
+
+      const savedTheme = (() => {
+        try { return localStorage.getItem(THEME_KEY); } catch (e) { return null; }
+      })();
+      applyTheme(savedTheme || 'dark');
+
+      const savedSound = (() => {
+        try { return localStorage.getItem(SOUND_KEY); } catch (e) { return null; }
+      })();
+      if (savedSound === 'off') {
+        sfx.enabled = false;
+        document.getElementById('soundBtn').textContent = '🔇';
+      }
+
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme');
+        applyTheme(cur === 'dark' ? 'light' : 'dark');
+        sfx.playSwitch();
+      });
+
+      document.getElementById('soundBtn').addEventListener('click', (e) => {
+        sfx.enabled = !sfx.enabled;
+        e.currentTarget.textContent = sfx.enabled ? '🔊' : '🔇';
+        try {
+          localStorage.setItem(SOUND_KEY, sfx.enabled ? 'on' : 'off');
+        } catch (err) {}
+        if (sfx.enabled) sfx.playSwitch();
+      });
+
+      // =========================================================================
+      // 6. HELPERS VETORIAIS SVG PARA SÍMBOLOS X E O (2D)
+      // =========================================================================
+      function createMarkSVG(val, animate = false) {
+        const cls = animate ? ' class="mark-path"' : '';
+        if (val === 'X') {
+          return `
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <line${cls} x1="20" y1="20" x2="80" y2="80" stroke="var(--x-color)" stroke-width="15" stroke-linecap="round" />
+              <line${cls} x1="80" y1="20" x2="20" y2="80" stroke="var(--x-color)" stroke-width="15" stroke-linecap="round" />
+            </svg>`;
+        }
+        if (val === 'O') {
+          return `
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle${cls} cx="50" cy="50" r="32" fill="none" stroke="var(--o-color)" stroke-width="15" stroke-linecap="round" />
+            </svg>`;
+        }
+        return '';
+      }
+
+      function formatCellCoord3D(idx) {
+        const layers = ['Topo', 'Meio', 'Base'];
+        const cols = ['A', 'B', 'C'];
+        const z = Math.floor(idx / 9);
+        const rem = idx % 9;
+        const r = Math.floor(rem / 3);
+        const c = rem % 3;
+        return `${layers[z]} • ${cols[c]}${r + 1}${idx === 13 ? ' (Centro)' : ''}`;
+      }
+
+      // =========================================================================
+      // 7. INICIALIZAÇÃO, TIMERS SEGUROS E CONTROLE DE PARTIDA
+      // =========================================================================
+      function clearAiTimers() {
+        if (state.aiTimer !== null) {
+          clearTimeout(state.aiTimer);
+          state.aiTimer = null;
+        }
+        if (state.watchdogTimer !== null) {
+          clearTimeout(state.watchdogTimer);
+          state.watchdogTimer = null;
+        }
+        state.isThinking = false;
+      }
+
+      function resetGame() {
+        state.matchId++;
+        clearAiTimers();
+
+        state.mode = gameModeSelect.value;
+        state.opponent = opponentSelect.value;
+        state.difficulty = difficultySelect.value;
+        savePrefs();
+
+        difficultySelect.disabled = state.opponent === 'pvp';
+
+        const size = state.mode === 'cube3d' ? 27 : 9;
+        state.board = Array(size).fill(null);
+        state.queues = { X: [], O: [] };
+        state.turn = 'X';
+        state.gameOver = false;
+        state.winInfo = null;
+        state.isThinking = false;
+        state.lastMoveCell = -1;
+
+        resultBanner.classList.remove('open');
+        coordPill.textContent = 'Arraste para girar • Toque para jogar';
+
+        updateModeUI();
+        renderAllBoards();
+        updateScoreboardAndHUD();
+      }
+
+      function updateModeUI() {
+        const is3D = state.mode === 'cube3d';
+        stageToolbar.classList.toggle('hidden', !is3D);
+        viewSwitcher3D.classList.toggle('hidden', !is3D);
+
+        if (!is3D) {
+          view2DWrap.classList.remove('hidden');
+          view3DIsoWrap.classList.add('hidden');
+          view3DLayersWrap.classList.add('hidden');
+          modeHintText.textContent = state.mode === 'infinite2d'
+            ? 'Infinito 2D • Máx. 3 peças por jogador na grade #'
+            : 'Clássico 2D • Alinhe 3 símbolos na grade #';
+        } else {
+          view2DWrap.classList.add('hidden');
+          btnViewIso.classList.toggle('active', state.view3D === 'iso');
+          btnViewLayers.classList.toggle('active', state.view3D === 'layers');
+          view3DIsoWrap.classList.toggle('hidden', state.view3D !== 'iso');
+          view3DLayersWrap.classList.toggle('hidden', state.view3D !== 'layers');
+          modeHintText.textContent = 'Cubo 3×3×3 • 27 casas e 49 linhas de vitória';
+        }
+      }
+
+      function updateScoreboardAndHUD() {
+        const diffLabels = { easy: 'Fácil', medium: 'Médio', hard: 'Imbatível' };
+        if (state.opponent === 'pve') {
+          nameX.textContent = 'Você';
+          nameO.textContent = `IA (${diffLabels[state.difficulty]})`;
+        } else {
+          nameX.textContent = 'Jogador X';
+          nameO.textContent = 'Jogador O';
+        }
+
+        const sc = state.scores[state.mode];
+        scoreXEl.textContent = sc.X;
+        scoreOEl.textContent = sc.O;
+        scoreDrawEl.textContent = sc.D;
+
+        cardX.classList.toggle('active', !state.gameOver && state.turn === 'X');
+        cardO.classList.toggle('active', !state.gameOver && state.turn === 'O');
+
+        if (state.gameOver) {
+          subX.textContent = state.winInfo && state.winInfo.winner === 'X' ? 'Vencedor!' : 'Fim de jogo';
+          subO.textContent = state.winInfo && state.winInfo.winner === 'O' ? 'Vencedor!' : 'Fim de jogo';
+        } else if (state.turn === 'X') {
+          subX.textContent = state.opponent === 'pve' ? 'Sua vez' : 'Jogando';
+          subO.textContent = 'Aguardando';
+        } else {
+          subX.textContent = 'Aguardando';
+          subO.textContent = state.opponent === 'pve' ? 'Pensando...' : 'Jogando';
+        }
+      }
+
+      // =========================================================================
+      // 8. LÓGICA DE JOGADA, AGENDAMENTO SEGURO DA IA & WATCHDOG
+      // =========================================================================
+      function handleCellAction(index) {
+        if (index < 0 || index >= state.board.length) return;
+        if (state.gameOver || state.isThinking) {
+          sfx.playError();
+          return;
+        }
+        if (state.opponent === 'pve' && state.turn === 'O') {
+          sfx.playError();
+          return;
+        }
+        if (state.board[index] !== null) {
+          sfx.playError();
+          return;
+        }
+
+        applyMove(index, state.turn);
+      }
+
+      function scheduleAiTurn() {
+        clearAiTimers();
+
+        if (state.gameOver || state.opponent !== 'pve' || state.turn !== 'O') {
+          state.isThinking = false;
+          updateScoreboardAndHUD();
+          return;
+        }
+
+        const scheduledMatchId = state.matchId;
+        state.isThinking = true;
+        updateScoreboardAndHUD();
+
+        state.aiTimer = setTimeout(() => {
+          state.aiTimer = null;
+          executeAiTurn(scheduledMatchId);
+        }, 280);
+
+        // Watchdog de segurança: caso algum evento externo interrompa o timer principal
+        state.watchdogTimer = setTimeout(() => {
+          state.watchdogTimer = null;
+          if (
+            scheduledMatchId === state.matchId &&
+            !state.gameOver &&
+            state.opponent === 'pve' &&
+            state.turn === 'O'
+          ) {
+            executeAiTurn(scheduledMatchId);
+          }
+        }, 900);
+      }
+
+      function executeAiTurn(expectedMatchId) {
+        if (expectedMatchId !== undefined && expectedMatchId !== state.matchId) {
+          state.isThinking = false;
+          return;
+        }
+        if (state.gameOver || state.opponent !== 'pve' || state.turn !== 'O') {
+          state.isThinking = false;
+          updateScoreboardAndHUD();
+          return;
+        }
+
+        const availableMoves = [];
+        for (let i = 0; i < state.board.length; i++) {
+          if (state.board[i] === null) availableMoves.push(i);
+        }
+
+        if (availableMoves.length === 0) {
+          state.isThinking = false;
+          updateScoreboardAndHUD();
+          return;
+        }
+
+        let moveIdx = -1;
+        try {
+          moveIdx = computeAIMove(availableMoves);
+        } catch (err) {
+          moveIdx = -1;
+        } finally {
+          state.isThinking = false;
+        }
+
+        // Fallback garantido: sempre escolhe uma casa vazia válida
+        if (
+          typeof moveIdx !== 'number' ||
+          moveIdx < 0 ||
+          moveIdx >= state.board.length ||
+          state.board[moveIdx] !== null
+        ) {
+          moveIdx = availableMoves[Math.floor(Math.random() * availableMoves.length)];
+        }
+
+        clearAiTimers();
+        applyMove(moveIdx, 'O');
+      }
+
+      function applyMove(index, forcedPlayer = null) {
+        const player = forcedPlayer || state.turn;
+        if (state.gameOver || state.board[index] !== null) return;
+
+        const is3D = state.mode === 'cube3d';
+        const layer = is3D ? Math.floor(index / 9) : 1;
+
+        if (state.mode === 'infinite2d') {
+          const q = state.queues[player];
+          if (q.length >= 3) {
+            const oldestIdx = q.shift();
+            state.board[oldestIdx] = null;
+            sfx.playExpire();
+          }
+          q.push(index);
+        }
+
+        state.board[index] = player;
+        state.lastMoveCell = index;
+        if (is3D) {
+          coordPill.textContent = `${player === 'X' ? '✕' : '◯'} jogou em ${formatCellCoord3D(index)}`;
+        }
+
+        if (player === 'X') sfx.playX(layer);
+        else sfx.playO(layer);
+
+        const lines = is3D ? WIN_LINES_3D : WIN_LINES_2D;
+        const win = checkWinner(state.board, lines);
+
+        if (win) {
+          clearAiTimers();
+          state.gameOver = true;
+          state.winInfo = win;
+          state.scores[state.mode][win.winner]++;
+          saveScores();
+          renderAllBoards();
+          updateScoreboardAndHUD();
+          sfx.playWin(state.opponent === 'pvp' || win.winner === 'X');
+          showResultBanner(win);
+          return;
+        }
+
+        if (state.mode !== 'infinite2d' && state.board.every(cell => cell !== null)) {
+          clearAiTimers();
+          state.gameOver = true;
+          state.winInfo = null;
+          state.scores[state.mode].D++;
+          saveScores();
+          renderAllBoards();
+          updateScoreboardAndHUD();
+          sfx.playDraw();
+          showResultBanner(null);
+          return;
+        }
+
+        state.turn = player === 'X' ? 'O' : 'X';
+        state.isThinking = false;
+        renderAllBoards();
+        updateScoreboardAndHUD();
+
+        if (state.opponent === 'pve' && state.turn === 'O' && !state.gameOver) {
+          scheduleAiTurn();
+        }
+      }
+
+      function checkWinner(board, lines) {
+        for (const line of lines) {
+          const [a, b, c] = line.cells;
+          if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+            return { winner: board[a], cells: line.cells, label: line.label };
+          }
+        }
+        return null;
+      }
+
+      function showResultBanner(win) {
+        const expectedMatchId = state.matchId;
+        if (win) {
+          const isHuman = state.opponent === 'pvp' || win.winner === 'X';
+          resultEmoji.textContent = isHuman ? '🏆' : '🤖';
+          if (state.opponent === 'pve') {
+            resultTitle.textContent = win.winner === 'X' ? 'Você Venceu!' : 'A IA Venceu!';
+          } else {
+            resultTitle.textContent = `Jogador ${win.winner} Venceu!`;
+          }
+          resultDesc.textContent = win.label;
+        } else {
+          resultEmoji.textContent = '🤝';
+          resultTitle.textContent = 'Empate — Deu Velha!';
+          resultDesc.textContent = 'Todas as casas foram preenchidas sem alinhamento.';
+        }
+
+        setTimeout(() => {
+          if (state.matchId === expectedMatchId && state.gameOver) {
+            resultBanner.classList.add('open');
+          }
+        }, 420);
+      }
+
+      // =========================================================================
+      // 9. INTELIGÊNCIA ARTIFICIAL (MINIMAX ALFA-BETA 2D + HEURÍSTICA 3D)
+      // =========================================================================
+      function computeAIMove(availableMoves) {
+        const empty = availableMoves || [];
+        if (empty.length === 0) return -1;
+
+        if (state.mode === 'cube3d') return computeAI3D(empty);
+        if (state.mode === 'infinite2d') return computeAI2DInfinite(empty);
+        return computeAI2DClassic(empty);
+      }
+
+      function computeAI2DClassic(empty) {
+        if (state.difficulty === 'easy') {
+          if (Math.random() < 0.78) return empty[Math.floor(Math.random() * empty.length)];
+        } else if (state.difficulty === 'medium') {
+          if (Math.random() < 0.35) return empty[Math.floor(Math.random() * empty.length)];
+        }
+
+        if (empty.length === 9) return 4;
+        if (empty.length === 8 && state.board[4] === null) return 4;
+
+        let bestScore = -Infinity;
+        let bestMoves = [];
+        const boardCopy = [...state.board];
+
+        for (const idx of empty) {
+          boardCopy[idx] = 'O';
+          const score = minimax2D(boardCopy, 0, false, -Infinity, Infinity);
+          boardCopy[idx] = null;
+
+          if (score > bestScore) {
+            bestScore = score;
+            bestMoves = [idx];
+          } else if (score === bestScore) {
+            bestMoves.push(idx);
+          }
+        }
+        return bestMoves.length > 0
+          ? bestMoves[Math.floor(Math.random() * bestMoves.length)]
+          : empty[0];
+      }
+
+      function minimax2D(board, depth, isMax, alpha, beta) {
+        const win = checkWinner(board, WIN_LINES_2D);
+        if (win) return win.winner === 'O' ? 10 - depth : depth - 10;
+        if (depth >= 9 || board.every(c => c !== null)) return 0;
+
+        if (isMax) {
+          let maxEval = -Infinity;
+          for (let i = 0; i < 9; i++) {
+            if (board[i] === null) {
+              board[i] = 'O';
+              const ev = minimax2D(board, depth + 1, false, alpha, beta);
+              board[i] = null;
+              maxEval = Math.max(maxEval, ev);
+              alpha = Math.max(alpha, ev);
+              if (beta <= alpha) break;
+            }
+          }
+          return maxEval;
+        } else {
+          let minEval = Infinity;
+          for (let i = 0; i < 9; i++) {
+            if (board[i] === null) {
+              board[i] = 'X';
+              const ev = minimax2D(board, depth + 1, true, alpha, beta);
+              board[i] = null;
+              minEval = Math.min(minEval, ev);
+              beta = Math.min(beta, ev);
+              if (beta <= alpha) break;
+            }
+          }
+          return minEval;
+        }
+      }
+
+      function computeAI2DInfinite(empty) {
+        if (state.difficulty === 'easy' && Math.random() < 0.65) {
+          return empty[Math.floor(Math.random() * empty.length)];
+        }
+
+        // 1. Vitória imediata
+        for (const idx of empty) {
+          const sim = simulateInfiniteStep(state.board, state.queues, 'O', idx);
+          if (checkWinner(sim.board, WIN_LINES_2D)) return idx;
+        }
+
+        // 2. Bloqueio imediato de vitória de X
+        for (const idx of empty) {
+          const simX = simulateInfiniteStep(state.board, state.queues, 'X', idx);
+          if (checkWinner(simX.board, WIN_LINES_2D)) return idx;
+        }
+
+        if (state.difficulty === 'medium' && Math.random() < 0.3) {
+          return empty[Math.floor(Math.random() * empty.length)];
+        }
+
+        // 3. Minimax com profundidade limitada (maxDepth = 6) e poda Alfa-Beta
+        let bestScore = -Infinity;
+        let bestMoves = [];
+        for (const idx of empty) {
+          const sim = simulateInfiniteStep(state.board, state.queues, 'O', idx);
+          const score = minimaxInfinite(sim.board, sim.queues, 1, 6, false, -Infinity, Infinity);
+          if (score > bestScore) {
+            bestScore = score;
+            bestMoves = [idx];
+          } else if (score === bestScore) {
+            bestMoves.push(idx);
+          }
+        }
+        return bestMoves.length > 0
+          ? bestMoves[Math.floor(Math.random() * bestMoves.length)]
+          : empty[0];
+      }
+
+      function simulateInfiniteStep(board, queues, player, idx) {
+        const b = [...board];
+        const q = { X: [...queues.X], O: [...queues.O] };
+        if (q[player].length >= 3) {
+          const old = q[player].shift();
+          if (old !== undefined && old !== null) {
+            b[old] = null;
+          }
+        }
+        q[player].push(idx);
+        b[idx] = player;
+        return { board: b, queues: q };
+      }
+
+      function evaluateInfiniteHeuristic(board) {
+        let score = 0;
+        if (board[4] === 'O') score += 3;
+        else if (board[4] === 'X') score -= 3;
+
+        for (const line of WIN_LINES_2D) {
+          let oCnt = 0;
+          let xCnt = 0;
+          for (const c of line.cells) {
+            if (board[c] === 'O') oCnt++;
+            else if (board[c] === 'X') xCnt++;
+          }
+          if (oCnt === 2 && xCnt === 0) score += 4;
+          else if (xCnt === 2 && oCnt === 0) score -= 4;
+        }
+        return score;
+      }
+
+      function minimaxInfinite(board, queues, depth, maxDepth, isMax, alpha, beta) {
+        const win = checkWinner(board, WIN_LINES_2D);
+        if (win) return win.winner === 'O' ? 30 - depth : depth - 30;
+        if (depth >= maxDepth) {
+          return evaluateInfiniteHeuristic(board);
+        }
+
+        const player = isMax ? 'O' : 'X';
+        if (isMax) {
+          let maxEval = -Infinity;
+          for (let i = 0; i < 9; i++) {
+            if (board[i] === null) {
+              const sim = simulateInfiniteStep(board, queues, player, i);
+              const val = minimaxInfinite(sim.board, sim.queues, depth + 1, maxDepth, false, alpha, beta);
+              maxEval = Math.max(maxEval, val);
+              alpha = Math.max(alpha, val);
+              if (beta <= alpha) break;
+            }
+          }
+          return maxEval === -Infinity ? 0 : maxEval;
+        } else {
+          let minEval = Infinity;
+          for (let i = 0; i < 9; i++) {
+            if (board[i] === null) {
+              const sim = simulateInfiniteStep(board, queues, player, i);
+              const val = minimaxInfinite(sim.board, sim.queues, depth + 1, maxDepth, true, alpha, beta);
+              minEval = Math.min(minEval, val);
+              beta = Math.min(beta, val);
+              if (beta <= alpha) break;
+            }
+          }
+          return minEval === Infinity ? 0 : minEval;
+        }
+      }
+
+      function computeAI3D(empty) {
+        if (state.difficulty === 'easy') {
+          if (Math.random() < 0.78) {
+            return empty[Math.floor(Math.random() * empty.length)];
+          }
+        }
+
+        for (const idx of empty) {
+          state.board[idx] = 'O';
+          const win = checkWinner(state.board, WIN_LINES_3D);
+          state.board[idx] = null;
+          if (win) return idx;
+        }
+
+        for (const idx of empty) {
+          state.board[idx] = 'X';
+          const win = checkWinner(state.board, WIN_LINES_3D);
+          state.board[idx] = null;
+          if (win) return idx;
+        }
+
+        if (state.difficulty === 'medium' && Math.random() < 0.28) {
+          return empty[Math.floor(Math.random() * empty.length)];
+        }
+
+        let bestScore = -Infinity;
+        let bestCandidates = [];
+
+        for (const idx of empty) {
+          let score = 0;
+          let lineCount = 0;
+          let oForks = 0;
+          let xForks = 0;
+
+          state.board[idx] = 'O';
+          for (const line of WIN_LINES_3D) {
+            if (!line.cells.includes(idx)) continue;
+            lineCount++;
+            let oCnt = 0;
+            let xCnt = 0;
+            for (const c of line.cells) {
+              if (state.board[c] === 'O') oCnt++;
+              else if (state.board[c] === 'X') xCnt++;
+            }
+            if (oCnt === 2 && xCnt === 0) {
+              score += 18;
+              oForks++;
+            } else if (oCnt === 1 && xCnt === 0) {
+              score += 3;
+            }
+          }
+          state.board[idx] = null;
+
+          state.board[idx] = 'X';
+          for (const line of WIN_LINES_3D) {
+            if (!line.cells.includes(idx)) continue;
+            let xCnt = 0;
+            let oCnt = 0;
+            for (const c of line.cells) {
+              if (state.board[c] === 'X') xCnt++;
+              else if (state.board[c] === 'O') oCnt++;
+            }
+            if (xCnt === 2 && oCnt === 0) {
+              score += 14;
+              xForks++;
+            }
+          }
+          state.board[idx] = null;
+
+          if (oForks >= 2) score += 85;
+          if (xForks >= 2) score += 60;
+
+          score += lineCount * 2.2;
+          if (idx === 13) score += 28;
+
+          if (score > bestScore) {
+            bestScore = score;
+            bestCandidates = [idx];
+          } else if (Math.abs(score - bestScore) < 0.01) {
+            bestCandidates.push(idx);
+          }
+        }
+
+        return bestCandidates.length > 0
+          ? bestCandidates[Math.floor(Math.random() * bestCandidates.length)]
+          : empty[0];
+      }
+
+      // =========================================================================
+      // 10. RENDERIZAÇÃO 2D NATIVA (#) & SVG VETORIAL ISOMÉTRICO 3D
+      // =========================================================================
+      function renderAllBoards() {
+        if (state.mode !== 'cube3d') {
+          render2DBoard();
+        } else {
+          render3DIsoSVG();
+          render3DLayers();
+        }
+      }
+
+      function render2DBoard() {
+        board2DEl.innerHTML = '';
+        winSvg2DEl.innerHTML = '';
+
+        const winCells = state.winInfo ? state.winInfo.cells : [];
+        let expiringIdx = -1;
+        if (!state.gameOver && state.mode === 'infinite2d') {
+          const q = state.queues[state.turn];
+          if (q.length === 3) expiringIdx = q[0];
+        }
+
+        for (let i = 0; i < 9; i++) {
+          const val = state.board[i];
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = 'cell-2d';
+          if (val) cell.classList.add('occupied');
+          if (winCells.includes(i)) cell.classList.add('win-cell');
+          if (i === expiringIdx) cell.classList.add('expiring');
+          cell.setAttribute('aria-label', `Casa ${i + 1}`);
+
+          if (val) {
+            cell.innerHTML = createMarkSVG(val, state.lastMoveCell === i);
+          }
+
+          cell.addEventListener('click', () => handleCellAction(i));
+          board2DEl.appendChild(cell);
+        }
+
+        if (state.winInfo) {
+          const [a, , c] = state.winInfo.cells;
+          const getCenter = (idx) => {
+            const col = idx % 3;
+            const row = Math.floor(idx / 3);
+            return { x: 50 + col * 100, y: 50 + row * 100 };
+          };
+          const p1 = getCenter(a);
+          const p2 = getCenter(c);
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', p1.x);
+          line.setAttribute('y1', p1.y);
+          line.setAttribute('x2', p2.x);
+          line.setAttribute('y2', p2.y);
+          line.setAttribute('class', 'win-line-stroke');
+          winSvg2DEl.appendChild(line);
+        }
+      }
+
+      function projectIsoPoint(u, v, layerIndex, yawRad) {
+        const cosA = Math.cos(yawRad);
+        const sinA = Math.sin(yawRad);
+        const rx = u * cosA - v * sinA;
+        const ry = u * sinA + v * cosA;
+
+        const scaleX = 88;
+        const scaleY = 42;
+        const layerCentersY = [104, 278, 452];
+        const cx = 236;
+
+        return {
+          x: cx + rx * scaleX,
+          y: layerCentersY[layerIndex] + ry * scaleY
+        };
+      }
+
+      function render3DIsoSVG() {
+        const SVG_NS = 'http://www.w3.org/2000/svg';
+        isoCubeSvg.innerHTML = '';
+        state.projectedCenters = [];
+
+        const yawRad = (state.yawDeg * Math.PI) / 180;
+        const layerNames = ['TOPO', 'MEIO', 'BASE'];
+        const layerCentersY = [104, 278, 452];
+        const colsLetters = ['A', 'B', 'C'];
+        const winCells = state.winInfo ? state.winInfo.cells : [];
+
+        for (let z = 2; z >= 0; z--) {
+          const layerGroup = document.createElementNS(SVG_NS, 'g');
+
+          const badgeGroup = document.createElementNS(SVG_NS, 'g');
+          badgeGroup.setAttribute('class', 'iso-no-pointer');
+
+          const badgeRect = document.createElementNS(SVG_NS, 'rect');
+          badgeRect.setAttribute('x', '12');
+          badgeRect.setAttribute('y', String(layerCentersY[z] - 13));
+          badgeRect.setAttribute('width', '54');
+          badgeRect.setAttribute('height', '26');
+          badgeRect.setAttribute('rx', '7');
+          badgeRect.setAttribute('fill', 'var(--bg-secondary)');
+          badgeRect.setAttribute('stroke', 'var(--border)');
+          badgeRect.setAttribute('stroke-width', '1.4');
+          badgeGroup.appendChild(badgeRect);
+
+          const badgeText = document.createElementNS(SVG_NS, 'text');
+          badgeText.setAttribute('x', '39');
+          badgeText.setAttribute('y', String(layerCentersY[z] + 4));
+          badgeText.setAttribute('text-anchor', 'middle');
+          badgeText.setAttribute('fill', 'var(--text-secondary)');
+          badgeText.setAttribute('font-size', '11');
+          badgeText.setAttribute('font-weight', '800');
+          badgeText.setAttribute('letter-spacing', '0.6');
+          badgeText.textContent = layerNames[z];
+          badgeGroup.appendChild(badgeText);
+          layerGroup.appendChild(badgeGroup);
+
+          const framePts = [
+            projectIsoPoint(-1.58, -1.58, z, yawRad),
+            projectIsoPoint(1.58, -1.58, z, yawRad),
+            projectIsoPoint(1.58, 1.58, z, yawRad),
+            projectIsoPoint(-1.58, 1.58, z, yawRad)
+          ];
+          const framePoly = document.createElementNS(SVG_NS, 'polygon');
+          framePoly.setAttribute('points', framePts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
+          framePoly.setAttribute('fill', 'var(--iso-plane-fill)');
+          framePoly.setAttribute('stroke', 'var(--iso-plane-stroke)');
+          framePoly.setAttribute('stroke-width', '2.2');
+          framePoly.setAttribute('stroke-linejoin', 'round');
+          framePoly.setAttribute('class', 'iso-no-pointer');
+          layerGroup.appendChild(framePoly);
+
+          const cellsToDraw = [];
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+              const u0 = -1.5 + c;
+              const v0 = -1.5 + r;
+              const centerPt = projectIsoPoint(u0 + 0.5, v0 + 0.5, z, yawRad);
+              cellsToDraw.push({
+                idx: z * 9 + r * 3 + c,
+                r,
+                c,
+                u0,
+                v0,
+                centerPt
+              });
+            }
+          }
+          cellsToDraw.sort((a, b) => a.centerPt.y - b.centerPt.y);
+
+          for (const item of cellsToDraw) {
+            const { idx, r, c, u0, v0, centerPt } = item;
+            const pad = 0.065;
+            const p0 = projectIsoPoint(u0 + pad, v0 + pad, z, yawRad);
+            const p1 = projectIsoPoint(u0 + 1 - pad, v0 + pad, z, yawRad);
+            const p2 = projectIsoPoint(u0 + 1 - pad, v0 + 1 - pad, z, yawRad);
+            const p3 = projectIsoPoint(u0 + pad, v0 + 1 - pad, z, yawRad);
+
+            state.projectedCenters.push({
+              idx,
+              x: centerPt.x,
+              y: centerPt.y
+            });
+
+            const val = state.board[idx];
+            const poly = document.createElementNS(SVG_NS, 'polygon');
+            poly.setAttribute('points', [p0, p1, p2, p3].map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '));
+            poly.setAttribute('class', 'iso-cell-poly');
+            poly.setAttribute('data-idx', String(idx));
+
+            if (idx === 13) poly.classList.add('center-hint');
+            if (val) poly.classList.add('occupied');
+            if (state.lastMoveCell === idx) poly.classList.add('last-move');
+            if (winCells.includes(idx)) poly.classList.add('win-cell');
+
+            poly.addEventListener('pointerenter', () => {
+              if (!state.gameOver) {
+                coordPill.textContent = formatCellCoord3D(idx);
+              }
+            });
+
+            layerGroup.appendChild(poly);
+
+            if (val === 'X') {
+              const s0 = projectIsoPoint(u0 + 0.25, v0 + 0.25, z, yawRad);
+              const s1 = projectIsoPoint(u0 + 0.75, v0 + 0.75, z, yawRad);
+              const s2 = projectIsoPoint(u0 + 0.75, v0 + 0.25, z, yawRad);
+              const s3 = projectIsoPoint(u0 + 0.25, v0 + 0.75, z, yawRad);
+
+              const l1 = document.createElementNS(SVG_NS, 'line');
+              l1.setAttribute('x1', s0.x.toFixed(1));
+              l1.setAttribute('y1', s0.y.toFixed(1));
+              l1.setAttribute('x2', s1.x.toFixed(1));
+              l1.setAttribute('y2', s1.y.toFixed(1));
+              l1.setAttribute('stroke', 'var(--x-color)');
+              l1.setAttribute('stroke-width', '5.5');
+              l1.setAttribute('stroke-linecap', 'round');
+              l1.setAttribute('class', 'iso-no-pointer');
+
+              const l2 = document.createElementNS(SVG_NS, 'line');
+              l2.setAttribute('x1', s2.x.toFixed(1));
+              l2.setAttribute('y1', s2.y.toFixed(1));
+              l2.setAttribute('x2', s3.x.toFixed(1));
+              l2.setAttribute('y2', s3.y.toFixed(1));
+              l2.setAttribute('stroke', 'var(--x-color)');
+              l2.setAttribute('stroke-width', '5.5');
+              l2.setAttribute('stroke-linecap', 'round');
+              l2.setAttribute('class', 'iso-no-pointer');
+
+              layerGroup.appendChild(l1);
+              layerGroup.appendChild(l2);
+            } else if (val === 'O') {
+              const ell = document.createElementNS(SVG_NS, 'ellipse');
+              ell.setAttribute('cx', centerPt.x.toFixed(1));
+              ell.setAttribute('cy', centerPt.y.toFixed(1));
+              ell.setAttribute('rx', '22');
+              ell.setAttribute('ry', '11.5');
+              ell.setAttribute('fill', 'none');
+              ell.setAttribute('stroke', 'var(--o-color)');
+              ell.setAttribute('stroke-width', '5.2');
+              ell.setAttribute('class', 'iso-no-pointer');
+              layerGroup.appendChild(ell);
+            } else {
+              const lbl = document.createElementNS(SVG_NS, 'text');
+              lbl.setAttribute('x', centerPt.x.toFixed(1));
+              lbl.setAttribute('y', (centerPt.y + 3.5).toFixed(1));
+              lbl.setAttribute('text-anchor', 'middle');
+              lbl.setAttribute('fill', 'var(--text-secondary)');
+              lbl.setAttribute('opacity', '0.52');
+              lbl.setAttribute('font-size', '9.5');
+              lbl.setAttribute('font-weight', '700');
+              lbl.setAttribute('class', 'iso-no-pointer');
+              lbl.textContent = `${colsLetters[c]}${r + 1}`;
+              layerGroup.appendChild(lbl);
+            }
+          }
+
+          isoCubeSvg.appendChild(layerGroup);
+        }
+
+        if (state.winInfo) {
+          const [a, , c] = state.winInfo.cells;
+          const ptA = state.projectedCenters.find(item => item.idx === a);
+          const ptC = state.projectedCenters.find(item => item.idx === c);
+          if (ptA && ptC) {
+            const beam = document.createElementNS(SVG_NS, 'line');
+            beam.setAttribute('x1', ptA.x.toFixed(1));
+            beam.setAttribute('y1', ptA.y.toFixed(1));
+            beam.setAttribute('x2', ptC.x.toFixed(1));
+            beam.setAttribute('y2', ptC.y.toFixed(1));
+            beam.setAttribute('class', 'win-line-stroke iso-no-pointer');
+            isoCubeSvg.appendChild(beam);
+          }
+        }
+      }
+
+      function render3DLayers() {
+        view3DLayersWrap.innerHTML = '';
+        const layerTitles = ['Plano 1 • Topo', 'Plano 2 • Meio', 'Plano 3 • Base'];
+        const winCells = state.winInfo ? state.winInfo.cells : [];
+
+        for (let z = 0; z < 3; z++) {
+          const panel = document.createElement('div');
+          panel.className = 'layer-panel';
+
+          const header = document.createElement('div');
+          header.className = 'layer-header';
+          header.innerHTML = `<span>${layerTitles[z]}</span><span>Z=${z + 1}</span>`;
+          panel.appendChild(header);
+
+          const stage = document.createElement('div');
+          stage.className = 'layer-grid-stage';
+
+          const hashBox = document.createElement('div');
+          hashBox.className = 'layer-hash-box';
+          hashBox.innerHTML = `
+            <svg class="layer-hash-svg" viewBox="0 0 300 300" aria-hidden="true">
+              <line class="layer-hash-bar" x1="100" y1="14" x2="100" y2="286" />
+              <line class="layer-hash-bar" x1="200" y1="14" x2="200" y2="286" />
+              <line class="layer-hash-bar" x1="14" y1="100" x2="286" y2="100" />
+              <line class="layer-hash-bar" x1="14" y1="200" x2="286" y2="200" />
+            </svg>`;
+
+          const grid = document.createElement('div');
+          grid.className = 'layer-grid';
+
+          for (let r = 0; r < 3; r++) {
+            for (let c = 0; c < 3; c++) {
+              const idx = z * 9 + r * 3 + c;
+              const val = state.board[idx];
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'cell-layer';
+              if (idx === 13) btn.classList.add('center-hint');
+              if (val) {
+                btn.classList.add('occupied');
+                btn.innerHTML = createMarkSVG(val, state.lastMoveCell === idx);
+              }
+              if (winCells.includes(idx)) {
+                btn.classList.add('win-cell');
+              }
+              btn.setAttribute('aria-label', formatCellCoord3D(idx));
+              btn.addEventListener('click', () => handleCellAction(idx));
+              grid.appendChild(btn);
+            }
+          }
+
+          hashBox.appendChild(grid);
+          stage.appendChild(hashBox);
+          panel.appendChild(stage);
+          view3DLayersWrap.appendChild(panel);
+        }
+      }
+
+      // =========================================================================
+      // 11. HIT-TESTING SVG DUPLO (POLÍGONO + FALLBACK POR PROXIMIDADE MATEMÁTICA)
+      // =========================================================================
+      const svgDrag = {
+        active: false,
+        pointerId: null,
+        startX: 0,
+        startY: 0,
+        startYaw: -26,
+        targetIdx: -1,
+        moved: false
+      };
+
+      function getSvgPoint(clientX, clientY) {
+        const rect = isoCubeSvg.getBoundingClientRect();
+        if (!rect.width || !rect.height) return null;
+        const vbW = 420;
+        const vbH = 560;
+        const scale = Math.min(rect.width / vbW, rect.height / vbH);
+        const offsetX = rect.left + (rect.width - vbW * scale) / 2;
+        const offsetY = rect.top + (rect.height - vbH * scale) / 2;
+        return {
+          x: (clientX - offsetX) / scale,
+          y: (clientY - offsetY) / scale
+        };
+      }
+
+      function findNearestProjectedCell(clientX, clientY) {
+        const pt = getSvgPoint(clientX, clientY);
+        if (!pt || state.projectedCenters.length === 0) return -1;
+        let bestIdx = -1;
+        let bestDist = Infinity;
+        for (const item of state.projectedCenters) {
+          const dx = (pt.x - item.x) / 1.45;
+          const dy = (pt.y - item.y) / 0.85;
+          const d = Math.hypot(dx, dy);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = item.idx;
+          }
+        }
+        return bestDist <= 34 ? bestIdx : -1;
+      }
+
+      function resolveSvgCellIndex(targetEl, clientX, clientY) {
+        if (targetEl && typeof targetEl.getAttribute === 'function') {
+          const attr = targetEl.getAttribute('data-idx');
+          if (attr !== null && attr !== '') return Number(attr);
+        }
+        const el = document.elementFromPoint(clientX, clientY);
+        if (el && typeof el.getAttribute === 'function') {
+          const attr = el.getAttribute('data-idx');
+          if (attr !== null && attr !== '') return Number(attr);
+        }
+        return findNearestProjectedCell(clientX, clientY);
+      }
+
+      isoCubeSvg.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        svgDrag.active = true;
+        svgDrag.pointerId = e.pointerId;
+        svgDrag.startX = e.clientX;
+        svgDrag.startY = e.clientY;
+        svgDrag.startYaw = state.yawDeg;
+        svgDrag.targetIdx = resolveSvgCellIndex(e.target, e.clientX, e.clientY);
+        svgDrag.moved = false;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!svgDrag.active || e.pointerId !== svgDrag.pointerId) return;
+        const dx = e.clientX - svgDrag.startX;
+        const dy = e.clientY - svgDrag.startY;
+        if (!svgDrag.moved && Math.hypot(dx, dy) > 12) {
+          svgDrag.moved = true;
+        }
+        if (svgDrag.moved) {
+          state.yawDeg = Math.max(-75, Math.min(75, svgDrag.startYaw + dx * 0.35));
+          render3DIsoSVG();
+        }
+      });
+
+      function finishSvgPointer(e) {
+        if (!svgDrag.active || e.pointerId !== svgDrag.pointerId) return;
+        const wasTap = !svgDrag.moved;
+        const idx = svgDrag.targetIdx !== -1
+          ? svgDrag.targetIdx
+          : resolveSvgCellIndex(e.target, e.clientX, e.clientY);
+
+        svgDrag.active = false;
+        svgDrag.pointerId = null;
+        svgDrag.targetIdx = -1;
+        svgDrag.moved = false;
+
+        if (wasTap && idx >= 0 && idx < 27 && state.mode === 'cube3d' && state.view3D === 'iso') {
+          handleCellAction(idx);
+        }
+      }
+
+      window.addEventListener('pointerup', finishSvgPointer);
+      window.addEventListener('pointercancel', () => {
+        svgDrag.active = false;
+        svgDrag.pointerId = null;
+        svgDrag.targetIdx = -1;
+        svgDrag.moved = false;
+      });
+
+      document.getElementById('rotLeftBtn').addEventListener('click', () => {
+        state.yawDeg = Math.max(-75, state.yawDeg - 30);
+        render3DIsoSVG();
+        sfx.playSwitch();
+      });
+
+      document.getElementById('rotRightBtn').addEventListener('click', () => {
+        state.yawDeg = Math.min(75, state.yawDeg + 30);
+        render3DIsoSVG();
+        sfx.playSwitch();
+      });
+
+      document.getElementById('rotResetBtn').addEventListener('click', () => {
+        state.yawDeg = -26;
+        render3DIsoSVG();
+        sfx.playSwitch();
+      });
+
+      btnViewIso.addEventListener('click', () => {
+        state.view3D = 'iso';
+        sfx.playSwitch();
+        updateModeUI();
+        render3DIsoSVG();
+      });
+
+      btnViewLayers.addEventListener('click', () => {
+        state.view3D = 'layers';
+        sfx.playSwitch();
+        updateModeUI();
+        render3DLayers();
+      });
+
+      // =========================================================================
+      // 12. EVENTOS DE CONFIGURAÇÃO, REINÍCIO E MODAL DE AJUDA
+      // =========================================================================
+      gameModeSelect.addEventListener('change', () => {
+        sfx.playSwitch();
+        resetGame();
+      });
+
+      opponentSelect.addEventListener('change', () => {
+        sfx.playSwitch();
+        resetGame();
+      });
+
+      difficultySelect.addEventListener('change', () => {
+        sfx.playSwitch();
+        resetGame();
+      });
+
+      document.getElementById('restartBtn').addEventListener('click', () => {
+        sfx.playSwitch();
+        resetGame();
+      });
+
+      document.getElementById('footerNewBtn').addEventListener('click', () => {
+        sfx.playSwitch();
+        resetGame();
+      });
+
+      document.getElementById('newRoundBtn').addEventListener('click', () => {
+        sfx.playSwitch();
+        resetGame();
+      });
+
+      document.getElementById('inspectBoardBtn').addEventListener('click', () => {
+        resultBanner.classList.remove('open');
+      });
+
+      document.getElementById('resetScoresBtn').addEventListener('click', () => {
+        state.scores[state.mode] = { X: 0, O: 0, D: 0 };
+        saveScores();
+        updateScoreboardAndHUD();
+        sfx.playSwitch();
+      });
+
+      document.getElementById('guideBtn').addEventListener('click', () => {
+        if (guideScrollBody) guideScrollBody.scrollTop = 0;
+        guideModal.classList.add('open');
+        sfx.playSwitch();
+      });
+
+      document.getElementById('closeGuideBtn').addEventListener('click', () => {
+        guideModal.classList.remove('open');
+      });
+
+      document.getElementById('okGuideBtn').addEventListener('click', () => {
+        guideModal.classList.remove('open');
+      });
+
+      guideModal.addEventListener('click', (e) => {
+        if (e.target === guideModal) guideModal.classList.remove('open');
+      });
+
+      // Inicialização imediata em Clássico 2D (3×3)
+      resetGame();
+    })();
+  </script>
+</body>
+</html>
