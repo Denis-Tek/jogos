@@ -82,8 +82,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      padding-left: 44px; /* Espaço seguro para botão flutuante X em webviews mobile */
+      gap: 4px;
+      padding-left: 0;
       min-height: 40px;
     }
 
@@ -95,12 +95,12 @@
       line-height: 0.92;
       font-family: 'Fredoka', sans-serif;
       font-weight: 700;
-      font-size: 13px;
+      font-size: 11px;
       color: #FDE047;
       background: #1D4ED8;
       border: 2px solid #FACC15;
       border-radius: 10px;
-      padding: 4px 8px;
+      padding: 4px 7px;
       box-shadow: 0 3px 0 #1E3A8A;
       text-shadow: 0 1.5px 0 #1E3A8A;
       flex-shrink: 0;
@@ -109,7 +109,7 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       flex-shrink: 0;
     }
 
@@ -117,12 +117,12 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
       border: none;
       border-radius: 999px;
-      padding: 7px 12px;
+      padding: 6px 9px;
       font-family: inherit;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
       color: #FFFFFF;
       cursor: pointer;
@@ -131,6 +131,30 @@
 
     .btn-pill:active {
       transform: translateY(2px);
+    }
+
+    .btn-diff-header {
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 3px 0 rgba(74, 53, 37, 0.22), 0 4px 8px rgba(0, 0, 0, 0.1);
+      text-shadow: none;
+    }
+
+    .btn-diff-header.diff-easy {
+      background: #DCFCE7;
+      border-color: #86EFAC;
+      color: #166534;
+    }
+
+    .btn-diff-header.diff-medium {
+      background: #FEF3C7;
+      border-color: #FCD34D;
+      color: #92400E;
+    }
+
+    .btn-diff-header.diff-hard {
+      background: #FEE2E2;
+      border-color: #FCA5A5;
+      color: #991B1B;
     }
 
     .btn-green {
@@ -148,8 +172,8 @@
     }
 
     .btn-sound {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       padding: 0;
       border-radius: 50%;
       background: linear-gradient(180deg, #FBBF24 0%, #D97706 100%);
@@ -157,7 +181,7 @@
       box-shadow: 0 3px 0 #92400E;
     }
 
-    /* Arena do Tabuleiro (Canvas + Formigueiro + Progresso) */
+    /* Arena do Tabuleiro + Corredor dos Potes */
     .canvas-stage {
       width: 100%;
       display: flex;
@@ -170,129 +194,66 @@
       width: 100%;
       max-width: 440px;
       height: auto;
-      aspect-ratio: 380 / 372;
+      aspect-ratio: 380 / 412;
       display: block;
       touch-action: pan-y;
-    }
-
-    /* Linha do Buraco do Formigueiro + Percentual ao lado */
-    .anthill-row {
-      width: 100%;
-      max-width: 440px;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      margin-top: -10px;
-      margin-bottom: 4px;
+      position: relative;
       z-index: 2;
       pointer-events: none;
     }
 
+    /* Buraco decorativo centralizado no corredor entre a bandeja e os potes */
+    .anthill-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1;
+      pointer-events: none;
+    }
+
     .anthill-hole {
-      grid-column: 2;
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       background: radial-gradient(circle at 50% 42%, #6E4A36 0%, #3A2216 58%, #1D0F08 100%);
       border: 3px solid rgba(255, 255, 255, 0.35);
-      box-shadow: inset 0 5px 8px rgba(0, 0, 0, 0.78), 0 2px 5px rgba(74, 53, 37, 0.3);
-      justify-self: center;
+      box-shadow: inset 0 5px 8px rgba(0, 0, 0, 0.78), 0 2px 5px rgba(74, 53, 37, 0.25);
     }
 
     .progress-badge {
-      grid-column: 3;
-      justify-self: start;
-      margin-left: 12px;
+      flex: 1;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1.5px solid rgba(217, 196, 175, 0.9);
-      padding: 4px 10px;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      padding: 6px 10px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 800;
       color: var(--ink-dark);
-      box-shadow: 0 2px 5px rgba(74, 53, 37, 0.12);
-      pointer-events: auto;
+      box-shadow: 0 2px 4px rgba(74, 53, 37, 0.12);
     }
 
     .progress-badge svg {
       color: #D97706;
     }
 
-    /* Barra de Ferramentas Tática */
-    .tactical-bar {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-top: 2px;
-    }
-
-    .chip-btn {
-      flex: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 6px 8px;
-      border-radius: 999px;
-      border: 1.5px solid rgba(255, 255, 255, 0.7);
-      background: rgba(255, 255, 255, 0.76);
-      color: var(--ink-dark);
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 2px 4px rgba(74, 53, 37, 0.12);
-      transition: transform 0.1s ease, background 0.15s ease;
-    }
-
-    .chip-btn:active {
-      transform: translateY(1px);
-    }
-
-    .chip-btn.diff-easy {
-      background: #DCFCE7;
-      border-color: #86EFAC;
-      color: #166534;
-    }
-
-    .chip-btn.diff-medium {
-      background: #FEF3C7;
-      border-color: #FCD34D;
-      color: #92400E;
-    }
-
-    .chip-btn.diff-hard {
-      background: #FEE2E2;
-      border-color: #FCA5A5;
-      color: #991B1B;
-    }
-
-    .badge-count {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 5px;
-      border-radius: 999px;
-      background: #EF4444;
-      color: #FFFFFF;
-      font-size: 10px;
-      font-weight: 800;
-    }
-
-    /* 5 Slots Ativos (Potes) */
+    /* 5 Slots Ativos (Potes) — posicionados logo abaixo da pista do canvas para as formigas saírem deles */
     .slots-grid {
       width: 100%;
+      max-width: 440px;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 8px;
-      margin-top: 4px;
+      margin-top: -6px;
+      position: relative;
+      z-index: 3;
     }
 
     .slot-base {
@@ -364,6 +325,53 @@
       z-index: 3;
     }
 
+    /* Barra de Ferramentas Tática */
+    .tactical-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .chip-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.7);
+      background: rgba(255, 255, 255, 0.76);
+      color: var(--ink-dark);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(74, 53, 37, 0.12);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .chip-btn:active {
+      transform: translateY(1px);
+    }
+
+    .badge-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #EF4444;
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
     /* 5 Colunas de Suprimento */
     .columns-dock {
       width: 100%;
@@ -371,7 +379,7 @@
       border: 1.5px solid rgba(255, 255, 255, 0.55);
       border-radius: 20px;
       padding: 8px;
-      margin-top: 4px;
+      margin-top: 2px;
       box-shadow: inset 0 2px 6px rgba(74, 53, 37, 0.08);
     }
 
@@ -402,7 +410,7 @@
         inset 0 3px 0 rgba(255, 255, 255, 0.42),
         inset 0 -4px 0 rgba(0, 0, 0, 0.24),
         0 3px 0 rgba(74, 53, 37, 0.2);
-      transition: transform 0.1s ease, opacity 0.15s ease;
+      transition: transform 0.1s ease;
     }
 
     .supply-block.is-top {
@@ -655,7 +663,7 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Cabeçalho Superior Limpo -->
+    <!-- Cabeçalho Superior com Todas as Configurações -->
     <header class="top-header">
       <div class="logo-badge">
         <span>FOOD</span>
@@ -663,47 +671,46 @@
       </div>
 
       <div class="header-actions">
+        <button id="btnDifficulty" class="btn-pill btn-diff-header diff-medium" type="button" title="Alterar nível de dificuldade">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span id="diffLabel">Médio</span>
+        </button>
+
         <button id="btnOpenConfig" class="btn-pill btn-green" type="button">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
           <span>Imagem</span>
         </button>
 
         <button id="btnSpeed" class="btn-pill btn-blue" type="button">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 19 22 12 13 5 13 19"/><polygon points="2 19 11 12 2 5 2 19"/></svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 19 22 12 13 5 13 19"/><polygon points="2 19 11 12 2 5 2 19"/></svg>
           <span id="speedLabel">1x</span>
         </button>
 
         <button id="btnSound" class="btn-pill btn-sound" type="button" aria-label="Alternar som">
-          <svg id="iconSoundOn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-          <svg id="iconSoundOff" style="display:none;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          <svg id="iconSoundOn" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="iconSoundOff" style="display:none;" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
         </button>
       </div>
     </header>
 
-    <!-- Arena do Tabuleiro + Formigueiro + Progresso ao lado do buraco -->
+    <!-- Arena do Tabuleiro + Corredor onde as formigas saem dos potes -->
     <section class="canvas-stage">
-      <canvas id="gameCanvas" width="950" height="930"></canvas>
+      <canvas id="gameCanvas" width="950" height="1030"></canvas>
 
-      <div class="anthill-row">
+      <div class="anthill-overlay">
         <div class="anthill-hole" title="Formigueiro"></div>
-        <div class="progress-badge" title="Percentual concluído">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-          <span id="progressText">0%</span>
-        </div>
       </div>
     </section>
 
-    <!-- Barra Tática -->
-    <div class="tactical-bar">
-      <button id="btnDifficulty" class="chip-btn diff-medium" type="button">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        <span id="diffLabel">Nível: Médio</span>
-      </button>
+    <!-- 5 Slots Ativos (Potes) — Formigas saem diretamente de cada pote -->
+    <div id="slotsContainer" class="slots-grid"></div>
 
-      <button id="btnHighlightExposed" class="chip-btn" type="button">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-        <span id="highlightLabel">Bordas: OFF</span>
-      </button>
+    <!-- Barra Tática: Progresso + Destravar -->
+    <div class="tactical-bar">
+      <div class="progress-badge" title="Percentual concluído">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Concluído: <strong id="progressText">0%</strong></span>
+      </div>
 
       <button id="btnUnlockSlot" class="chip-btn" type="button">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
@@ -711,9 +718,6 @@
         <span id="unlockCountBadge" class="badge-count">2</span>
       </button>
     </div>
-
-    <!-- 5 Slots Ativos (Potes) -->
-    <div id="slotsContainer" class="slots-grid"></div>
 
     <!-- 5 Colunas de Suprimento -->
     <div class="columns-dock">
@@ -862,9 +866,9 @@
           visibleRowsPerColumn: 4
         },
         difficulty: {
-          easy:   { label: 'Nível: Fácil',   unlocks: 3, trapRatio: 0.16, shuffleDepth: 2 },
-          medium: { label: 'Nível: Médio',   unlocks: 2, trapRatio: 0.34, shuffleDepth: 4 },
-          hard:   { label: 'Nível: Difícil', unlocks: 1, trapRatio: 0.52, shuffleDepth: 6 }
+          easy:   { label: 'Fácil',   fullLabel: 'Nível: Fácil',   unlocks: 3, trapRatio: 0.16, shuffleDepth: 2 },
+          medium: { label: 'Médio',   fullLabel: 'Nível: Médio',   unlocks: 2, trapRatio: 0.34, shuffleDepth: 4 },
+          hard:   { label: 'Difícil', fullLabel: 'Nível: Difícil', unlocks: 1, trapRatio: 0.52, shuffleDepth: 6 }
         }
       });
 
@@ -932,7 +936,7 @@
 
       let gridCols = 70;
       let gridRows = 76;
-      let grid = []; // [r][c] = null | { hex, lightHex, darkHex, legHex, exposed, reserved }
+      let grid = [];
       let totalPixels = 0;
       let eatenPixels = 0;
       let initialBoardSnapshot = null;
@@ -949,18 +953,29 @@
       let gameCompleted = false;
       let deadlockShown = false;
 
-      // Geometria do tabuleiro no canvas (coordenadas lógicas 380x372)
+      // Geometria do tabuleiro no canvas (coordenadas lógicas 380x412 — inclui corredor de transição até os 5 potes)
       const LOGIC_W = 380;
-      const LOGIC_H = 372;
+      const LOGIC_H = 412;
       const TRAY = { x: 10, y: 6, w: 360, h: 344, pad: 14 };
-      const ANTHILL_POS = { x: LOGIC_W / 2, y: LOGIC_H + 6 };
+      const ANTHILL_HOLE = { x: LOGIC_W / 2, y: 382, r: 17 };
 
       let cellW = 4.6;
       let cellH = 4.2;
       let boardOriginX = 24;
       let boardOriginY = 20;
 
-      // Buffers binários planos para Pathfinding BFS ultrarrápido (suporta até 70x76 sem travar em 4x)
+      // Posição lógica de saída/retorno de cada um dos 5 potes na base do canvas
+      function getSlotOriginInCanvas(slotIdx) {
+        const count = GAME_CONFIG.board.slotCount;
+        const gap = 7;
+        const slotW = (LOGIC_W - gap * (count - 1)) / count;
+        return {
+          x: slotIdx * (slotW + gap) + slotW * 0.5,
+          y: LOGIC_H + 10
+        };
+      }
+
+      // Buffers binários planos para Pathfinding BFS ultrarrápido
       let extW = 72;
       let extH = 78;
       let outsideMask = new Uint8Array(0);
@@ -995,7 +1010,6 @@
         let qHead = 0;
         let qTail = 0;
 
-        // Começa pelo anel externo (-1..gridCols, -1..gridRows)
         for (let er = 0; er < extH; er++) {
           for (let ec = 0; ec < extW; ec++) {
             if (er === 0 || er === extH - 1 || ec === 0 || ec === extW - 1) {
@@ -1011,7 +1025,6 @@
           const er = (cur / extW) | 0;
           const ec = cur - er * extW;
 
-          // 4 vizinhos ortogonais
           if (er > 0) {
             const n = cur - extW;
             if (!outsideMask[n] && isExtEmpty(er - 1, ec)) {
@@ -1042,7 +1055,6 @@
           }
         }
 
-        // Marca cada pixel que toca ao menos uma célula vazia alcançável pelo exterior
         for (let r = 0; r < gridRows; r++) {
           const er = r + 1;
           for (let c = 0; c < gridCols; c++) {
@@ -1066,7 +1078,7 @@
       }
 
       // =========================================================================
-      // PATHFINDING BFS POR CORREDORES ABERTOS (Nunca atravessa pixels intactos)
+      // PATHFINDING BFS POR CORREDORES ABERTOS A PARTIR DE CADA POTE
       // =========================================================================
       function extCellCenter(er, ec) {
         return {
@@ -1107,8 +1119,9 @@
         return { er, ec };
       }
 
-      function findPathToExposedColor(hex) {
-        const entry = findNearestTrayPerimeterPoint(ANTHILL_POS.x, ANTHILL_POS.y);
+      function findPathToExposedColor(hex, slotIdx) {
+        const origin = getSlotOriginInCanvas(slotIdx);
+        const entry = findNearestTrayPerimeterPoint(origin.x, origin.y);
         const startIdx = entry.er * extW + entry.ec;
 
         bfsEpoch++;
@@ -1133,7 +1146,6 @@
           const er = (cur / extW) | 0;
           const ec = cur - er * extW;
 
-          // Verifica se alguma célula ortogonal contém um pixel livre & não reservado da cor desejada
           const neighbors = [
             { nr: er - 1, nc: ec, nIdx: cur - extW },
             { nr: er + 1, nc: ec, nIdx: cur + extW },
@@ -1167,7 +1179,7 @@
 
         if (foundStandIdx === -1) return null;
 
-        // Reconstrói caminho do ponto de entrada na bandeja até o corredor adjacente ao pixel
+        // Reconstrói caminho dentro da bandeja
         const waypoints = [];
         let trace = foundStandIdx;
         while (trace !== -1) {
@@ -1178,14 +1190,49 @@
         }
         waypoints.reverse();
 
-        // Suaviza trechos colineares para movimento fluido
         const simplified = simplifyWaypoints(waypoints);
+        const trayEntryPt = simplified[0];
+
+        // Trecho externo de ida (do pote até a borda inferior da bandeja, desviando do buraco central se necessário)
+        const approachPts = buildCorridorApproach(origin, trayEntryPt);
+        const toTarget = approachPts.concat(simplified);
+
+        // Trecho externo de volta (da borda da bandeja diretamente para o buraco do formigueiro)
+        const trayExitPt = simplified[0];
+        const returnApproachPts = buildBurrowReturnApproach(trayExitPt);
+        const toHome = [...simplified].reverse().concat(returnApproachPts);
+
         return {
           targetR,
           targetC,
-          toTarget: simplified,
-          toHome: [...simplified].reverse().concat([{ x: ANTHILL_POS.x, y: ANTHILL_POS.y }])
+          toTarget,
+          toHome
         };
+      }
+
+      function buildBurrowReturnApproach(trayExitPt) {
+        return [
+          { x: trayExitPt.x, y: TRAY.y + TRAY.h + 3 },
+          { x: ANTHILL_HOLE.x, y: ANTHILL_HOLE.y }
+        ];
+      }
+
+      function buildCorridorApproach(origin, trayEntryPt) {
+        const midY = ANTHILL_HOLE.y;
+        const distToHole = Math.abs(origin.x - ANTHILL_HOLE.x);
+        if (distToHole < ANTHILL_HOLE.r + 6) {
+          const sideSign = origin.x <= ANTHILL_HOLE.x ? -1 : 1;
+          const detourX = ANTHILL_HOLE.x + sideSign * (ANTHILL_HOLE.r + 7);
+          return [
+            { x: origin.x, y: LOGIC_H - 6 },
+            { x: detourX, y: midY },
+            { x: trayEntryPt.x, y: TRAY.y + TRAY.h + 2 }
+          ];
+        }
+        return [
+          { x: origin.x, y: LOGIC_H - 6 },
+          { x: origin.x, y: TRAY.y + TRAY.h + 2 }
+        ];
       }
 
       function simplifyWaypoints(pts) {
@@ -1211,18 +1258,15 @@
       // GERAÇÃO ESTRATÉGICA DAS 5 COLUNAS (CONTABILIDADE EXATA DOS PIXELS)
       // =========================================================================
       function buildSupplyColumnsFromGrid() {
-        // Simula o descascamento por camadas para contabilizar pacotes reais por cor e profundidade
         const sim = grid.map(row => row.map(c => (c ? c.hex : null)));
         let remaining = totalPixels;
         const batches = [];
 
-        // Tamanho ideal dos pacotes proporcional à densidade da grade
         const minBatch = totalPixels > 3000 ? 18 : totalPixels > 1000 ? 12 : 6;
         const maxBatch = totalPixels > 3000 ? 75 : totalPixels > 1000 ? 45 : 22;
 
         let layerIndex = 0;
         while (remaining > 0) {
-          // Flood-fill externo na cópia simulada
           const mask = new Uint8Array(extW * extH);
           let qh = 0, qt = 0;
           for (let er = 0; er < extH; er++) {
@@ -1252,7 +1296,6 @@
             }
           }
 
-          // Coleta pixels expostos nesta camada agrupados por cor
           const exposedByHex = new Map();
           for (let r = 0; r < gridRows; r++) {
             for (let c = 0; c < gridCols; c++) {
@@ -1269,7 +1312,6 @@
           if (exposedByHex.size === 0) break;
 
           for (const [hex, coords] of exposedByHex.entries()) {
-            // Embaralha coordenadas da cor e divide em pacotes fechados
             for (let i = coords.length - 1; i > 0; i--) {
               const j = Math.floor(Math.random() * (i + 1));
               [coords[i], coords[j]] = [coords[j], coords[i]];
@@ -1300,13 +1342,11 @@
           layerIndex++;
         }
 
-        // Distribui nas 5 colunas respeitando a ordem progressiva (topo = índice 0)
         const cols = Array.from({ length: GAME_CONFIG.board.supplyColumnCount }, () => []);
         batches.forEach((b, idx) => {
           cols[idx % GAME_CONFIG.board.supplyColumnCount].push(b);
         });
 
-        // Aplica intercalação estratégica conforme o nível de dificuldade (sem gerar bloqueios insolúveis)
         applyDifficultyInterleaving(cols);
         supplyColumns = cols;
       }
@@ -1361,11 +1401,9 @@
           const PINE = '#0F766E', PINE_L = '#14B8A6', WALL = '#64748B', WALL_D = '#475569';
           const ROOF = '#9A3412', WIN = '#FACC15', DOOR = '#7C2D12';
 
-          // Céu completo
           for (let r = 0; r < 54; r++) {
             paintRect(m, 0, r, C, 1, r < 24 ? SKY : SKY_D);
           }
-          // Chão de neve + caminho sinuoso
           paintRect(m, 0, 54, C, 22, SNOW);
           for (let r = 54; r < R; r++) {
             const t = (r - 54) / 22;
@@ -1373,18 +1411,15 @@
             paintRect(m, pathX - Math.round(2 + t * 5), r, Math.round(5 + t * 10), 1, ICE);
           }
 
-          // Chaminés
           paintRect(m, 18, 10, 7, 26, WALL_D);
           paintRect(m, 17, 8, 9, 3, SNOW);
           paintRect(m, 44, 15, 6, 18, WALL_D);
           paintRect(m, 43, 13, 8, 3, SNOW);
 
-          // Corpo principal da mansão
           paintRect(m, 16, 30, 38, 25, WALL);
           paintRect(m, 16, 30, 6, 25, WALL_D);
           paintRect(m, 48, 30, 6, 25, WALL_D);
 
-          // Telhado triangular nevado
           for (let i = 0; i <= 20; i++) {
             const w = 4 + i * 2;
             const x = 35 - Math.floor(w / 2);
@@ -1397,7 +1432,6 @@
             }
           }
 
-          // Janelas iluminadas e porta
           paintRect(m, 33, 21, 4, 4, WIN);
           paintRect(m, 31, 29, 8, 6, WIN);
           paintRect(m, 20, 41, 7, 7, WIN);
@@ -1405,7 +1439,6 @@
           paintRect(m, 31, 43, 8, 12, DOOR);
           paintRect(m, 29, 41, 12, 3, SNOW);
 
-          // Pinheiros laterais nevados
           const drawPine = (cx, topY, height) => {
             for (let y = 0; y < height; y++) {
               const span = 1 + Math.floor((y / height) * 11);
@@ -1418,7 +1451,6 @@
           drawPine(54, 34, 28);
           drawPine(15, 42, 20);
 
-          // Pequenas aberturas na base para iniciar múltiplos pontos de ataque
           m[R - 1][4] = null;
           m[R - 1][65] = null;
           return m;
@@ -1434,39 +1466,34 @@
           paintRect(m, 0, 58, C, 18, SNOW);
           paintRect(m, 0, 68, C, 8, ICE);
 
-          // Flocos de neve no céu
           [[12, 10], [32, 8], [52, 12], [62, 22], [24, 20], [45, 24]].forEach(([fx, fy]) => {
             paintRect(m, fx - 1, fy, 3, 1, SNOW);
             paintRect(m, fx, fy - 1, 1, 3, SNOW);
           });
 
-          // Rena à esquerda
           paintRect(m, 11, 24, 14, 15, BROWN);
           paintRect(m, 12, 14, 2, 10, DARK);
           paintRect(m, 22, 14, 2, 10, DARK);
           paintRect(m, 9, 17, 5, 2, DARK);
           paintRect(m, 22, 17, 5, 2, DARK);
-          paintRect(m, 16, 30, 4, 3, RED); // Nariz vermelho
+          paintRect(m, 16, 30, 4, 3, RED);
           paintRect(m, 14, 27, 2, 2, DARK);
           paintRect(m, 20, 27, 2, 2, DARK);
           paintRect(m, 12, 39, 12, 10, BROWN);
 
-          // Papai Noel no centro
-          paintCircle(m, 37, 24, 8, RED); // Gorro
+          paintCircle(m, 37, 24, 8, RED);
           paintRect(m, 30, 25, 14, 3, SNOW);
-          paintRect(m, 31, 28, 12, 7, '#FDBA74'); // Rosto
+          paintRect(m, 31, 28, 12, 7, '#FDBA74');
           paintRect(m, 33, 30, 2, 2, DARK);
           paintRect(m, 39, 30, 2, 2, DARK);
-          paintCircle(m, 37, 37, 8, SNOW); // Barba
+          paintCircle(m, 37, 37, 8, SNOW);
 
-          // Trenó vermelho com detalhes dourados
           paintRect(m, 10, 44, 42, 16, RED);
           paintRect(m, 10, 43, 42, 2, GOLD);
           paintRect(m, 8, 61, 46, 2, GOLD);
           paintRect(m, 6, 58, 3, 4, GOLD);
           paintRect(m, 53, 58, 3, 4, GOLD);
 
-          // Urso Polar à direita
           paintCircle(m, 58, 46, 7, SNOW);
           paintCircle(m, 53, 40, 2.5, PINK);
           paintCircle(m, 63, 40, 2.5, PINK);
@@ -1493,12 +1520,10 @@
             paintRect(m, 14, 14, 12, 12, DARK);
             paintCircle(m, 20, 22, 4, FIRE);
             paintCircle(m, 20, 21, 2.2, GOLD);
-            // Árvore lateral
             for (let y = 0; y < 18; y++) {
               const s = 1 + Math.floor(y * 0.42);
               paintRect(m, 5 - Math.min(5, s), 5 + y, Math.min(11, s * 2 + 1), 1, PINE);
             }
-            // Mesa inferior
             paintRect(m, 0, 27, C, 13, '#F472B6');
             paintRect(m, 5, 29, 8, 6, SNOW);
             paintRect(m, 17, 30, 16, 7, SNOW);
@@ -1520,7 +1545,6 @@
               paintRect(m, 35 - Math.min(4, s), 13 + y, s * 2 + 1, 1, y % 3 === 0 ? SNOW : '#10B981');
             }
           } else {
-            // winterWindow
             paintRect(m, 0, 0, C, R, '#F472B6');
             paintRect(m, 8, 6, 24, 26, SKY);
             paintCircle(m, 26, 12, 3, GOLD);
@@ -1538,7 +1562,6 @@
           return m;
         }
 
-        // Preset 'mouse' (26x26 Ratinho Clássico)
         const C = 26, R = 26;
         const m = createBlankMatrix(C, R);
         const LEAF = '#22C55E', LEAF_D = '#0D9488', FUR = '#94A3B8', EAR = '#F472B6';
@@ -1576,7 +1599,6 @@
 
             const imgData = octx.getImageData(0, 0, cols, rows).data;
 
-            // Detecta cor dominante nas bordas para remover fundo creme/branco externo
             const borderSamples = [];
             for (let c = 0; c < cols; c++) {
               borderSamples.push(0 * cols + c, (rows - 1) * cols + c);
@@ -1604,7 +1626,6 @@
               return (dr * dr + dg * dg + db * db) < 1500;
             };
 
-            // Flood-fill externo para remover somente o fundo conectado às margens
             const bgMask = new Uint8Array(cols * rows);
             const q = [];
             borderSamples.forEach(idx => {
@@ -1628,7 +1649,6 @@
               });
             }
 
-            // Coleta pixels válidos com leve reforço de saturação
             const samples = [];
             for (let i = 0; i < cols * rows; i++) {
               if (bgMask[i]) continue;
@@ -1647,7 +1667,6 @@
               return;
             }
 
-            // K-Means++ para paleta vibrante
             const centroids = [];
             const first = samples[Math.floor(Math.random() * samples.length)];
             centroids.push({ r: first.r, g: first.g, b: first.b });
@@ -1809,7 +1828,6 @@
           return;
         }
 
-        // Prioriza devolver um pote bloqueado; se não houver, devolve o último ocupado
         let targetSlot = activeSlots.findIndex(s => s !== null && s.blocked && s.inFlight === 0);
         if (targetSlot === -1) targetSlot = activeSlots.findIndex(s => s !== null && s.blocked);
         if (targetSlot === -1) targetSlot = activeSlots.findIndex(s => s !== null);
@@ -1822,7 +1840,6 @@
 
         const slot = activeSlots[targetSlot];
         if (slot.remaining > 0) {
-          // Devolve o restante para o fundo da coluna mais curta
           let shortestIdx = 0;
           for (let i = 1; i < supplyColumns.length; i++) {
             if (supplyColumns[i].length < supplyColumns[shortestIdx].length) shortestIdx = i;
@@ -1848,7 +1865,7 @@
       }
 
       // =========================================================================
-      // SIMULAÇÃO DAS FORMIGAS (COM LIMITES EXTRAÍDOS DE GAME_CONFIG)
+      // SIMULAÇÃO DAS FORMIGAS (SAINDO DOS POTES E RETORNANDO AO FORMIGUEIRO)
       // =========================================================================
       function updateSimulation(dt) {
         if (gameCompleted) return;
@@ -1866,7 +1883,7 @@
           if (p.life <= 0) particles.splice(i, 1);
         }
 
-        // 2. Despacha novas formigas respeitando GAME_CONFIG.ants
+        // 2. Despacha novas formigas diretamente de cada pote ativo
         let bfsCallsThisFrame = 0;
         let slotsDirty = false;
 
@@ -1874,7 +1891,6 @@
           const slot = activeSlots[sIdx];
           if (!slot) continue;
 
-          // Pote esvaziado completamente e sem formigas em trânsito
           if (slot.remaining <= 0 && slot.inFlight <= 0) {
             activeSlots[sIdx] = null;
             slotsDirty = true;
@@ -1889,7 +1905,6 @@
 
           slot.spawnTimer -= simDt;
 
-          // Verifica os limites configurados em GAME_CONFIG.ants
           const canSpawnBySlotLimit = slot.inFlight < GAME_CONFIG.ants.maxActivePerSlot;
           const canSpawnByGlobalLimit = ants.length < GAME_CONFIG.ants.maxTotalActive;
 
@@ -1901,7 +1916,7 @@
             bfsCallsThisFrame < 2
           ) {
             bfsCallsThisFrame++;
-            const route = findPathToExposedColor(slot.hex);
+            const route = findPathToExposedColor(slot.hex, sIdx);
 
             if (route) {
               const targetCell = grid[route.targetR][route.targetC];
@@ -1916,14 +1931,15 @@
               }
               updateSingleSlotDOM(sIdx);
 
+              const origin = getSlotOriginInCanvas(sIdx);
               ants.push({
                 slotIdx: sIdx,
                 hex: slot.hex,
                 lightHex: slot.lightHex,
                 darkHex: slot.darkHex,
                 legHex: shadeHex(slot.hex, -65),
-                x: ANTHILL_POS.x,
-                y: ANTHILL_POS.y,
+                x: origin.x,
+                y: origin.y,
                 angle: -Math.PI / 2,
                 legPhase: Math.random() * Math.PI * 2,
                 state: 'TO_TARGET',
@@ -1932,7 +1948,8 @@
                 homeWaypoints: route.toHome,
                 targetR: route.targetR,
                 targetC: route.targetC,
-                carrying: false
+                carrying: false,
+                stuckTimer: 0
               });
             } else {
               slot.recheckCooldown = 0.22;
@@ -1972,7 +1989,6 @@
 
             if (ant.wpIndex >= ant.waypoints.length) {
               if (ant.state === 'TO_TARGET') {
-                // Come o pixel alvo
                 const cell = grid[ant.targetR]?.[ant.targetC];
                 if (cell) {
                   spawnBiteParticles(
@@ -1986,7 +2002,6 @@
                   recomputeExposure();
                   updateProgressHUD();
 
-                  // Libera cooldown dos potes que estavam bloqueados
                   for (const s of activeSlots) {
                     if (s && s.blocked) s.recheckCooldown = 0;
                   }
@@ -1994,16 +2009,17 @@
 
                 ant.state = 'RETURNING';
                 ant.carrying = true;
-                ant.waypoints = ant.homeWaypoints;
+                ant.waypoints = [...ant.homeWaypoints];
                 ant.wpIndex = 0;
               } else {
-                // Chegou de volta ao formigueiro
-                const s = activeSlots[ant.slotIdx];
-                if (s) {
-                  s.inFlight = Math.max(0, s.inFlight - 1);
-                  if (s.remaining <= 0 && s.inFlight <= 0) {
+                // Chegou de volta no buraco do formigueiro
+                const slot = activeSlots[ant.slotIdx];
+                if (slot) {
+                  slot.inFlight = Math.max(0, slot.inFlight - 1);
+                  if (slot.remaining <= 0 && slot.inFlight <= 0) {
                     activeSlots[ant.slotIdx] = null;
                     renderSlotsDOM();
+                    renderColumnsDOM();
                   } else {
                     updateSingleSlotDOM(ant.slotIdx);
                   }
@@ -2012,33 +2028,43 @@
 
                 if (eatenPixels >= totalPixels && totalPixels > 0) {
                   handleVictory();
+                } else {
+                  checkDeadlockCondition();
                 }
               }
             }
           } else {
+            const prevX = ant.x;
+            const prevY = ant.y;
             ant.x += (dx / dist) * step;
             ant.y += (dy / dist) * step;
             ant.angle = Math.atan2(dy, dx);
             ant.legPhase += step * 0.45;
+
+            const moved = Math.hypot(ant.x - prevX, ant.y - prevY);
+            if (moved < step * 0.25) {
+              ant.stuckTimer = (ant.stuckTimer || 0) + dt;
+            } else {
+              ant.stuckTimer = 0;
+            }
           }
         }
 
-        // 4. Separação física leve entre formigas para evitar sobreposição visual
+        // 4. Separação física leve apenas entre formigas em deslocamento livre
         resolveAntCollisions();
       }
 
       function resolveAntCollisions() {
-        const minDist = gridCols >= 60 ? 6.5 : 8.5;
+        const minDist = gridCols >= 60 ? 5.2 : 7.0;
         const minDistSq = minDist * minDist;
 
         for (let i = 0; i < ants.length; i++) {
           const a = ants[i];
-          // Ignora formigas que acabaram de sair ou entrar no buraco do formigueiro
-          if (Math.hypot(a.x - ANTHILL_POS.x, a.y - ANTHILL_POS.y) < 14) continue;
+          if (a.state === 'RETURNING' || a.y > LOGIC_H - 14 || (a.stuckTimer || 0) > 0.35) continue;
 
           for (let j = i + 1; j < ants.length; j++) {
             const b = ants[j];
-            if (Math.hypot(b.x - ANTHILL_POS.x, b.y - ANTHILL_POS.y) < 14) continue;
+            if (b.state === 'RETURNING' || b.y > LOGIC_H - 14 || (b.stuckTimer || 0) > 0.35) continue;
 
             const dx = b.x - a.x;
             const dy = b.y - a.y;
@@ -2046,7 +2072,7 @@
 
             if (dSq > 0.0001 && dSq < minDistSq) {
               const d = Math.sqrt(dSq);
-              const push = (minDist - d) * 0.45;
+              const push = (minDist - d) * 0.35;
               const nx = dx / d;
               const ny = dy / d;
 
@@ -2069,7 +2095,6 @@
       }
 
       function isWorldPointWalkable(wx, wy) {
-        // Área externa entre a bandeja e o formigueiro é sempre transitável
         if (wy > boardOriginY + gridRows * cellH) return true;
         const ec = Math.floor((wx - boardOriginX) / cellW) + 1;
         const er = Math.floor((wy - boardOriginY) / cellH) + 1;
@@ -2154,19 +2179,15 @@
             const w = cellW - gap;
             const h = cellH - gap;
 
-            // Base escura (profundidade 3D)
             ctx.fillStyle = cell.darkHex;
             ctx.fillRect(px, py, w, h);
 
-            // Face principal
             ctx.fillStyle = cell.hex;
             ctx.fillRect(px, py, w, h - bevel);
 
-            // Brilho superior
             ctx.fillStyle = cell.lightHex;
             ctx.fillRect(px, py, w, Math.max(0.5, bevel * 0.55));
 
-            // Realce opcional de bordas liberadas
             if (highlightExposed && cell.exposed) {
               ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
               ctx.lineWidth = 0.8;
@@ -2181,7 +2202,7 @@
           ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
         }
 
-        // 4. Formigas Camaleão
+        // 4. Formigas Camaleão saindo dos potes e voltando ao formigueiro
         for (const ant of ants) {
           drawAnt(ant);
         }
@@ -2194,71 +2215,107 @@
         ctx.translate(ant.x, ant.y);
         ctx.rotate(ant.angle);
 
-        const s = gridCols >= 60 ? 0.82 : 1.0;
+        const s = gridCols >= 60 ? 1.12 : 1.32;
         ctx.scale(s, s);
 
-        // Patas articuladas animadas
+        // Patas curtas, mais grossas e articuladas
         ctx.strokeStyle = ant.legHex;
-        ctx.lineWidth = 1.3;
+        ctx.lineWidth = 1.85;
         ctx.lineCap = 'round';
-        const swing = Math.sin(ant.legPhase) * 2.2;
+        const swing = Math.sin(ant.legPhase) * 2.1;
 
         [-1, 1].forEach(side => {
-          // Par frontal
           ctx.beginPath();
-          ctx.moveTo(2, 0);
-          ctx.lineTo(4.5 + swing * side, side * 5.2);
+          ctx.moveTo(2.4, side * 1.4);
+          ctx.lineTo(5.0 + swing * side, side * 5.8);
           ctx.stroke();
 
-          // Par central
           ctx.beginPath();
-          ctx.moveTo(-0.5, 0);
-          ctx.lineTo(-0.5 - swing * side, side * 5.8);
+          ctx.moveTo(-0.4, side * 1.6);
+          ctx.lineTo(-0.6 - swing * side, side * 6.4);
           ctx.stroke();
 
-          // Par traseiro
           ctx.beginPath();
-          ctx.moveTo(-3.2, 0);
-          ctx.lineTo(-5.8 + swing * side, side * 5.2);
+          ctx.moveTo(-3.4, side * 1.6);
+          ctx.lineTo(-6.2 + swing * side, side * 5.8);
           ctx.stroke();
         });
 
-        // Antenas
+        // Antenas curvas
+        ctx.lineWidth = 1.45;
         ctx.beginPath();
-        ctx.moveTo(5.5, -1.2);
-        ctx.lineTo(8.5, -3.2);
-        ctx.moveTo(5.5, 1.2);
-        ctx.lineTo(8.5, 3.2);
+        ctx.moveTo(6.2, -1.5);
+        ctx.quadraticCurveTo(8.2, -2.8, 9.6, -3.8);
+        ctx.moveTo(6.2, 1.5);
+        ctx.quadraticCurveTo(8.2, 2.8, 9.6, 3.8);
         ctx.stroke();
 
-        // Abdômen, Tórax e Cabeça com contorno escuro de alto contraste
         ctx.strokeStyle = '#231710';
-        ctx.lineWidth = 1.1;
+        ctx.lineWidth = 1.25;
 
-        // Abdômen
+        // 1. Abdômen bem gordinho e ovalado com brilho superior
         ctx.fillStyle = ant.hex;
         ctx.beginPath();
-        ctx.ellipse(-4.6, 0, 3.4, 2.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(-5.2, 0, 4.6, 3.8, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        // Tórax
+        ctx.fillStyle = ant.lightHex;
         ctx.beginPath();
-        ctx.ellipse(-0.4, 0, 2.2, 1.7, 0, 0, Math.PI * 2);
+        ctx.ellipse(-5.5, -1.2, 2.2, 1.2, -0.2, 0, Math.PI * 2);
         ctx.fill();
-        ctx.stroke();
 
-        // Cabeça
+        // 2. Tórax robusto
+        ctx.fillStyle = ant.hex;
         ctx.beginPath();
-        ctx.ellipse(3.6, 0, 2.3, 2.0, 0, 0, Math.PI * 2);
+        ctx.ellipse(-0.3, 0, 2.8, 2.5, 0, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        // Cubo de comida carregado na boca durante o retorno
+        // 3. Cabeça redonda e expressiva
+        ctx.fillStyle = ant.hex;
+        ctx.beginPath();
+        ctx.ellipse(4.1, 0, 3.1, 2.9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = ant.lightHex;
+        ctx.beginPath();
+        ctx.ellipse(3.6, -1.1, 1.3, 0.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Olhinhos estilo cartoon
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(5.3, -1.35, 1.05, 0, Math.PI * 2);
+        ctx.arc(5.3, 1.35, 1.05, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#1E130C';
+        ctx.beginPath();
+        ctx.arc(5.65, -1.35, 0.55, 0, Math.PI * 2);
+        ctx.arc(5.65, 1.35, 0.55, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 4. Cubo de comida 3D carregado na boca na volta
         if (ant.carrying) {
+          const bx = 6.2;
+          const by = -2.8;
+          const bw = 5.6;
+          const bh = 5.6;
+
+          ctx.fillStyle = ant.darkHex;
+          ctx.fillRect(bx, by + 1.0, bw, bh);
+
           ctx.fillStyle = ant.hex;
-          ctx.fillRect(5.2, -2.1, 4.2, 4.2);
-          ctx.strokeRect(5.2, -2.1, 4.2, 4.2);
+          ctx.fillRect(bx, by, bw, bh - 1.0);
+
+          ctx.fillStyle = ant.lightHex;
+          ctx.fillRect(bx, by, bw, 1.3);
+
+          ctx.strokeStyle = '#231710';
+          ctx.lineWidth = 1.1;
+          ctx.strokeRect(bx, by, bw, bh);
         }
 
         ctx.restore();
@@ -2414,9 +2471,8 @@
         document.getElementById('modalUnlockLeft').textContent = unlocksLeft;
 
         const diffBtn = document.getElementById('btnDifficulty');
-        diffBtn.className = `chip-btn diff-${difficultyKey}`;
+        diffBtn.className = `btn-pill btn-diff-header diff-${difficultyKey}`;
         document.getElementById('diffLabel').textContent = GAME_CONFIG.difficulty[difficultyKey].label;
-        document.getElementById('highlightLabel').textContent = `Bordas: ${highlightExposed ? 'ON' : 'OFF'}`;
       }
 
       function openModal(id) {
@@ -2436,7 +2492,6 @@
         toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2100);
       }
 
-      // Eventos dos botões
       document.getElementById('btnOpenConfig').addEventListener('click', () => openModal('configModal'));
       document.getElementById('btnCloseConfig').addEventListener('click', () => closeModal('configModal'));
 
@@ -2460,13 +2515,7 @@
           loadMatrixIntoGame(initialBoardSnapshot.matrix, initialBoardSnapshot.cols, initialBoardSnapshot.rows);
         }
         sfx.pick();
-        showToast(`${GAME_CONFIG.difficulty[difficultyKey].label} aplicado!`);
-      });
-
-      document.getElementById('btnHighlightExposed').addEventListener('click', () => {
-        highlightExposed = !highlightExposed;
-        updateAllHUD();
-        sfx.pick();
+        showToast(`${GAME_CONFIG.difficulty[difficultyKey].fullLabel} aplicado!`);
       });
 
       document.getElementById('btnUnlockSlot').addEventListener('click', handleUnlockSlot);
