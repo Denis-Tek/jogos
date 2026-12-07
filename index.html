@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Coleção de Jogos Clássicos | Denis-Tek</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Jogos Web" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
     :root {
       --bg-primary: #0f172a;
@@ -701,6 +707,10 @@
         </div>
       </div>
       <div class="header-actions">
+        <button id="installAppBtn" class="icon-btn" type="button" style="display:none; border-color: rgba(16, 185, 129, 0.5); color: #34d399;" title="Instalar aplicativo no dispositivo" aria-label="Instalar aplicativo">
+          <span>📲</span>
+          <span class="btn-label">Instalar</span>
+        </button>
         <button id="themeToggle" class="icon-btn" type="button" title="Alternar entre tema claro e escuro" aria-label="Alternar tema">
           <span id="themeIcon">☀️</span>
         </button>
@@ -1169,6 +1179,40 @@
       });
 
       loadGames();
+
+      // Registro do Service Worker e prompt de instalação PWA
+      if ('serviceWorker' in navigator && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+
+      let deferredPrompt = null;
+      const installAppBtn = document.getElementById('installAppBtn');
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installAppBtn) installAppBtn.style.display = 'inline-flex';
+      });
+
+      if (installAppBtn) {
+        installAppBtn.addEventListener('click', async () => {
+          if (!deferredPrompt) return;
+          playTone(640, 0.08, 'triangle');
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === 'accepted') {
+            showToast('📲', 'Instalando aplicativo...');
+          }
+          deferredPrompt = null;
+          installAppBtn.style.display = 'none';
+        });
+      }
+
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        if (installAppBtn) installAppBtn.style.display = 'none';
+      });
     })();
   </script>
 </body>
