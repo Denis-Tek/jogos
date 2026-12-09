@@ -1,10 +1,10 @@
-const CACHE_NAME = 'denis-tek-jogos-v1';
-
+const CACHE_NAME = 'denis-tek-jogos-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
   './jogos.json',
   './manifest.json',
+  './pwa-fix.js',
   './icon-192.png',
   './icon-512.png'
 ];
@@ -46,7 +46,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first with background update for SVGs, icons, and static assets
+  // Cache-first with background update for SVGs, JS, icons, and static assets
   event.respondWith(
     caches.match(req).then((cached) => {
       const fetchPromise = fetch(req)

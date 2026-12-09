@@ -707,6 +707,10 @@
         </div>
       </div>
       <div class="header-actions">
+        <button id="offlineCacheBtn" class="icon-btn" type="button" style="border-color: rgba(56, 189, 248, 0.4); color: var(--accent-blue);" title="Baixar todos os jogos para jogar sem internet" aria-label="Baixar jogos offline">
+          <span id="offlineCacheIcon">📥</span>
+          <span id="offlineCacheLabel" class="btn-label">Offline</span>
+        </button>
         <button id="installAppBtn" class="icon-btn" type="button" style="display:none; border-color: rgba(16, 185, 129, 0.5); color: #34d399;" title="Instalar aplicativo no dispositivo" aria-label="Instalar aplicativo">
           <span>📲</span>
           <span class="btn-label">Instalar</span>
@@ -1213,6 +1217,109 @@
         deferredPrompt = null;
         if (installAppBtn) installAppBtn.style.display = 'none';
       });
+
+      // Download sob demanda de todos os jogos e recursos para uso 100% offline
+      const offlineCacheBtn = document.getElementById('offlineCacheBtn');
+      const offlineCacheIcon = document.getElementById('offlineCacheIcon');
+      const offlineCacheLabel = document.getElementById('offlineCacheLabel');
+      const OFFLINE_FLAG_KEY = 'denis_tek_jogos_offline_ready_v2';
+      let isCachingOffline = false;
+
+      const EXTRA_GAME_ASSETS = [
+        './caca-palavras/palavras.json',
+        './jogo-da-forca/palavras.json',
+        './palavras-cruzadas/palavras.json',
+        './grand-prix-3d/circuitos.json'
+      ];
+
+      function markOfflineReady(total) {
+        if (offlineCacheIcon) offlineCacheIcon.textContent = '✅';
+        if (offlineCacheLabel) offlineCacheLabel.textContent = 'Offline OK';
+        if (offlineCacheBtn) {
+          offlineCacheBtn.style.borderColor = 'rgba(16, 185, 129, 0.55)';
+          offlineCacheBtn.style.color = '#34d399';
+          offlineCacheBtn.title = `Todos os ${total} jogos salvos no cache para jogar offline (clique para atualizar)`;
+        }
+      }
+
+      try {
+        const savedCount = localStorage.getItem(OFFLINE_FLAG_KEY);
+        if (savedCount) markOfflineReady(savedCount);
+      } catch (e) {}
+
+      if (offlineCacheBtn) {
+        offlineCacheBtn.addEventListener('click', async () => {
+          if (isCachingOffline) return;
+          if (!navigator.onLine) {
+            showToast('⚠️', 'Sem conexão para baixar novos jogos');
+            return;
+          }
+
+          isCachingOffline = true;
+          offlineCacheBtn.disabled = true;
+          if (offlineCacheIcon) offlineCacheIcon.textContent = '⏳';
+          if (offlineCacheLabel) offlineCacheLabel.textContent = 'Baixando...';
+          playTone(540, 0.08, 'triangle');
+
+          try {
+            const res = await fetch('./jogos.json', { cache: 'no-cache' });
+            const data = await res.json();
+            const list = Array.isArray(data) ? data : (data.jogos || []);
+
+            const urls = new Set([
+              './',
+              './index.html',
+              './jogos.json',
+              './manifest.json',
+              './pwa-fix.js',
+              './icon-192.png',
+              './icon-512.png',
+              ...EXTRA_GAME_ASSETS
+            ]);
+
+            list.forEach((g) => {
+              if (g.url) {
+                urls.add(g.url);
+                urls.add(g.url.endsWith('/') ? `${g.url}index.html` : g.url);
+              }
+              if (g.thumb) urls.add(g.thumb);
+            });
+
+            const urlList = [...urls];
+            const cache = 'caches' in window ? await caches.open('denis-tek-jogos-v2') : null;
+            let done = 0;
+
+            for (const itemUrl of urlList) {
+              try {
+                const itemRes = await fetch(itemUrl, { cache: 'reload' });
+                if (itemRes && itemRes.ok && cache) {
+                  await cache.put(itemUrl, itemRes.clone());
+                }
+              } catch (e) {}
+              done++;
+              if (offlineCacheLabel && done % 5 === 0) {
+                const pct = Math.round((done / urlList.length) * 100);
+                offlineCacheLabel.textContent = `${pct}%`;
+              }
+            }
+
+            try {
+              localStorage.setItem(OFFLINE_FLAG_KEY, String(list.length));
+            } catch (e) {}
+
+            markOfflineReady(list.length);
+            playTone(760, 0.12, 'triangle', 0.08);
+            showToast('✅', `${list.length} jogos prontos para jogar offline!`);
+          } catch (err) {
+            if (offlineCacheIcon) offlineCacheIcon.textContent = '📥';
+            if (offlineCacheLabel) offlineCacheLabel.textContent = 'Offline';
+            showToast('⚠️', 'Erro ao baixar jogos offline');
+          } finally {
+            isCachingOffline = false;
+            offlineCacheBtn.disabled = false;
+          }
+        });
+      }
     })();
   </script>
 </body>
