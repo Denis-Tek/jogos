@@ -1,92 +1,111 @@
 # 🕹️ Coleção de Jogos Clássicos
 
 [![GitHub Pages](https://img.shields.io/badge/Jogar%20Online-GitHub%20Pages-2563eb?style=for-the-badge&logo=github)](https://denis-tek.github.io/jogos/)
+[![PWA Ready](https://img.shields.io/badge/PWA-Instal%C3%A1vel%20%26%20Offline-10b981?style=for-the-badge&logo=pwa&logoColor=white)](#aplicativo-instalável-pwa--modo-offline)
 [![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](#tecnologias-utilizadas)
 [![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)](#tecnologias-utilizadas)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES2020+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](#tecnologias-utilizadas)
 
-Uma coleção interativa de brinquedos eletrônicos retrô, passatempos de tabuleiro e puzzles casuais recriados para a web com **foco em design tátil**, **síntese sonora em tempo real** e **arquitetura autônoma**.
+Uma coleção interativa de brinquedos eletrônicos retrô, passatempos de tabuleiro e puzzles casuais recriados para a web com **foco em design tátil**, **síntese sonora em tempo real**, **instalação como aplicativo (PWA)** e **arquitetura autônoma**.
 
 🔗 **Acesse o Launcher Principal:** <https://denis-tek.github.io/jogos/>
 
+---
+
+## 📲 Aplicativo Instalável (PWA) & Modo Offline
+
+O launcher principal foi estruturado como um **Progressive Web App (PWA)** completo, permitindo instalar toda a coleção diretamente na tela inicial do celular (Android / iOS) ou como janela dedicada no computador (Chrome / Edge), sem depender de lojas de aplicativos:
+
+* **Instalação em 1 Toque (`manifest.json`):** Ao acessar o launcher online, o botão **📲 Instalar** aparece automaticamente no cabeçalho (no Safari iOS, utilize *Compartilhar → Adicionar à Tela de Início*).
+* **Download Sob Demanda para Jogar Offline (`📥 Offline`):** No cabeçalho do launcher, o botão **📥 Offline** percorre dinamicamente o `jogos.json` e baixa todos os 32 jogos, miniaturas vetoriais (`thumb.svg`) e bancos de dados externos (`palavras.json` e `circuitos.json`) para o `Cache Storage`, exibindo o progresso percentual até confirmar **✅ Offline OK**.
+* **Cache Inteligente (`sw.js`):** O *Service Worker* utiliza estratégia *Network-First* para páginas HTML e catálogos JSON (garantindo que novos jogos publicados no GitHub Pages apareçam imediatamente quando houver conexão) e *Cache-First* com atualização em segundo plano para ícones e recursos estáticos.
+* **Ajuste Automático de Tela Cheia (`pwa-fix.js`):** Script compartilhado entre as subpastas que sincroniza o `visualViewport` e a área segura inferior (`env(safe-area-inset-bottom)`) no modo `standalone`, evitando sobreposição com barras de navegação do sistema.
+
+---
+
 ## 🎮 Catálogo de Jogos (Ordem Alfabética)
 
-| Jogo | Categoria | Descrição | Link Direto | 
-| ----- | ----- | ----- | ----- | 
-| [**2048**](./2048/) | Lógica & Números | Puzzle matemático de deslize e fusão de blocos em grades `4×4` e `5×5` até o bloco `2048` e além, com histórico de **Desfazer**, auto-save e escala sonora ascendente. | [Jogar 2048](https://denis-tek.github.io/jogos/2048/) | 
-| [**Aquaplay**](./aquaplay/) | Arcade & Física | Recriação tátil do brinquedo aquático retrô com simulação de empuxo, correntes de jatos d'água acionadas por botões laterais, argolas coloridas e encaixe nos pinos. | [Jogar Aquaplay](https://denis-tek.github.io/jogos/aquaplay/) | 
-| [**Arkanoid & Pong**](./arkanoid-pong/) | Arcade & Reflexos | Dois clássicos dos arcades em um só app: *Arkanoid Pro* com 5 fases cíclicas e 5 cápsulas de Power-Up, além de *Pong 1P* (vs IA) e *2P* local na mesma tela. | [Jogar Arkanoid & Pong](https://denis-tek.github.io/jogos/arkanoid-pong/) | 
-| [**Batalha Naval**](./batalha-naval/) | Estratégia & Tabuleiro | Comando tático de frota em grade `10×10` com estética de radar naval, posicionamento interativo, modo 2 jogadores com cortina de privacidade e IA probabilística. | [Jogar Batalha Naval](https://denis-tek.github.io/jogos/batalha-naval/) | 
-| [**Caça-Palavras Bíblico**](./caca-palavras/) | Palavras & Dedução | Gerador procedural de grades em 3 dificuldades com 73 palavras bíblicas, Modo Estudo baseado em dicas, traçado vetorial colorido em SVG e referências bíblicas. | [Jogar Caça-Palavras](https://denis-tek.github.io/jogos/caca-palavras/) | 
-| [**Campo Minado Pro**](./campo-minado/) | Lógica & Dedução | Versão responsiva do clássico *Minesweeper* com 1º clique seguro, abertura rápida (*Chording*), dica lógica e temas Dark Moderno e Clássico Anos 90. | [Jogar Campo Minado](https://denis-tek.github.io/jogos/campo-minado/) | 
-| [**Come-Come**](./come-come/) | Arcade & Labirinto | Clássico *Pac-Man* em labirinto neon com IA individual para os 4 fantasmas (*Blinky*, *Pinky*, *Inky* e *Clyde*), pílulas de poder, frutas bônus e áudio procedural. | [Jogar Come-Come](https://denis-tek.github.io/jogos/come-come/) | 
-| [**Cubo Mágico 3x3**](./cubo-magico/) | Quebra-Cabeça 3D | Simulador 3D interativo com motor gráfico próprio em Canvas 2D, notação oficial WCA, cronômetro de *Speedcubing*, *Auto-Solve* e temas claro/escuro. | [Jogar Cubo Mágico](https://denis-tek.github.io/jogos/cubo-magico/) | 
-| [**Cubos de Kohs 3D**](./cubos-kohs/) | Lógica & Visuoespacial | Reproduza cartões-modelo geométricos `2×2` e `3×3` girando cubos 3D com faces coloridas e diagonais. Inclui 18 cartões clínicos, inspetor 3D, modo terapêutico e relatório via BFS. | [Jogar Cubos de Kohs 3D](https://denis-tek.github.io/jogos/cubos-kohs/) | 
-| [**Dots & Boxes**](./dots-and-boxes/) | Estratégia & Tabuleiro | O clássico *Jogo dos Pontinhos* em SVG vetorial com modos 1P vs IA (3 níveis com análise de cadeias) ou 2 Jogadores, 3 tamanhos de grade e temas claro/escuro. | [Jogar Dots & Boxes](https://denis-tek.github.io/jogos/dots-and-boxes/) | 
-| [**Food Hunt**](./food-hunt/) | Puzzle & Estratégia | Quebra-cabeça casual onde você gerencia 5 slots de cores para comandar formigas pixeladas que escavam desenhos e fotos enviadas pelo jogador. | [Jogar Food Hunt](https://denis-tek.github.io/jogos/food-hunt/) | 
-| [**Genius Estrela**](./genius-estrela/) | Memória & Som | Recriação fiel do brinquedo eletrônico dos anos 80 com 4 arcos luminosos, visor LED de 4 segmentos, 3 modos de jogo e 4 níveis de dificuldade. | [Jogar Genius Estrela](https://denis-tek.github.io/jogos/genius-estrela/) | 
-| [**Grand Prix 3D**](./grand-prix-3d/) | Arcade & Corrida | Simulador de Fórmula 1 pseudo-3D com câmeras *Externa* e *Cockpit*, 4 circuitos (*Interlagos*, *Mônaco*, *Monza* e *Silverstone*), *Pit Stop* com escolha de compostos, *DRS* e vácuo. | [Jogar Grand Prix 3D](https://denis-tek.github.io/jogos/grand-prix-3d/) | 
-| [**Jogo da Forca**](./jogo-da-forca/) | Palavras & Dedução | Passatempo clássico de adivinhação de palavras e expressões bíblicas por categoria, com banco de dados em JSON, dicas, referências bíblicas e modo 2 jogadores. | [Jogar Jogo da Forca](https://denis-tek.github.io/jogos/jogo-da-forca/) | 
-| [**Jogo da Velha 2D & 3D**](./jogo-da-velha/) | Raciocínio & Tabuleiro | Reúne o *Clássico 2D* (`3×3` em grade `#`), o modo *Infinito 2D* (limite de 3 peças sem empates) e o *Cubo 3D* (`3×3×3` com 49 linhas vencedoras), IA em 3 níveis e 2 jogadores. | [Jogar Jogo da Velha](https://denis-tek.github.io/jogos/jogo-da-velha/) | 
-| [**Jogo de Damas**](./damas/) | Raciocínio & Tabuleiro | Edição de luxo em tabuleiro `8×8` com regras brasileiras (*Dama Voadora* e *Lei da Maioria*), modo casual, 2 jogadores e IA com algoritmo Minimax Alfa-Beta. | [Jogar Damas](https://denis-tek.github.io/jogos/damas/) | 
-| [**Labirinto**](./labirinto/) | Puzzle & Exploração | Labirintos gerados proceduralmente em múltiplos níveis de dificuldade com modo *Névoa de Guerra*, solucionador de rota mínima via BFS e controles por teclado, swipe ou toque. | [Jogar Labirinto](https://denis-tek.github.io/jogos/labirinto/) | 
-| [**Mahjong Brasil**](./vita-mahjong/) | Raciocínio & Tabuleiro | Edição Vita acessível em modo retrato com 34 peças vetoriais, 3 temas (*Bíblia*, *Brasil* e *Clássico*), 5 formatos verticais e gerador 100% solucionável. | [Jogar Mahjong Brasil](https://denis-tek.github.io/jogos/vita-mahjong/) | 
-| [**Paciência Clássica**](./paciencia/) | Cartas & Estratégia | Versão completa do *Klondike Solitaire* com compra de 1 ou 3 cartas, detector de impasses via BFS, dicas inteligentes e temas Esmeralda e Meia-Noite. | [Jogar Paciência](https://denis-tek.github.io/jogos/paciencia/) | 
-| [**Palavras Cruzadas Bíblicas**](./palavras-cruzadas/) | Palavras & Dedução | Gerador procedural de grades cruzadas inéditas com 73 palavras bíblicas em 6 temas, 3 tamanhos de tabuleiro, teclado virtual integrado e referências bíblicas. | [Jogar Palavras Cruzadas](https://denis-tek.github.io/jogos/palavras-cruzadas/) | 
-| [**Pinball**](./pinball/) | Arcade & Física | Mesa de fliperama arcade em Canvas 2D com física contínua em sub-passos, flippers responsivos, bumpers luminosos, rampas, multiplicadores de bônus e áudio procedural. | [Jogar Pinball](https://denis-tek.github.io/jogos/pinball/) | 
-| [**Quebra-Cabeça Studio**](./quebra-cabeca/) | Puzzle & Montagem | Jigsaw Puzzle com recorte realista por curvas de Bézier, 8 cenários procedurais, upload de fotos próprias, agrupamento magnético e modo rotação `90°`. | [Jogar Quebra-Cabeça](https://denis-tek.github.io/jogos/quebra-cabeca/) | 
-| [**Resta Um**](./resta-um/) | Raciocínio & Tabuleiro | O clássico *Peg Solitaire* em tabuleiro circular de madeira nobre com 5 variantes, 4 acabamentos de peças e solucionador inteligente integrado. | [Jogar Resta Um](https://denis-tek.github.io/jogos/resta-um/) | 
-| [**Sinuca Pro**](./sinuca/) | Arcade & Física | Bilhar 2D com *Mata-Mata Par ou Ímpar* (Bola 15 decisiva), *Bola 8 (8-Ball)* e *Sinuca 7 Bolas*, física *sub-stepped*, efeito *spin* na bola branca, IA em 3 níveis e modo 2 jogadores. | [Jogar Sinuca Pro](https://denis-tek.github.io/jogos/sinuca/) | 
-| [**Snake**](./snake/) | Arcade & Reflexos | Clássico Jogo da Cobrinha em Canvas 2D com temas **Neon Moderno** e **Nokia 3310**, arenas com ou sem paredes, fruta bônus temporária e D-Pad tátil. | [Jogar Snake](https://denis-tek.github.io/jogos/snake/) | 
-| [**Sudoku Pro**](./sudoku/) | Lógica & Números | Quebra-cabeça numérico com geração de solução única via *backtracking*, modo lápis, dicas pedagógicas (*Naked/Hidden Single*) e temas claro/escuro. | [Jogar Sudoku Pro](https://denis-tek.github.io/jogos/sudoku/) | 
-| [**Super Mario Web**](./super-mario/) | Arcade & Plataforma | Aventura de plataforma em 3 fases temáticas (*Reino dos Cogumelos*, *Subterrâneo* e *Fortaleza*) com *Super Cogumelo*, *Flor de Fogo*, cascos de *Koopa* e áudio chiptune. | [Jogar Super Mario Web](https://denis-tek.github.io/jogos/super-mario/) | 
-| [**Tetris**](./tetris/) | Arcade & Lógica | Clássico empilhador de tetrominós em matriz `10×20` com gerador *7-Bag*, rotação com *wall kicks*, peça fantasma (*Ghost Piece*), reserva (*Hold*) e progressão de velocidade. | [Jogar Tetris](https://denis-tek.github.io/jogos/tetris/) | 
-| [**Torre de Hanói 3D**](./torre-de-hanoi/) | Lógica & Matemática | Quebra-cabeça clássico em renderização 3D volumétrica com 3 a 8 discos, física parabólica, temas *Madeira Nobre* e *Cristal Neon*, solucionador ótimo e áudio procedural. | [Jogar Torre de Hanói 3D](https://denis-tek.github.io/jogos/torre-de-hanoi/) | 
-| [**Two Dots**](./two-dots/) | Puzzle & Conexões | Quebra-cabeça minimalista de conexão de pontos iguais em grade `6×6` com eliminação global de cor por circuitos fechados (*loops*), 3 modos e escala pentatônica. | [Jogar Two Dots](https://denis-tek.github.io/jogos/two-dots/) | 
-| [**Water Sort Puzzle**](./water-sort/) | Lógica & Organização | Quebra-cabeça de tubos de ensaio onde você separa líquidos coloridos com fases validadas via DFS, paleta de alto contraste e temas claro/escuro. | [Jogar Water Sort](https://denis-tek.github.io/jogos/water-sort/) | 
-| [**Xadrez Mestre**](./xadrez/) | Raciocínio & Tabuleiro | Edição de clube com peças Staunton em SVG, regras oficiais completas, IA Minimax Alfa-Beta, relógio digital, revisão tática pós-partida e exportação PGN. | [Jogar Xadrez](https://denis-tek.github.io/jogos/xadrez/) | 
+| Jogo | Categoria | Descrição | Link Direto |
+| :--- | :--- | :--- | :--- |
+| [**2048**](./2048/) | Estratégia & Lógica | Puzzle matemático de deslize e fusão de blocos em grades `4×4` e `5×5` até o bloco `2048` e além, com histórico de **Desfazer**, auto-save e escala sonora ascendente. | [Jogar 2048](https://denis-tek.github.io/jogos/2048/) |
+| [**Aquaplay**](./aquaplay/) | Arcade & Ação | Recriação tátil do brinquedo aquático retrô com simulação de empuxo, correntes de jatos d'água acionadas por botões laterais, argolas coloridas e encaixe nos pinos. | [Jogar Aquaplay](https://denis-tek.github.io/jogos/aquaplay/) |
+| [**Arkanoid & Pong**](./arkanoid-pong/) | Arcade & Ação | Dois clássicos dos arcades em um só app: *Arkanoid Pro* com 5 fases cíclicas e 5 cápsulas de Power-Up, além de *Pong 1P* (vs IA) e *2P* local na mesma tela. | [Jogar Arkanoid & Pong](https://denis-tek.github.io/jogos/arkanoid-pong/) |
+| [**Batalha Naval**](./batalha-naval/) | Raciocínio & Tabuleiro | Comando tático de frota em grade `10×10` com estética de radar naval, posicionamento interativo, modo 2 jogadores com cortina de privacidade e IA probabilística. | [Jogar Batalha Naval](https://denis-tek.github.io/jogos/batalha-naval/) |
+| [**Caça-Palavras Bíblico**](./caca-palavras/) | Palavras & Memória | Gerador procedural de grades em 3 dificuldades com 73 palavras bíblicas, Modo Estudo baseado em dicas, traçado vetorial colorido em SVG e referências bíblicas. | [Jogar Caça-Palavras](https://denis-tek.github.io/jogos/caca-palavras/) |
+| [**Campo Minado Pro**](./campo-minado/) | Estratégia & Lógica | Versão responsiva do clássico *Minesweeper* com 1º clique seguro, abertura rápida (*Chording*), dica lógica e temas Dark Moderno e Clássico Anos 90. | [Jogar Campo Minado](https://denis-tek.github.io/jogos/campo-minado/) |
+| [**Come-Come**](./come-come/) | Arcade & Ação | Clássico *Pac-Man* em labirinto neon com IA individual para os 4 fantasmas (*Blinky*, *Pinky*, *Inky* e *Clyde*), pílulas de poder, frutas bônus e áudio procedural. | [Jogar Come-Come](https://denis-tek.github.io/jogos/come-come/) |
+| [**Cubo Mágico 3x3**](./cubo-magico/) | Estratégia & Lógica | Simulador 3D interativo com motor gráfico próprio em Canvas 2D, notação oficial WCA, cronômetro de *Speedcubing*, *Auto-Solve* e temas claro/escuro. | [Jogar Cubo Mágico](https://denis-tek.github.io/jogos/cubo-magico/) |
+| [**Cubos de Kohs 3D**](./cubos-kohs/) | Estratégia & Lógica | Reproduza cartões-modelo geométricos `2×2` e `3×3` girando cubos 3D com faces coloridas e diagonais. Inclui 18 cartões clínicos, inspetor 3D, modo terapêutico e relatório via BFS. | [Jogar Cubos de Kohs 3D](https://denis-tek.github.io/jogos/cubos-kohs/) |
+| [**Dots & Boxes**](./dots-and-boxes/) | Raciocínio & Tabuleiro | O clássico *Jogo dos Pontinhos* em SVG vetorial com modos 1P vs IA (3 níveis com análise de cadeias) ou 2 Jogadores, 3 tamanhos de grade e temas claro/escuro. | [Jogar Dots & Boxes](https://denis-tek.github.io/jogos/dots-and-boxes/) |
+| [**Food Hunt**](./food-hunt/) | Estratégia & Lógica | Quebra-cabeça casual onde você gerencia 5 slots de cores para comandar formigas pixeladas que escavam desenhos e fotos enviadas pelo jogador. | [Jogar Food Hunt](https://denis-tek.github.io/jogos/food-hunt/) |
+| [**Genius Estrela**](./genius-estrela/) | Palavras & Memória | Recriação fiel do brinquedo eletrônico dos anos 80 com 4 arcos luminosos, visor LED de 4 segmentos, 3 modos de jogo e 4 níveis de dificuldade. | [Jogar Genius Estrela](https://denis-tek.github.io/jogos/genius-estrela/) |
+| [**Grand Prix 3D**](./grand-prix-3d/) | Arcade & Ação | Simulador de Fórmula 1 pseudo-3D com câmeras *Externa* e *Cockpit*, 4 circuitos (*Interlagos*, *Mônaco*, *Monza* e *Silverstone*), *Pit Stop* com escolha de compostos, *DRS* e vácuo. | [Jogar Grand Prix 3D](https://denis-tek.github.io/jogos/grand-prix-3d/) |
+| [**Jogo da Forca**](./jogo-da-forca/) | Palavras & Memória | Passatempo clássico de adivinhação de palavras e expressões bíblicas por categoria, com banco de dados em JSON, dicas, referências bíblicas e modo 2 jogadores. | [Jogar Jogo da Forca](https://denis-tek.github.io/jogos/jogo-da-forca/) |
+| [**Jogo da Velha 2D & 3D**](./jogo-da-velha/) | Raciocínio & Tabuleiro | Reúne o *Clássico 2D* (`3×3` em grade `#`), o modo *Infinito 2D* (limite de 3 peças sem empates) e o *Cubo 3D* (`3×3×3` com 49 linhas vencedoras), IA em 3 níveis e 2 jogadores. | [Jogar Jogo da Velha](https://denis-tek.github.io/jogos/jogo-da-velha/) |
+| [**Jogo de Damas**](./damas/) | Raciocínio & Tabuleiro | Edição de luxo em tabuleiro `8×8` com regras brasileiras (*Dama Voadora* e *Lei da Maioria*), modo casual, 2 jogadores e IA com algoritmo Minimax Alfa-Beta. | [Jogar Damas](https://denis-tek.github.io/jogos/damas/) |
+| [**Labirinto**](./labirinto/) | Estratégia & Lógica | Labirintos gerados proceduralmente em múltiplos níveis de dificuldade com modo *Névoa de Guerra*, solucionador de rota mínima via BFS e controles por teclado, swipe ou toque. | [Jogar Labirinto](https://denis-tek.github.io/jogos/labirinto/) |
+| [**Mahjong Brasil**](./vita-mahjong/) | Estratégia & Lógica | Edição Vita acessível em modo retrato com 34 peças vetoriais, 3 temas (*Bíblia*, *Brasil* e *Clássico*), 5 formatos verticais e gerador 100% solucionável. | [Jogar Mahjong Brasil](https://denis-tek.github.io/jogos/vita-mahjong/) |
+| [**Paciência Clássica**](./paciencia/) | Raciocínio & Tabuleiro | Versão completa do *Klondike Solitaire* com compra de 1 ou 3 cartas, detector de impasses via BFS, dicas inteligentes e temas Esmeralda e Meia-Noite. | [Jogar Paciência](https://denis-tek.github.io/jogos/paciencia/) |
+| [**Palavras Cruzadas Bíblicas**](./palavras-cruzadas/) | Palavras & Memória | Gerador procedural de grades cruzadas inéditas com 73 palavras bíblicas em 6 temas, 3 tamanhos de tabuleiro, teclado virtual integrado e referências bíblicas. | [Jogar Palavras Cruzadas](https://denis-tek.github.io/jogos/palavras-cruzadas/) |
+| [**Pinball**](./pinball/) | Arcade & Ação | Mesa de fliperama arcade em Canvas 2D com física contínua em sub-passos, flippers responsivos, bumpers luminosos, rampas, multiplicadores de bônus e áudio procedural. | [Jogar Pinball](https://denis-tek.github.io/jogos/pinball/) |
+| [**Quebra-Cabeça Studio**](./quebra-cabeca/) | Estratégia & Lógica | Jigsaw Puzzle com recorte realista por curvas de Bézier, 8 cenários procedurais, upload de fotos próprias, agrupamento magnético e modo rotação `90°`. | [Jogar Quebra-Cabeça](https://denis-tek.github.io/jogos/quebra-cabeca/) |
+| [**Resta Um**](./resta-um/) | Raciocínio & Tabuleiro | O clássico *Peg Solitaire* em tabuleiro circular de madeira nobre com 5 variantes, 4 acabamentos de peças e solucionador inteligente integrado. | [Jogar Resta Um](https://denis-tek.github.io/jogos/resta-um/) |
+| [**Sinuca Pro**](./sinuca/) | Arcade & Ação | Bilhar 2D com *Mata-Mata Par ou Ímpar* (Bola 15 decisiva), *Bola 8 (8-Ball)* e *Sinuca 7 Bolas*, física *sub-stepped*, efeito *spin* na bola branca, IA em 3 níveis e modo 2 jogadores. | [Jogar Sinuca Pro](https://denis-tek.github.io/jogos/sinuca/) |
+| [**Snake**](./snake/) | Arcade & Ação | Clássico Jogo da Cobrinha em Canvas 2D com temas **Neon Moderno** e **Nokia 3310**, arenas com ou sem paredes, fruta bônus temporária e D-Pad tátil. | [Jogar Snake](https://denis-tek.github.io/jogos/snake/) |
+| [**Sudoku Pro**](./sudoku/) | Estratégia & Lógica | Quebra-cabeça numérico com geração de solução única via *backtracking*, modo lápis, dicas pedagógicas (*Naked/Hidden Single*) e temas claro/escuro. | [Jogar Sudoku Pro](https://denis-tek.github.io/jogos/sudoku/) |
+| [**Super Mario Web**](./super-mario/) | Arcade & Ação | Aventura de plataforma em 3 fases temáticas (*Reino dos Cogumelos*, *Subterrâneo* e *Fortaleza*) com *Super Cogumelo*, *Flor de Fogo*, cascos de *Koopa* e áudio chiptune. | [Jogar Super Mario Web](https://denis-tek.github.io/jogos/super-mario/) |
+| [**Tetris**](./tetris/) | Arcade & Ação | Clássico empilhador de tetrominós em matriz `10×20` com gerador *7-Bag*, rotação com *wall kicks*, peça fantasma (*Ghost Piece*), reserva (*Hold*) e progressão de velocidade. | [Jogar Tetris](https://denis-tek.github.io/jogos/tetris/) |
+| [**Torre de Hanói 3D**](./torre-de-hanoi/) | Raciocínio & Tabuleiro | Quebra-cabeça clássico em renderização 3D volumétrica com 3 a 8 discos, física parabólica, temas *Madeira Nobre* e *Cristal Neon*, solucionador ótimo e áudio procedural. | [Jogar Torre de Hanói 3D](https://denis-tek.github.io/jogos/torre-de-hanoi/) |
+| [**Two Dots**](./two-dots/) | Estratégia & Lógica | Quebra-cabeça minimalista de conexão de pontos iguais em grade `6×6` com eliminação global de cor por circuitos fechados (*loops*), 3 modos e escala pentatônica. | [Jogar Two Dots](https://denis-tek.github.io/jogos/two-dots/) |
+| [**Water Sort Puzzle**](./water-sort/) | Estratégia & Lógica | Quebra-cabeça de tubos de ensaio onde você separa líquidos coloridos com fases validadas via DFS, paleta de alto contraste e temas claro/escuro. | [Jogar Water Sort](https://denis-tek.github.io/jogos/water-sort/) |
+| [**Xadrez Mestre**](./xadrez/) | Raciocínio & Tabuleiro | Edição de clube com peças Staunton em SVG, regras oficiais completas, IA Minimax Alfa-Beta, relógio digital, revisão tática pós-partida e exportação PGN. | [Jogar Xadrez](https://denis-tek.github.io/jogos/xadrez/) |
+
+---
 
 ## 🛠️ Tecnologias Utilizadas
 
-Todo o ecossistema foi projetado sob o conceito **Single-File Self-Contained Architecture** (cada jogo encapsulado em seu próprio `index.html`, com catálogo desacoplado em `jogos.json` e miniaturas `thumb.svg` dedicadas no launcher), garantindo portabilidade instantânea, carregamento ultrarrápido e compatibilidade nativa com qualquer navegador moderno ou hospedagem estática.
+Todo o ecossistema foi projetado sob o conceito **Single-File Self-Contained Architecture** (cada jogo encapsulado em seu próprio `index.html`, com catálogo desacoplado em `jogos.json`, suporte PWA offline via `sw.js` e miniaturas `thumb.svg` dedicadas no launcher), garantindo portabilidade instantânea, carregamento ultrarrápido e compatibilidade nativa com qualquer navegador moderno ou hospedagem estática.
 
-### 1. Arquitetura, Dados & Persistência (`JSON` & `Web Storage API`)
+### 1. Arquitetura, PWA & Persistência (`JSON`, `Service Worker` & `Storage`)
 
 * **Catálogo e Bancos Desacoplados (`JSON`):** Carregamento dinâmico do menu principal via `jogos.json` e leitura de conteúdos externos editáveis para palavras bíblicas (`palavras.json` no *Jogo da Forca*, *Caça-Palavras* e *Palavras Cruzadas*) e traçados de pistas (`circuitos.json` no *Grand Prix 3D*).
-
-* **Armazenamento Local (`localStorage`):** Persistência automática de jogos favoritados no launcher, recordes de pontuação/tempo, fases desbloqueadas, partidas em andamento e preferências de tema e áudio.
+* **Progressive Web App (`manifest.json`, `sw.js` & `Cache Storage API`):** Instalação nativa via evento `beforeinstallprompt`, pré-cache do launcher e download sob demanda de todos os 32 jogos para execução 100% offline, além de normalização de viewport (`pwa-fix.js`) no modo `standalone`.
+* **Armazenamento Local (`localStorage`):** Persistência automática de jogos favoritados no launcher, status de sincronização offline, recordes de pontuação/tempo, fases desbloqueadas, partidas em andamento e preferências de tema e áudio.
 
 ### 2. Renderização Gráfica & Interface (`HTML5 Canvas 2D`, `SVG` & `CSS3`)
 
 * **Motores 3D & Pseudo-3D em Software (`Canvas 2D`):** Projeção 3D com matrizes ortonormais $3\times3$ e *backface culling* (*Cubo Mágico 3x3* e *Cubos de Kohs 3D*), renderização 3D volumétrica em duas passagens (*Torre de Hanói 3D*) e motor pseudo-3D estilo *OutRun* com câmeras *Externa* e *Cockpit* (*Grand Prix 3D*).
-
 * **Renderização Arcade & Física em 60 FPS (`Canvas 2D`):** Simulação de tanque aquático e argolas (*Aquaplay*), mesa de fliperama com iluminação dinâmica (*Pinball*), mesa de bilhar com rotação adaptativa retrato/paisagem e mira *Ghost Ball* (*Sinuca Pro*), rolagem lateral *side-scrolling* com câmera (*Super Mario Web*) e renderização High-DPI com partículas (*Arkanoid & Pong*, *Come-Come*, *Snake* e *Tetris*).
-
 * **Gráficos Vetoriais & Acessibilidade (`SVG` & `HTML5 Semântico`):** Peças Staunton (*Xadrez*), símbolos temáticos (*Mahjong Brasil*), projeção isométrica 3D interativa com 3 planos empilhados (*Jogo da Velha 2D & 3D*), recortes por curvas de Bézier cúbicas (*Quebra-Cabeça Studio*), traçados dinâmicos (*Caça-Palavras*), miniaturas `thumb.svg` do launcher e atributos ARIA com áreas de toque ampliadas (`hit-area`).
-
 * **Estilização Responsiva (`CSS3` & `Tailwind CSS`):** Variáveis dinâmicas (`Custom Properties`) para temas Claro/Escuro, `CSS Grid`, `Flexbox`, `clamp()`, `100dvh`, `ResizeObserver`, `scroll-snap` e transformações aceleradas por GPU (`translate3d`) para layouts *zero-scroll*.
 
 ### 3. Inteligência Artificial, Algoritmos & Física (`JavaScript ES2020+`)
 
 * **IA & Árvores de Decisão:** *Minimax* com poda Alfa-Beta e *Piece-Square Tables* (*Xadrez*, *Damas* e *Jogo da Velha 2D*), avaliação heurística das 49 linhas vencedoras em $3\times3\times3$ (*Jogo da Velha 3D*), avaliação geométrica de ângulos de encaçapamento em 6 caçapas (*Sinuca Pro*), mapa de densidade probabilística e *Hunt & Target* (*Batalha Naval*), análise heurística de cadeias (*Dots & Boxes*) e máquina de estados individualizada (*Come-Come*).
-
 * **Busca, Grafos & Geração Procedural:** `DFS` com `BigInt` Bitboard (*Resta Um* e *Water Sort*), solucionador recursivo ótimo $2^n - 1$ (*Torre de Hanói 3D*), cálculo de movimentos mínimos via `BFS` (*Cubos de Kohs 3D*), geração de labirintos e rota mínima via `BFS` (*Labirinto*), *Flood-Fill* e detector de impasses (*Campo Minado* e *Paciência*), *backtracking* com unicidade (*Sudoku*), geração reversa solucionável em 3D (*Mahjong*), cruzamentos por interseção (*Palavras Cruzadas* e *Caça-Palavras*), detecção de *loops* e agrupamento magnético por grafos (*Two Dots* e *Quebra-Cabeça*) e clusterização *K-Means* (*Food Hunt*).
-
 * **Simulação Física & Controles Híbridos:** Empuxo e jatos hidrodinâmicos (*Aquaplay*), corpo rígido 2D em sub-passos com colisões elásticas, atrito contínuo e efeito *spin* na bola branca (*Sinuca Pro*, *Pinball* e *Arkanoid*), plataforma com *Coyote Time* e *Jump Buffering* (*Super Mario Web*), dinâmica veicular com vácuo e desgaste de pneus (*Grand Prix 3D*), *7-Bag* com *Wall Kicks* (*Tetris*), *Input Buffering* e eventos unificados (`Pointer Events`, *multi-touch* e *Long Press*).
 
 ### 4. Áudio Procedural (`Web Audio API`)
 
 * **Síntese Sonora em Tempo Real:** Motor 100% procedural baseado em osciladores, ruído filtrado (bolhas d'água), escalas pentatônicas e envelopes ADSR que gera tons musicais, impacto entre esferas de bilhar, ronco de motor por RPM, efeitos chiptune, sons mecânicos de fliperama, fluxos líquidos e fanfarras sem depender de arquivos `.mp3` ou `.wav`.
 
+---
+
 ## 📁 Estrutura do Repositório
 
-```
+```text
 jogos/
-├── index.html                     # Launcher principal dinâmico alimentado por jogos.json
+├── index.html                     # Launcher principal dinâmico alimentado por jogos.json (com suporte PWA)
 ├── jogos.json                     # Catálogo estruturado dos jogos, categorias, tags e miniaturas
-├── levantar-servidor-python.bat   # Atalho Windows para iniciar servidor HTTP local na porta 8000
-├── Abrir no navegador.url         # Atalho direto para http://localhost:8000/
+├── manifest.json                  # Manifesto PWA (nome, ícones, cores e modo standalone)
+├── sw.js                          # Service Worker para cache offline e atualização inteligente
+├── pwa-fix.js                     # Ajuste compartilhado de viewport para jogos em tela cheia no PWA
+├── icon-192.png                   # Ícone do aplicativo PWA (192×192)
+├── icon-512.png                   # Ícone do aplicativo PWA (512×512)
 ├── README.md                      # Documentação geral do repositório
+├── _aux/
+│   ├── levantar-servidor-python.bat # Atalho Windows para iniciar servidor HTTP local na raiz (porta 8000)
+│   └── Abrir no navegador.url       # Atalho direto para http://localhost:8000/
 ├── 2048/
 │   ├── index.html                 # Aplicação completa do 2048 (grades 4×4 e 5×5)
 │   ├── thumb.svg                  # Miniatura vetorial exibida no launcher
@@ -253,26 +272,24 @@ jogos/
     └── README.md                  # Documentação técnica, regras e revisão tática do Xadrez Mestre
 ```
 
+---
+
 ## 🚀 Como Executar Localmente
 
 Como o launcher carrega o catálogo dinamicamente via `fetch('./jogos.json')` (e os jogos de palavras e corrida leem seus respectivos arquivos JSON externos), utilize um servidor HTTP local simples na raiz do projeto:
 
 1. Clone este repositório:
-
    ```bash
    git clone https://github.com/Denis-Tek/jogos.git
    ```
-
 2. Inicie o servidor local na pasta raiz `jogos/`:
-
    * **Via script Windows:** execute `levantar-servidor-python.bat` e abra `Abrir no navegador.url`.
-
    * **Via terminal (qualquer sistema):**
-
      ```bash
      python -m http.server 8000
      ```
-
 3. Acesse `http://localhost:8000/` no seu navegador preferido.
 
-Desenvolvido por [**Denis-Tek**](https://github.com/Denis-Tek).
+---
+
+Desenvolvido por **[Denis-Tek](https://github.com/Denis-Tek)**.
