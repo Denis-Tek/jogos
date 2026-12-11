@@ -1,10 +1,11 @@
-const CACHE_NAME = 'denis-tek-jogos-v2';
+const CACHE_NAME = 'denis-tek-jogos-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
   './jogos.json',
   './manifest.json',
   './pwa-fix.js',
+  './favicon.ico',
   './icon-192.png',
   './icon-512.png'
 ];

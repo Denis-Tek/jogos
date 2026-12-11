@@ -4,9 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Jogos do Denis</title>
+  <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48" type="image/x-icon" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0f172a" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Jogos do Denis" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -1007,6 +1008,7 @@
 
       function playTone(freq, duration = 0.08, type = 'sine', gainVal = 0.06) {
         if (!soundEnabled) return;
+        if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
         try {
           if (!audioCtx) {
             audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1465,7 +1467,6 @@
       }
 
       window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
         deferredPrompt = e;
         if (installAppBtn) installAppBtn.style.display = 'inline-flex';
         if (installHintBadge) installHintBadge.style.display = 'none';
@@ -1551,6 +1552,7 @@
               './jogos.json',
               './manifest.json',
               './pwa-fix.js',
+              './favicon.ico',
               './icon-192.png',
               './icon-512.png'
             ]);
