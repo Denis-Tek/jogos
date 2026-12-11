@@ -597,6 +597,177 @@
       text-decoration: underline;
     }
 
+    .settings-trigger-btn {
+      position: relative;
+    }
+
+    .settings-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 2px var(--bg-secondary);
+      display: none;
+    }
+
+    .settings-dot.visible {
+      display: block;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 40;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .settings-dialog {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      transform: translateY(10px) scale(0.98);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.open .settings-dialog {
+      transform: translateY(0) scale(1);
+    }
+
+    .dialog-header {
+      padding: 1.15rem 1.35rem;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .dialog-header h2 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .dialog-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.18s ease;
+    }
+
+    .dialog-close-btn:hover {
+      border-color: var(--border-accent);
+      color: var(--text-primary);
+      background: rgba(148, 163, 184, 0.12);
+    }
+
+    .dialog-body {
+      padding: 1.15rem 1.35rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .setting-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.42);
+      border: 1px solid var(--border-subtle);
+    }
+
+    [data-theme="light"] .setting-item {
+      background: #f8fafc;
+    }
+
+    .setting-info {
+      min-width: 0;
+    }
+
+    .setting-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .setting-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 0.1rem;
+    }
+
+    .setting-action-btn {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 0.5rem 0.85rem;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-decoration: none;
+      transition: all 0.18s ease;
+    }
+
+    .setting-action-btn:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-1px);
+    }
+
+    .setting-action-btn:disabled {
+      opacity: 0.7;
+      cursor: wait;
+      transform: none;
+    }
+
+    .setting-action-btn.primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+    }
+
+    .setting-action-btn.primary:hover {
+      background: linear-gradient(135deg, #34d399, #10b981);
+    }
+
     .toast-notification {
       position: fixed;
       bottom: 24px;
@@ -707,27 +878,11 @@
         </div>
       </div>
       <div class="header-actions">
-        <button id="offlineCacheBtn" class="icon-btn" type="button" style="border-color: rgba(56, 189, 248, 0.4); color: var(--accent-blue);" title="Baixar todos os jogos para jogar sem internet" aria-label="Baixar jogos offline">
-          <span id="offlineCacheIcon">📥</span>
-          <span id="offlineCacheLabel" class="btn-label">Offline</span>
+        <button id="openSettingsBtn" class="icon-btn settings-trigger-btn" type="button" title="Abrir configurações do aplicativo" aria-label="Configurações" aria-haspopup="dialog" aria-controls="settingsModal">
+          <span>⚙️</span>
+          <span class="btn-label">Configurações</span>
+          <span id="settingsDot" class="settings-dot" aria-hidden="true"></span>
         </button>
-        <button id="installAppBtn" class="icon-btn" type="button" style="display:none; border-color: rgba(16, 185, 129, 0.5); color: #34d399;" title="Instalar aplicativo no dispositivo" aria-label="Instalar aplicativo">
-          <span>📲</span>
-          <span class="btn-label">Instalar</span>
-        </button>
-        <button id="themeToggle" class="icon-btn" type="button" title="Alternar entre tema claro e escuro" aria-label="Alternar tema">
-          <span id="themeIcon">☀️</span>
-        </button>
-        <button id="soundToggle" class="icon-btn" type="button" title="Alternar efeitos sonoros do menu" aria-label="Alternar som">
-          <span id="soundIcon">🔊</span>
-          <span id="soundLabel" class="btn-label">Som Ativo</span>
-        </button>
-        <a class="icon-btn" href="https://github.com/Denis-Tek/jogos" target="_blank" rel="noopener noreferrer" title="Repositório no GitHub" aria-label="Repositório no GitHub">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.04 11.04 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
-          </svg>
-          <span class="btn-label">Repositório</span>
-        </a>
       </div>
     </div>
   </header>
@@ -767,6 +922,74 @@
     </div>
   </main>
 
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsDialogTitle">
+    <div class="settings-dialog">
+      <div class="dialog-header">
+        <h2 id="settingsDialogTitle"><span>⚙️</span><span>Configurações</span></h2>
+        <button id="closeSettingsBtn" class="dialog-close-btn" type="button" title="Fechar configurações" aria-label="Fechar">✕</button>
+      </div>
+      <div class="dialog-body">
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-title">Aparência</div>
+            <div class="setting-sub" id="themeStatusText">Tema escuro ativado</div>
+          </div>
+          <button id="themeToggle" class="setting-action-btn" type="button" title="Alternar entre tema claro e escuro">
+            <span id="themeIcon">☀️</span>
+            <span id="themeBtnLabel">Tema Claro</span>
+          </button>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-title">Efeitos Sonoros</div>
+            <div class="setting-sub" id="soundStatusText">Sons de clique e interface ativos</div>
+          </div>
+          <button id="soundToggle" class="setting-action-btn" type="button" title="Alternar efeitos sonoros do menu">
+            <span id="soundIcon">🔊</span>
+            <span id="soundLabel">Ativo</span>
+          </button>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-title">Jogar Sem Internet</div>
+            <div class="setting-sub" id="offlineStatusText">Salva todos os jogos no dispositivo</div>
+          </div>
+          <button id="offlineCacheBtn" class="setting-action-btn" type="button" style="border-color: rgba(56, 189, 248, 0.45); color: var(--accent-blue);" title="Baixar todos os jogos para jogar sem internet">
+            <span id="offlineCacheIcon">📥</span>
+            <span id="offlineCacheLabel">Baixar Tudo</span>
+          </button>
+        </div>
+
+        <div class="setting-item" id="installSettingRow">
+          <div class="setting-info">
+            <div class="setting-title">Aplicativo (PWA)</div>
+            <div class="setting-sub" id="installStatusText">Instale na tela inicial como app</div>
+          </div>
+          <button id="installAppBtn" class="setting-action-btn primary" type="button" style="display:none;" title="Instalar aplicativo no dispositivo">
+            <span>📲</span>
+            <span>Instalar</span>
+          </button>
+          <span id="installHintBadge" style="font-size: 0.76rem; color: var(--text-muted); font-weight: 600;">Via navegador</span>
+        </div>
+
+        <div class="setting-item">
+          <div class="setting-info">
+            <div class="setting-title">Código-Fonte</div>
+            <div class="setting-sub">Repositório oficial no GitHub</div>
+          </div>
+          <a class="setting-action-btn" href="https://github.com/Denis-Tek/jogos" target="_blank" rel="noopener noreferrer">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.04 11.04 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.24 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+            </svg>
+            <span>GitHub</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toastNotification" class="toast-notification" role="status" aria-live="polite">
     <span id="toastIcon">⭐</span>
     <span id="toastText">Adicionado aos favoritos</span>
@@ -804,15 +1027,50 @@
         } catch (e) {}
       }
 
+      // Modal de Configurações
+      const settingsModal = document.getElementById('settingsModal');
+      const openSettingsBtn = document.getElementById('openSettingsBtn');
+      const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+      const settingsDot = document.getElementById('settingsDot');
+
+      function openSettingsModal() {
+        if (!settingsModal) return;
+        settingsModal.classList.add('open');
+        playTone(540, 0.06, 'sine');
+      }
+
+      function closeSettingsModal() {
+        if (!settingsModal) return;
+        settingsModal.classList.remove('open');
+        playTone(400, 0.05, 'sine');
+      }
+
+      if (openSettingsBtn) openSettingsBtn.addEventListener('click', openSettingsModal);
+      if (closeSettingsBtn) closeSettingsBtn.addEventListener('click', closeSettingsModal);
+      if (settingsModal) {
+        settingsModal.addEventListener('click', (e) => {
+          if (e.target === settingsModal) closeSettingsModal();
+        });
+      }
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && settingsModal && settingsModal.classList.contains('open')) {
+          closeSettingsModal();
+        }
+      });
+
       // Tema Claro / Escuro persistente no localStorage
       const THEME_STORAGE_KEY = 'denis_tek_jogos_tema';
       const themeToggle = document.getElementById('themeToggle');
       const themeIcon = document.getElementById('themeIcon');
+      const themeBtnLabel = document.getElementById('themeBtnLabel');
+      const themeStatusText = document.getElementById('themeStatusText');
 
       function applyTheme(theme) {
         const isLight = theme === 'light';
         document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
         themeIcon.textContent = isLight ? '🌙' : '☀️';
+        if (themeBtnLabel) themeBtnLabel.textContent = isLight ? 'Tema Escuro' : 'Tema Claro';
+        if (themeStatusText) themeStatusText.textContent = isLight ? 'Tema claro ativado' : 'Tema escuro ativado';
         themeToggle.title = isLight ? 'Mudar para tema escuro' : 'Mudar para tema claro';
       }
 
@@ -839,11 +1097,15 @@
       const soundToggle = document.getElementById('soundToggle');
       const soundIcon = document.getElementById('soundIcon');
       const soundLabel = document.getElementById('soundLabel');
+      const soundStatusText = document.getElementById('soundStatusText');
 
       soundToggle.addEventListener('click', () => {
         soundEnabled = !soundEnabled;
         soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
-        soundLabel.textContent = soundEnabled ? 'Som Ativo' : 'Mudo';
+        soundLabel.textContent = soundEnabled ? 'Ativo' : 'Mudo';
+        if (soundStatusText) {
+          soundStatusText.textContent = soundEnabled ? 'Sons de clique e interface ativos' : 'Efeitos sonoros silenciados';
+        }
         if (soundEnabled) playTone(520, 0.09, 'triangle');
       });
 
@@ -1193,10 +1455,21 @@
 
       let deferredPrompt = null;
       const installAppBtn = document.getElementById('installAppBtn');
+      const installHintBadge = document.getElementById('installHintBadge');
+      const installStatusText = document.getElementById('installStatusText');
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+      if (isStandalone) {
+        if (installHintBadge) installHintBadge.textContent = 'Instalado ✅';
+        if (installStatusText) installStatusText.textContent = 'Executando como aplicativo instalado';
+      }
+
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
         if (installAppBtn) installAppBtn.style.display = 'inline-flex';
+        if (installHintBadge) installHintBadge.style.display = 'none';
+        if (settingsDot) settingsDot.classList.add('visible');
       });
 
       if (installAppBtn) {
@@ -1210,25 +1483,37 @@
           }
           deferredPrompt = null;
           installAppBtn.style.display = 'none';
+          if (installHintBadge) {
+            installHintBadge.textContent = 'Instalado ✅';
+            installHintBadge.style.display = 'inline';
+          }
+          if (settingsDot) settingsDot.classList.remove('visible');
         });
       }
 
       window.addEventListener('appinstalled', () => {
         deferredPrompt = null;
         if (installAppBtn) installAppBtn.style.display = 'none';
+        if (installHintBadge) {
+          installHintBadge.textContent = 'Instalado ✅';
+          installHintBadge.style.display = 'inline';
+        }
+        if (installStatusText) installStatusText.textContent = 'Executando como aplicativo instalado';
+        if (settingsDot) settingsDot.classList.remove('visible');
       });
 
       // Download sob demanda de todos os jogos e recursos para uso 100% offline
       const offlineCacheBtn = document.getElementById('offlineCacheBtn');
       const offlineCacheIcon = document.getElementById('offlineCacheIcon');
       const offlineCacheLabel = document.getElementById('offlineCacheLabel');
+      const offlineStatusText = document.getElementById('offlineStatusText');
       const OFFLINE_FLAG_KEY = 'denis_tek_jogos_offline_ready_v2';
       let isCachingOffline = false;
 
-
       function markOfflineReady(total) {
         if (offlineCacheIcon) offlineCacheIcon.textContent = '✅';
-        if (offlineCacheLabel) offlineCacheLabel.textContent = 'Offline OK';
+        if (offlineCacheLabel) offlineCacheLabel.textContent = 'Atualizar';
+        if (offlineStatusText) offlineStatusText.textContent = `${total} jogos salvos para jogar sem internet`;
         if (offlineCacheBtn) {
           offlineCacheBtn.style.borderColor = 'rgba(16, 185, 129, 0.55)';
           offlineCacheBtn.style.color = '#34d399';
