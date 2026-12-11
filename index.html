@@ -1225,12 +1225,6 @@
       const OFFLINE_FLAG_KEY = 'denis_tek_jogos_offline_ready_v2';
       let isCachingOffline = false;
 
-      const EXTRA_GAME_ASSETS = [
-        './caca-palavras/palavras.json',
-        './jogo-da-forca/palavras.json',
-        './palavras-cruzadas/palavras.json',
-        './grand-prix-3d/circuitos.json'
-      ];
 
       function markOfflineReady(total) {
         if (offlineCacheIcon) offlineCacheIcon.textContent = '✅';
@@ -1273,8 +1267,7 @@
               './manifest.json',
               './pwa-fix.js',
               './icon-192.png',
-              './icon-512.png',
-              ...EXTRA_GAME_ASSETS
+              './icon-512.png'
             ]);
 
             list.forEach((g) => {
@@ -1283,6 +1276,11 @@
                 urls.add(g.url.endsWith('/') ? `${g.url}index.html` : g.url);
               }
               if (g.thumb) urls.add(g.thumb);
+              if (Array.isArray(g.extraAssets)) {
+                g.extraAssets.forEach((assetUrl) => {
+                  if (assetUrl) urls.add(assetUrl);
+                });
+              }
             });
 
             const urlList = [...urls];

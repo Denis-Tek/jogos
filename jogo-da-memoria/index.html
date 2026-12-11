@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jogo da Memória</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-elev: #1e293b;
+      --bg-card-back: linear-gradient(135deg, #2563eb 0%, #1d4ed8 55%, #1e40af 100%);
+      --bg-card-front: #f8fafc;
+      --card-front-text: #0f172a;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.16);
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      --flip-duration: 420ms;
+    }
+
+    body.light {
+      --bg: #f1f5f9;
+      --bg-elev: #ffffff;
+      --bg-card-back: linear-gradient(135deg, #3b82f6 0%, #2563eb 55%, #1d4ed8 100%);
+      --bg-card-front: #ffffff;
+      --card-front-text: #0f172a;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-strong: #0369a1;
+      --success: #059669;
+      --success-bg: rgba(5, 150, 105, 0.12);
+      --danger: #dc2626;
+      --warning: #d97706;
+      --shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 8px 12px 10px;
+      gap: 7px;
+    }
+
+    /* Cabeçalho compacto */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 38px;
+      padding-right: 4px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.02rem, 2.5vw, 1.28rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Barra de controles */
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .ctrl-select {
+      width: 100%;
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .ctrl-select:focus {
+      border-color: var(--accent);
+    }
+
+    /* HUD / Placar */
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      min-height: 36px;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .stat span.val {
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .player-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-weight: 700;
+      opacity: 0.65;
+      transition: all 0.2s ease;
+    }
+
+    .player-pill.active {
+      opacity: 1;
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+    }
+
+    .turn-banner {
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Palco do tabuleiro */
+    .stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .board {
+      display: grid;
+      gap: 8px;
+      justify-content: center;
+      align-content: center;
+      margin: auto;
+    }
+
+    /* Carta 3D */
+    .card {
+      perspective: 900px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .card.locked {
+      cursor: default;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform var(--flip-duration) cubic-bezier(0.22, 0.85, 0.35, 1);
+      border-radius: 12px;
+    }
+
+    .card.flipped .card-inner,
+    .card.matched .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+      border: 1.5px solid var(--border);
+      overflow: hidden;
+    }
+
+    .card-back {
+      background: var(--bg-card-back);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .card-back::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 8px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.32);
+      pointer-events: none;
+    }
+
+    .card-back-mark {
+      font-size: clamp(1.05rem, 3vw, 1.55rem);
+      font-weight: 900;
+      color: rgba(255, 255, 255, 0.85);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-front {
+      background: var(--bg-card-front);
+      color: var(--card-front-text);
+      transform: rotateY(180deg);
+      padding: 6px 4px 5px;
+      gap: 3px;
+    }
+
+    .card-front svg {
+      width: 64%;
+      height: 64%;
+      max-width: 72px;
+      max-height: 72px;
+      flex-shrink: 0;
+    }
+
+    .card-label {
+      font-size: clamp(0.58rem, 1.5vw, 0.74rem);
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      text-align: center;
+      line-height: 1.05;
+      color: #1e293b;
+      max-width: 94%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card.matched .card-front {
+      border-color: var(--success);
+      background: #ecfdf5;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.32), 0 6px 14px rgba(16, 185, 129, 0.22);
+    }
+
+    .card.just-matched .card-inner {
+      animation: matchPop 0.42s ease;
+    }
+
+    .card.wrong .card-inner {
+      animation: wrongShake 0.38s ease;
+    }
+
+    @keyframes matchPop {
+      0% { transform: rotateY(180deg) scale(1); }
+      50% { transform: rotateY(180deg) scale(1.07); }
+      100% { transform: rotateY(180deg) scale(1); }
+    }
+
+    @keyframes wrongShake {
+      0%, 100% { transform: rotateY(180deg) translateX(0); }
+      25% { transform: rotateY(180deg) translateX(-5px); }
+      75% { transform: rotateY(180deg) translateX(5px); }
+    }
+
+    /* Confetes */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      overflow: hidden;
+    }
+
+    .confetti {
+      position: absolute;
+      top: -12px;
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105dvh) rotate(720deg);
+        opacity: 0.9;
+      }
+    }
+
+    /* Modal de Vitória */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 390px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-trophy {
+      font-size: 2.6rem;
+      line-height: 1;
+    }
+
+    .modal h2 {
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .modal p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: var(--bg);
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .modal-stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .modal-stat-item small {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .modal-stat-item strong {
+      font-size: 1.05rem;
+      color: var(--accent);
+    }
+
+    .record-tag {
+      display: inline-block;
+      margin: 0 auto;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--success-bg);
+      color: var(--success);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .primary-btn {
+      height: 40px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent-strong);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.12s ease;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    @media (max-width: 480px) {
+      .app {
+        padding: 6px 8px 8px;
+        gap: 6px;
+      }
+      .hud {
+        padding: 5px 8px;
+        font-size: 0.76rem;
+      }
+      .hud-group {
+        gap: 8px;
+      }
+      .board {
+        gap: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>🃏 Jogo da Memória</h1>
+      </div>
+      <div class="actions">
+        <button class="icon-btn" id="btnSound" title="Alternar som" aria-label="Alternar som">🔊</button>
+        <button class="icon-btn" id="btnTheme" title="Alternar tema claro/escuro" aria-label="Alternar tema">☀️</button>
+        <button class="icon-btn" id="btnPeek" title="Espiada rápida" aria-label="Espiada rápida">👁️</button>
+        <button class="icon-btn" id="btnRestart" title="Nova partida" aria-label="Nova partida">↻</button>
+      </div>
+    </header>
+
+    <section class="controls" aria-label="Configurações da partida">
+      <select class="ctrl-select" id="selTheme" aria-label="Tema das cartas">
+        <option value="biblia">Tema: Bíblia</option>
+        <option value="brasil">Tema: Brasil</option>
+        <option value="animais">Tema: Animais</option>
+        <option value="classico">Tema: Clássico</option>
+      </select>
+
+      <select class="ctrl-select" id="selGrid" aria-label="Tamanho da grade">
+        <option value="facil">Fácil (4×3)</option>
+        <option value="medio" selected>Médio (4×4)</option>
+        <option value="dificil">Difícil (6×4)</option>
+        <option value="mestre">Mestre (6×6)</option>
+      </select>
+
+      <select class="ctrl-select" id="selMode" aria-label="Modo de jogo">
+        <option value="solo" selected>1 Jogador</option>
+        <option value="ai-facil">vs IA (Fácil)</option>
+        <option value="ai-medio">vs IA (Médio)</option>
+        <option value="ai-dificil">vs IA (Difícil)</option>
+        <option value="2p">2 Jogadores</option>
+      </select>
+    </section>
+
+    <section class="hud" id="hudBar" aria-live="polite"></section>
+
+    <main class="stage" id="stage">
+      <div class="board" id="board" role="grid" aria-label="Tabuleiro do Jogo da Memória"></div>
+    </main>
+  </div>
+
+  <div class="confetti-layer" id="confettiLayer"></div>
+
+  <div class="modal-backdrop" id="winModal" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="modal">
+      <div class="modal-trophy" id="winTrophy">🏆</div>
+      <h2 id="winTitle">Parabéns!</h2>
+      <p id="winSubtitle">Você encontrou todos os pares.</p>
+      <div class="record-tag" id="winRecordTag" style="display:none;"></div>
+      <div class="modal-stats" id="winStats"></div>
+      <button class="primary-btn" id="btnPlayAgain">Jogar Novamente</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // =========================================================================
+      // CONFIGURAÇÃO PADRÃO (FALLBACK EMBUTIDO)
+      // Sobrescrita automaticamente por ./config.json quando disponível
+      // =========================================================================
+      const DEFAULT_CONFIG = {
+        temposMs: {
+          espiadaInicial: 1600,
+          espiadaInicialMestre: 1800,
+          espiadaManual: 1600,
+          espiadaManualMestre: 1800,
+          duplaDiferenteAntesDeDesvirar: 850,
+          confirmacaoParAcertado: 420,
+          animacaoGiroCarta: 420,
+          iaAtrasoPrimeiraCarta: 450,
+          iaAtrasoSegundaCarta: 520,
+          iaAtrasoAposAcerto: 480
+        },
+        ia: {
+          facil: { memorySize: 3, recallChance: 0.45 },
+          medio: { memorySize: 6, recallChance: 0.75 },
+          dificil: { memorySize: 12, recallChance: 0.95 }
+        },
+        grades: {
+          facil: { label: "Fácil (4×3)", cols: 4, rows: 3 },
+          medio: { label: "Médio (4×4)", cols: 4, rows: 4 },
+          dificil: { label: "Difícil (6×4)", cols: 6, rows: 4 },
+          mestre: { label: "Mestre (6×6)", cols: 6, rows: 6 }
+        },
+        regras: {
+          espiadaAutomaticaNoInicio: false,
+          limiteEspiadasPorPartida: 1,
+          espiadaInvalidaRecorde: true,
+          storageKey: "memoria_denistek_v1"
+        }
+      };
+
+      let CONFIG = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+
+      function deepMergeConfig(base, override) {
+        if (!override || typeof override !== "object") return base;
+        const result = Array.isArray(base) ? [...base] : { ...base };
+        for (const key of Object.keys(override)) {
+          const val = override[key];
+          if (val !== null && typeof val === "object" && !Array.isArray(val) && typeof base[key] === "object" && base[key] !== null) {
+            result[key] = deepMergeConfig(base[key], val);
+          } else if (val !== undefined) {
+            result[key] = val;
+          }
+        }
+        return result;
+      }
+
+      function applyConfigToUI() {
+        document.documentElement.style.setProperty("--flip-duration", `${CONFIG.temposMs.animacaoGiroCarta}ms`);
+        const selGrid = document.getElementById("selGrid");
+        if (selGrid && CONFIG.grades) {
+          for (const opt of selGrid.options) {
+            if (CONFIG.grades[opt.value] && CONFIG.grades[opt.value].label) {
+              opt.textContent = CONFIG.grades[opt.value].label;
+            }
+          }
+        }
+      }
+
+      async function loadExternalConfig() {
+        try {
+          const response = await fetch("./config.json", { cache: "no-store" });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const externalData = await response.json();
+          CONFIG = deepMergeConfig(DEFAULT_CONFIG, externalData);
+        } catch (err) {
+          CONFIG = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+        }
+        applyConfigToUI();
+      }
+
+      // =========================================================================
+      // ACERVO VETORIAL INLINE (18 CARTAS POR TEMA)
+      // =========================================================================
+      const THEMES = {
+        biblia: [
+          { id: "arca", label: "Arca", svg: `<svg viewBox="0 0 64 64"><path d="M8 38h48l-6 14H14L8 38z" fill="#92400e"/><rect x="16" y="24" width="32" height="14" rx="2" fill="#b45309"/><path d="M12 24l20-12 20 12H12z" fill="#d97706"/><rect x="28" y="28" width="8" height="10" fill="#fef3c7"/><path d="M6 52c6 3 12-3 18 0s12-3 18 0 12-3 16 0" stroke="#0284c7" stroke-width="3" fill="none"/></svg>` },
+          { id: "pomba", label: "Pomba", svg: `<svg viewBox="0 0 64 64"><path d="M14 34c6-12 20-14 28-6l10-6-4 12c4 6 0 14-10 16-10 2-18-4-24-16z" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/><circle cx="41" cy="29" r="2" fill="#0f172a"/><path d="M47 30l6 2-6 2z" fill="#f59e0b"/><path d="M22 42c-4 4-8 6-12 6" stroke="#16a34a" stroke-width="2.5" fill="none"/></svg>` },
+          { id: "tabuas", label: "Tábuas", svg: `<svg viewBox="0 0 64 64"><path d="M14 52V22a10 10 0 0 1 20 0v30H14z" fill="#94a3b8" stroke="#475569" stroke-width="2"/><path d="M30 52V22a10 10 0 0 1 20 0v30H30z" fill="#cbd5e1" stroke="#475569" stroke-width="2"/><path d="M19 26h10M19 33h10M19 40h10M35 26h10M35 33h10M35 40h10" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/></svg>` },
+          { id: "coroa", label: "Coroa", svg: `<svg viewBox="0 0 64 64"><path d="M10 46L14 20l12 12 6-16 6 16 12-12 4 26H10z" fill="#f59e0b" stroke="#b45309" stroke-width="2"/><rect x="10" y="46" width="44" height="6" rx="2" fill="#d97706"/><circle cx="32" cy="36" r="3" fill="#ef4444"/><circle cx="20" cy="38" r="2.5" fill="#3b82f6"/><circle cx="44" cy="38" r="2.5" fill="#10b981"/></svg>` },
+          { id: "harpa", label: "Harpa", svg: `<svg viewBox="0 0 64 64"><path d="M18 12v40M14 52h34c4 0 6-4 4-8-6-10-4-24 2-32H14" stroke="#b45309" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M23 16v34M29 18v32M35 22v28M41 28v22" stroke="#f59e0b" stroke-width="1.8"/></svg>` },
+          { id: "peixe", label: "Peixe", svg: `<svg viewBox="0 0 64 64"><path d="M10 32c10-14 28-14 38 0-10 14-28 14-38 0z" fill="#0ea5e9" stroke="#0369a1" stroke-width="2"/><path d="M46 32l10-9v18l-10-9z" fill="#0284c7"/><circle cx="20" cy="30" r="2.5" fill="#ffffff"/><circle cx="20" cy="30" r="1.2" fill="#0f172a"/></svg>` },
+          { id: "leao", label: "Leão", svg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="21" fill="#b45309"/><circle cx="32" cy="33" r="14" fill="#fbbf24"/><circle cx="27" cy="30" r="2" fill="#0f172a"/><circle cx="37" cy="30" r="2" fill="#0f172a"/><path d="M29 36h6l-3 4z" fill="#78350f"/><path d="M27 42q5 4 10 0" stroke="#78350f" stroke-width="2" fill="none"/></svg>` },
+          { id: "cordeiro", label: "Cordeiro", svg: `<svg viewBox="0 0 64 64"><circle cx="26" cy="34" r="13" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/><circle cx="38" cy="34" r="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/><circle cx="20" cy="32" r="8" fill="#cbd5e1"/><circle cx="18" cy="31" r="1.8" fill="#0f172a"/><path d="M24 46v8M38 46v8" stroke="#475569" stroke-width="3" stroke-linecap="round"/></svg>` },
+          { id: "estrela", label: "Estrela", svg: `<svg viewBox="0 0 64 64"><path d="M32 6l6 18 18 2-14 11 4 19-14-10-14 10 4-19-14-11 18-2z" fill="#facc15" stroke="#ca8a04" stroke-width="2"/></svg>` },
+          { id: "pergaminho", label: "Rolo", svg: `<svg viewBox="0 0 64 64"><rect x="16" y="14" width="32" height="36" rx="3" fill="#fef3c7" stroke="#b45309" stroke-width="2"/><rect x="12" y="10" width="40" height="7" rx="3.5" fill="#d97706"/><rect x="12" y="47" width="40" height="7" rx="3.5" fill="#d97706"/><path d="M22 24h20M22 31h20M22 38h14" stroke="#92400e" stroke-width="2.2" stroke-linecap="round"/></svg>` },
+          { id: "candelabro", label: "Menorá", svg: `<svg viewBox="0 0 64 64"><path d="M32 16v36M22 52h20" stroke="#d97706" stroke-width="3.5" stroke-linecap="round"/><path d="M14 20c0 12 36 12 36 0M20 20c0 8 24 8 24 0" stroke="#f59e0b" stroke-width="3" fill="none"/><circle cx="14" cy="15" r="2.5" fill="#ef4444"/><circle cx="20" cy="15" r="2.5" fill="#ef4444"/><circle cx="32" cy="11" r="2.5" fill="#ef4444"/><circle cx="44" cy="15" r="2.5" fill="#ef4444"/><circle cx="50" cy="15" r="2.5" fill="#ef4444"/></svg>` },
+          { id: "trombeta", label: "Shofar", svg: `<svg viewBox="0 0 64 64"><path d="M12 42c14 2 26-4 36-22l6 8C42 46 26 52 12 46z" fill="#d97706" stroke="#78350f" stroke-width="2"/><ellipse cx="51" cy="24" rx="4" ry="7" transform="rotate(-35 51 24)" fill="#fef3c7" stroke="#78350f" stroke-width="2"/></svg>` },
+          { id: "oliveira", label: "Oliveira", svg: `<svg viewBox="0 0 64 64"><path d="M14 50c12-10 24-22 36-36" stroke="#15803d" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="26" cy="30" rx="6" ry="3.5" transform="rotate(-35 26 30)" fill="#22c55e"/><ellipse cx="38" cy="22" rx="6" ry="3.5" transform="rotate(-35 38 22)" fill="#22c55e"/><ellipse cx="36" cy="38" rx="6" ry="3.5" transform="rotate(20 36 38)" fill="#16a34a"/><circle cx="28" cy="42" r="3.5" fill="#1e293b"/></svg>` },
+          { id: "paes", label: "Pães", svg: `<svg viewBox="0 0 64 64"><ellipse cx="26" cy="30" rx="14" ry="8" fill="#d97706" stroke="#92400e" stroke-width="2"/><ellipse cx="38" cy="40" rx="14" ry="8" fill="#f59e0b" stroke="#92400e" stroke-width="2"/><path d="M20 28l4 4M28 27l4 4M32 38l4 4M40 37l4 4" stroke="#fef3c7" stroke-width="2" stroke-linecap="round"/></svg>` },
+          { id: "uva", label: "Videira", svg: `<svg viewBox="0 0 64 64"><path d="M32 10v8" stroke="#15803d" stroke-width="3"/><circle cx="26" cy="24" r="5.5" fill="#7e22ce"/><circle cx="38" cy="24" r="5.5" fill="#9333ea"/><circle cx="22" cy="34" r="5.5" fill="#6b21a8"/><circle cx="32" cy="34" r="5.5" fill="#7e22ce"/><circle cx="42" cy="34" r="5.5" fill="#9333ea"/><circle cx="27" cy="44" r="5.5" fill="#7e22ce"/><circle cx="37" cy="44" r="5.5" fill="#6b21a8"/><circle cx="32" cy="53" r="5.5" fill="#581c87"/></svg>` },
+          { id: "arcoiris", label: "Aliança", svg: `<svg viewBox="0 0 64 64"><path d="M10 46a22 22 0 0 1 44 0" stroke="#ef4444" stroke-width="4" fill="none"/><path d="M14 46a18 18 0 0 1 36 0" stroke="#f59e0b" stroke-width="4" fill="none"/><path d="M18 46a14 14 0 0 1 28 0" stroke="#22c55e" stroke-width="4" fill="none"/><path d="M22 46a10 10 0 0 1 20 0" stroke="#3b82f6" stroke-width="4" fill="none"/></svg>` },
+          { id: "escudo", label: "Escudo", svg: `<svg viewBox="0 0 64 64"><path d="M32 8l20 8v16c0 13-8.5 21-20 25-11.5-4-20-12-20-25V16l20-8z" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5"/><path d="M32 16v32M20 28h24" stroke="#facc15" stroke-width="4" stroke-linecap="round"/></svg>` },
+          { id: "lamparina", label: "Candeia", svg: `<svg viewBox="0 0 64 64"><path d="M16 38h28l-6 12H22l-6-12z" fill="#d97706" stroke="#78350f" stroke-width="2"/><path d="M16 40c-6 0-6 8 0 8" stroke="#78350f" stroke-width="3" fill="none"/><path d="M46 34c4-6 0-14-3-16-3 2-7 10-3 16z" fill="#f97316"/><circle cx="43" cy="29" r="2.5" fill="#fef08a"/></svg>` }
+        ],
+        brasil: [
+          { id: "bandeira", label: "Bandeira", svg: `<svg viewBox="0 0 64 64"><rect x="8" y="14" width="48" height="36" rx="4" fill="#16a34a"/><polygon points="32,18 52,32 32,46 12,32" fill="#facc15"/><circle cx="32" cy="32" r="8.5" fill="#1d4ed8"/><path d="M24 31c5-2 11-1 16 2" stroke="#ffffff" stroke-width="2" fill="none"/></svg>` },
+          { id: "tucano", label: "Tucano", svg: `<svg viewBox="0 0 64 64"><path d="M22 48c-4-12 0-26 10-28v28H22z" fill="#0f172a"/><circle cx="30" cy="26" r="6" fill="#fef08a"/><path d="M32 22c12-2 20 2 22 8-8 2-16 2-22 0z" fill="#f97316"/><path d="M50 25c3 1 4 3 4 5l-5 1z" fill="#0f172a"/><circle cx="29" cy="24" r="1.8" fill="#0f172a"/></svg>` },
+          { id: "arara", label: "Arara", svg: `<svg viewBox="0 0 64 64"><path d="M24 14c10 0 16 10 14 26l-8 14-6-14c-2-14 0-26 0-26z" fill="#ef4444"/><path d="M26 26h10v10H26z" fill="#facc15"/><path d="M27 36h8l-4 18z" fill="#2563eb"/><circle cx="29" cy="20" r="2" fill="#0f172a"/><path d="M22 20l-5 4 5 2z" fill="#e2e8f0"/></svg>` },
+          { id: "onca", label: "Onça", svg: `<svg viewBox="0 0 64 64"><circle cx="18" cy="18" r="6" fill="#f59e0b"/><circle cx="46" cy="18" r="6" fill="#f59e0b"/><circle cx="32" cy="34" r="18" fill="#fbbf24" stroke="#b45309" stroke-width="2"/><circle cx="26" cy="31" r="2.2" fill="#0f172a"/><circle cx="38" cy="31" r="2.2" fill="#0f172a"/><path d="M29 38h6l-3 4z" fill="#78350f"/><circle cx="22" cy="24" r="2" fill="#78350f"/><circle cx="42" cy="24" r="2" fill="#78350f"/></svg>` },
+          { id: "cafe", label: "Café", svg: `<svg viewBox="0 0 64 64"><path d="M16 26h26v14a12 12 0 0 1-12 12h-2a12 12 0 0 1-12-12V26z" fill="#e2e8f0" stroke="#475569" stroke-width="2"/><path d="M42 30h5a5 5 0 0 1 0 10h-5" stroke="#475569" stroke-width="3" fill="none"/><path d="M23 19c0-4 3-4 3-8M31 19c0-4 3-4 3-8" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/></svg>` },
+          { id: "futebol", label: "Futebol", svg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="21" fill="#f8fafc" stroke="#1e293b" stroke-width="2.5"/><polygon points="32,22 40,28 37,37 27,37 24,28" fill="#0f172a"/><path d="M32 22v-10M40 28l10-3M37 37l6 9M27 37l-6 9M24 28l-10-3" stroke="#0f172a" stroke-width="2.2"/></svg>` },
+          { id: "pandeiro", label: "Pandeiro", svg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" fill="#fef3c7" stroke="#b45309" stroke-width="5"/><circle cx="32" cy="12" r="3" fill="#facc15"/><circle cx="52" cy="32" r="3" fill="#facc15"/><circle cx="32" cy="52" r="3" fill="#facc15"/><circle cx="12" cy="32" r="3" fill="#facc15"/></svg>` },
+          { id: "violao", label: "Violão", svg: `<svg viewBox="0 0 64 64"><path d="M46 10l8 8-14 14" stroke="#78350f" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="40" r="13" fill="#d97706" stroke="#78350f" stroke-width="2"/><circle cx="33" cy="31" r="9" fill="#d97706" stroke="#78350f" stroke-width="2"/><circle cx="27" cy="37" r="4" fill="#451a03"/></svg>` },
+          { id: "coco", label: "Água de Coco", svg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="38" r="16" fill="#15803d" stroke="#14532d" stroke-width="2"/><ellipse cx="32" cy="25" rx="9" ry="3.5" fill="#fef3c7"/><path d="M33 25l10-14 6 2" stroke="#ef4444" stroke-width="3" fill="none" stroke-linecap="round"/></svg>` },
+          { id: "brigadeiro", label: "Brigadeiro", svg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="15" fill="#451a03"/><path d="M16 38l4 14h24l4-14z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/><circle cx="28" cy="26" r="1.5" fill="#92400e"/><circle cx="35" cy="28" r="1.5" fill="#92400e"/><circle cx="31" cy="22" r="1.5" fill="#92400e"/></svg>` },
+          { id: "paodequeijo", label: "Pão de Queijo", svg: `<svg viewBox="0 0 64 64"><path d="M14 42c0-12 8-20 18-20s18 8 18 20c0 5-8 8-18 8s-18-3-18-8z" fill="#f59e0b" stroke="#b45309" stroke-width="2"/><path d="M24 28c4-2 12-2 16 0" stroke="#fef3c7" stroke-width="2.5" stroke-linecap="round"/></svg>` },
+          { id: "ipe", label: "Ipê Amarelo", svg: `<svg viewBox="0 0 64 64"><path d="M32 54V34" stroke="#78350f" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="22" r="12" fill="#facc15"/><circle cx="21" cy="28" r="10" fill="#eab308"/><circle cx="43" cy="28" r="10" fill="#eab308"/><circle cx="32" cy="30" r="10" fill="#fde047"/></svg>` },
+          { id: "cristo", label: "Corcovado", svg: `<svg viewBox="0 0 64 64"><path d="M28 52V22h8v30z" fill="#cbd5e1"/><path d="M12 24h40v5H12z" fill="#e2e8f0"/><circle cx="32" cy="17" r="4" fill="#e2e8f0"/><path d="M18 52h28v4H18z" fill="#64748b"/></svg>` },
+          { id: "araucaria", label: "Araucária", svg: `<svg viewBox="0 0 64 64"><path d="M32 54V22" stroke="#78350f" stroke-width="4.5"/><path d="M14 22c6 4 30 4 36 0" stroke="#15803d" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="32" cy="18" rx="18" ry="5" fill="#16a34a"/></svg>` },
+          { id: "capivara", label: "Capivara", svg: `<svg viewBox="0 0 64 64"><rect x="16" y="24" width="32" height="20" rx="10" fill="#92400e"/><circle cx="44" cy="24" r="9" fill="#a16207"/><circle cx="47" cy="22" r="1.8" fill="#0f172a"/><path d="M22 44v8M40 44v8" stroke="#78350f" stroke-width="4" stroke-linecap="round"/></svg>` },
+          { id: "solpraia", label: "Sol & Mar", svg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="28" r="12" fill="#facc15"/><path d="M8 42c8-4 16 4 24 0s16 4 24 0v10H8z" fill="#0284c7"/></svg>` },
+          { id: "acai", label: "Açaí", svg: `<svg viewBox="0 0 64 64"><path d="M14 28h36l-5 18H19l-5-18z" fill="#581c87"/><path d="M18 28c4-6 24-6 28 0" fill="#7e22ce"/><circle cx="26" cy="25" r="3" fill="#facc15"/><circle cx="34" cy="24" r="3" fill="#ef4444"/></svg>` },
+          { id: "chimarrao", label: "Chimarrão", svg: `<svg viewBox="0 0 64 64"><path d="M22 24h20l3 14c0 8-6 14-13 14s-13-6-13-14l3-14z" fill="#78350f"/><ellipse cx="32" cy="24" rx="10" ry="3.5" fill="#16a34a"/><path d="M36 24l8-14" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/></svg>` }
+        ],
+        animais: [
+          { id: "cachorro", label: "Cachorro", svg: `<svg viewBox="0 0 64 64"><ellipse cx="16" cy="28" rx="5" ry="11" fill="#78350f"/><ellipse cx="48" cy="28" rx="5" ry="11" fill="#78350f"/><circle cx="32" cy="32" r="16" fill="#d97706"/><circle cx="26" cy="29" r="2.2" fill="#0f172a"/><circle cx="38" cy="29" r="2.2" fill="#0f172a"/><ellipse cx="32" cy="36" rx="4" ry="3" fill="#0f172a"/></svg>` },
+          { id: "gato", label: "Gato", svg: `<svg viewBox="0 0 64 64"><polygon points="16,26 18,12 28,20" fill="#64748b"/><polygon points="48,26 46,12 36,20" fill="#64748b"/><circle cx="32" cy="34" r="16" fill="#94a3b8"/><circle cx="26" cy="31" r="2.2" fill="#0f172a"/><circle cx="38" cy="31" r="2.2" fill="#0f172a"/><polygon points="32,35 29,38 35,38" fill="#f43f5e"/></svg>` },
+          { id: "raposa", label: "Raposa", svg: `<svg viewBox="0 0 64 64"><polygon points="14,28 18,10 28,22" fill="#ea580c"/><polygon points="50,28 46,10 36,22" fill="#ea580c"/><path d="M14 28c0 12 18 22 18 22s18-10 18-22c0-8-8-10-18-10s-18 2-18 10z" fill="#f97316"/><path d="M16 32c6 0 12 6 16 16 4-10 10-16 16-16" fill="#ffffff"/><circle cx="25" cy="30" r="2" fill="#0f172a"/><circle cx="39" cy="30" r="2" fill="#0f172a"/><circle cx="32" cy="46" r="2.5" fill="#0f172a"/></svg>` },
+          { id: "coruja", label: "Coruja", svg: `<svg viewBox="0 0 64 64"><rect x="18" y="14" width="28" height="38" rx="14" fill="#78350f"/><circle cx="26" cy="27" r="6" fill="#fef08a"/><circle cx="38" cy="27" r="6" fill="#fef08a"/><circle cx="26" cy="27" r="2.5" fill="#0f172a"/><circle cx="38" cy="27" r="2.5" fill="#0f172a"/><polygon points="32,31 29,36 35,36" fill="#f59e0b"/></svg>` },
+          { id: "elefante", label: "Elefante", svg: `<svg viewBox="0 0 64 64"><circle cx="15" cy="30" r="10" fill="#64748b"/><circle cx="49" cy="30" r="10" fill="#64748b"/><circle cx="32" cy="30" r="14" fill="#94a3b8"/><path d="M29 34v14c0 4 6 4 6 0" stroke="#94a3b8" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="27" cy="27" r="2" fill="#0f172a"/><circle cx="37" cy="27" r="2" fill="#0f172a"/></svg>` },
+          { id: "panda", label: "Panda", svg: `<svg viewBox="0 0 64 64"><circle cx="17" cy="17" r="6" fill="#0f172a"/><circle cx="47" cy="17" r="6" fill="#0f172a"/><circle cx="32" cy="34" r="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><ellipse cx="25" cy="31" rx="4.5" ry="5.5" fill="#0f172a"/><ellipse cx="39" cy="31" rx="4.5" ry="5.5" fill="#0f172a"/><circle cx="25" cy="30" r="1.5" fill="#ffffff"/><circle cx="39" cy="30" r="1.5" fill="#ffffff"/><ellipse cx="32" cy="39" rx="3.5" ry="2.2" fill="#0f172a"/></svg>` },
+          { id: "pinguim", label: "Pinguim", svg: `<svg viewBox="0 0 64 64"><ellipse cx="32" cy="34" rx="15" ry="20" fill="#0f172a"/><ellipse cx="32" cy="37" rx="10" ry="15" fill="#f8fafc"/><circle cx="27" cy="24" r="2" fill="#0f172a"/><circle cx="37" cy="24" r="2" fill="#0f172a"/><polygon points="32,27 28,31 36,31" fill="#f97316"/></svg>` },
+          { id: "sapo", label: "Sapo", svg: `<svg viewBox="0 0 64 64"><circle cx="22" cy="20" r="6" fill="#22c55e"/><circle cx="42" cy="20" r="6" fill="#22c55e"/><circle cx="22" cy="20" r="2.5" fill="#0f172a"/><circle cx="42" cy="20" r="2.5" fill="#0f172a"/><ellipse cx="32" cy="36" rx="18" ry="14" fill="#16a34a"/><path d="M23 39q9 6 18 0" stroke="#0f172a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>` },
+          { id: "tartaruga", label: "Tartaruga", svg: `<svg viewBox="0 0 64 64"><path d="M14 38a18 18 0 0 1 36 0H14z" fill="#15803d"/><circle cx="52" cy="36" r="5" fill="#22c55e"/><path d="M18 38v7M44 38v7" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/></svg>` },
+          { id: "abelha", label: "Abelha", svg: `<svg viewBox="0 0 64 64"><ellipse cx="26" cy="20" rx="8" ry="5" fill="#e0f2fe"/><ellipse cx="38" cy="20" rx="8" ry="5" fill="#e0f2fe"/><ellipse cx="32" cy="36" rx="16" ry="12" fill="#facc15"/><path d="M26 25v22M32 24v24M38 25v22" stroke="#0f172a" stroke-width="3.5"/></svg>` },
+          { id: "borboleta", label: "Borboleta", svg: `<svg viewBox="0 0 64 64"><ellipse cx="20" cy="25" rx="11" ry="9" fill="#ec4899"/><ellipse cx="44" cy="25" rx="11" ry="9" fill="#ec4899"/><ellipse cx="22" cy="41" rx="9" ry="8" fill="#f472b6"/><ellipse cx="42" cy="41" rx="9" ry="8" fill="#f472b6"/><rect x="30" y="16" width="4" height="34" rx="2" fill="#0f172a"/></svg>` },
+          { id: "baleia", label: "Baleia", svg: `<svg viewBox="0 0 64 64"><path d="M10 36c0-12 12-18 26-18 10 0 16 6 16 14l6-6v16l-6-4c-4 8-14 10-26 10-10 0-16-4-16-12z" fill="#0284c7"/><circle cx="20" cy="33" r="2" fill="#ffffff"/><path d="M32 18v-7M29 13l3-3 3 3" stroke="#38bdf8" stroke-width="2.5" fill="none"/></svg>` },
+          { id: "polvo", label: "Polvo", svg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="24" r="14" fill="#a855f7"/><path d="M18 34c-4 8-2 16 2 18M26 36c-2 8 0 16 2 18M38 36c2 8 0 16-2 18M46 34c4 8 2 16-2 18" stroke="#9333ea" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="27" cy="24" r="2" fill="#ffffff"/><circle cx="37" cy="24" r="2" fill="#ffffff"/></svg>` },
+          { id: "coelho", label: "Coelho", svg: `<svg viewBox="0 0 64 64"><ellipse cx="25" cy="16" rx="4.5" ry="12" fill="#e2e8f0"/><ellipse cx="39" cy="16" rx="4.5" ry="12" fill="#e2e8f0"/><circle cx="32" cy="38" r="15" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/><circle cx="27" cy="35" r="2" fill="#0f172a"/><circle cx="37" cy="35" r="2" fill="#0f172a"/><circle cx="32" cy="40" r="2.2" fill="#f43f5e"/></svg>` },
+          { id: "urso", label: "Urso", svg: `<svg viewBox="0 0 64 64"><circle cx="17" cy="18" r="6" fill="#78350f"/><circle cx="47" cy="18" r="6" fill="#78350f"/><circle cx="32" cy="34" r="18" fill="#92400e"/><circle cx="32" cy="39" r="7" fill="#fde68a"/><circle cx="26" cy="30" r="2" fill="#0f172a"/><circle cx="38" cy="30" r="2" fill="#0f172a"/><circle cx="32" cy="37" r="2.5" fill="#0f172a"/></svg>` },
+          { id: "golfinho", label: "Golfinho", svg: `<svg viewBox="0 0 64 64"><path d="M14 40c4-16 22-24 36-16l6 2-5 4c0 10-8 16-18 16l-6 6-2-7c-5-1-9-2-11-5z" fill="#38bdf8"/><circle cx="45" cy="26" r="1.8" fill="#0f172a"/></svg>` },
+          { id: "galo", label: "Galo", svg: `<svg viewBox="0 0 64 64"><path d="M26 14c2-4 8-4 10 0 2-3 6-2 6 2H26z" fill="#ef4444"/><circle cx="32" cy="32" r="15" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/><polygon points="46,31 54,34 46,37" fill="#f59e0b"/><circle cx="37" cy="29" r="2" fill="#0f172a"/></svg>` },
+          { id: "macaco", label: "Macaco", svg: `<svg viewBox="0 0 64 64"><circle cx="14" cy="32" r="6" fill="#92400e"/><circle cx="50" cy="32" r="6" fill="#92400e"/><circle cx="32" cy="32" r="16" fill="#78350f"/><ellipse cx="32" cy="37" rx="11" ry="8" fill="#fde68a"/><circle cx="27" cy="28" r="2" fill="#0f172a"/><circle cx="37" cy="28" r="2" fill="#0f172a"/><path d="M27 38q5 4 10 0" stroke="#78350f" stroke-width="2" fill="none"/></svg>` }
+        ],
+        classico: [
+          { id: "foguete", label: "Foguete", svg: `<svg viewBox="0 0 64 64"><path d="M32 8c10 10 12 24 10 34H22c-2-10 0-24 10-34z" fill="#e2e8f0" stroke="#475569" stroke-width="2"/><path d="M32 8c5 5 7 10 8 14H24c1-4 3-9 8-14z" fill="#ef4444"/><circle cx="32" cy="30" r="4.5" fill="#38bdf8"/><path d="M26 42l6 14 6-14z" fill="#f97316"/></svg>` },
+          { id: "ancora", label: "Âncora", svg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="14" r="4" fill="none" stroke="#1e293b" stroke-width="3.5"/><path d="M32 18v34M22 26h20M16 38c0 10 32 10 32 0" stroke="#1e293b" stroke-width="4" fill="none" stroke-linecap="round"/></svg>` },
+          { id: "diamante", label: "Diamante", svg: `<svg viewBox="0 0 64 64"><polygon points="20,14 44,14 54,26 32,52 10,26" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/><path d="M10 26h44M20 14l12 38 12-38" stroke="#e0f2fe" stroke-width="1.8" fill="none"/></svg>` },
+          { id: "trofeu", label: "Troféu", svg: `<svg viewBox="0 0 64 64"><path d="M20 14h24v14a12 12 0 0 1-24 0V14z" fill="#facc15" stroke="#b45309" stroke-width="2"/><path d="M32 40v10M22 50h20" stroke="#b45309" stroke-width="4" stroke-linecap="round"/><path d="M20 18h-6c0 8 4 10 6 10M44 18h6c0 8-4 10-6 10" stroke="#f59e0b" stroke-width="3" fill="none"/></svg>` },
+          { id: "chave", label: "Chave", svg: `<svg viewBox="0 0 64 64"><circle cx="22" cy="24" r="10" fill="none" stroke="#eab308" stroke-width="5"/><path d="M30 30l22 22M44 44l6-6M49 49l6-6" stroke="#eab308" stroke-width="5" stroke-linecap="round"/></svg>` },
+          { id: "relampago", label: "Raio", svg: `<svg viewBox="0 0 64 64"><polygon points="36,8 14,36 30,36 26,56 50,28 34,28" fill="#facc15" stroke="#ca8a04" stroke-width="2"/></svg>` },
+          { id: "coracao", label: "Coração", svg: `<svg viewBox="0 0 64 64"><path d="M32 52S10 38 10 22a12 12 0 0 1 22-6 12 12 0 0 1 22 6c0 16-22 30-22 30z" fill="#ef4444"/></svg>` },
+          { id: "lua", label: "Lua", svg: `<svg viewBox="0 0 64 64"><path d="M42 12a20 20 0 1 0 10 37A18 18 0 0 1 42 12z" fill="#facc15" stroke="#ca8a04" stroke-width="2"/></svg>` },
+          { id: "sol", label: "Sol", svg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="13" fill="#f59e0b"/><path d="M32 8v6M32 50v6M8 32h6M50 32h6M15 15l4 4M45 45l4 4M49 15l-4 4M19 45l-4 4" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/></svg>` },
+          { id: "nota", label: "Música", svg: `<svg viewBox="0 0 64 64"><path d="M24 46V16l24-4v30" stroke="#6366f1" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="19" cy="46" r="6" fill="#4f46e5"/><circle cx="43" cy="42" r="6" fill="#4f46e5"/></svg>` },
+          { id: "relogio", label: "Relógio", svg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" fill="#f8fafc" stroke="#334155" stroke-width="4"/><path d="M32 20v12l8 6" stroke="#ef4444" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>` },
+          { id: "bussola", label: "Bússola", svg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" fill="#e2e8f0" stroke="#475569" stroke-width="3"/><polygon points="32,16 37,32 32,48 27,32" fill="#ef4444"/><polygon points="32,32 37,32 32,48 27,32" fill="#3b82f6"/></svg>` },
+          { id: "camera", label: "Câmera", svg: `<svg viewBox="0 0 64 64"><rect x="10" y="20" width="44" height="30" rx="5" fill="#334155"/><path d="M22 20l4-6h12l4 6" fill="#475569"/><circle cx="32" cy="35" r="9" fill="#38bdf8" stroke="#f8fafc" stroke-width="2.5"/></svg>` },
+          { id: "maca", label: "Maçã", svg: `<svg viewBox="0 0 64 64"><path d="M32 20c-8-4-18 2-18 14 0 12 10 20 18 18 8 2 18-6 18-18 0-12-10-18-18-14z" fill="#ef4444"/><path d="M32 20v-8" stroke="#78350f" stroke-width="3" stroke-linecap="round"/><ellipse cx="38" cy="13" rx="5" ry="2.5" fill="#22c55e"/></svg>` },
+          { id: "guardachuva", label: "Guarda-Chuva", svg: `<svg viewBox="0 0 64 64"><path d="M12 32a20 20 0 0 1 40 0H12z" fill="#8b5cf6"/><path d="M32 32v16a4 4 0 0 1-8 0" stroke="#475569" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>` },
+          { id: "globo", label: "Planeta", svg: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="19" fill="#2563eb"/><path d="M20 22c6 2 8 8 4 14s8 10 14 6c4-2 6-10 2-16" fill="#22c55e"/></svg>` },
+          { id: "trevo", label: "Trevo", svg: `<svg viewBox="0 0 64 64"><circle cx="25" cy="24" r="8" fill="#22c55e"/><circle cx="39" cy="24" r="8" fill="#16a34a"/><circle cx="25" cy="38" r="8" fill="#16a34a"/><circle cx="39" cy="38" r="8" fill="#22c55e"/><path d="M32 38v16" stroke="#15803d" stroke-width="3.5" stroke-linecap="round"/></svg>` },
+          { id: "lampada", label: "Ideia", svg: `<svg viewBox="0 0 64 64"><path d="M22 26a10 10 0 1 1 20 0c0 5-4 8-5 13H27c-1-5-5-8-5-13z" fill="#facc15" stroke="#ca8a04" stroke-width="2"/><rect x="27" y="40" width="10" height="8" rx="2" fill="#94a3b8"/></svg>` }
+        ]
+      };
+
+      // =========================================================================
+      // ÁUDIO PROCEDURAL (WEB AUDIO API)
+      // =========================================================================
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!state.sound) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration = 0.12, type = "sine", gainVal = 0.08, delay = 0) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function sfxFlip() {
+        playTone(420, 0.07, "triangle", 0.06);
+      }
+
+      function sfxMatch(combo) {
+        const base = 523.25 * Math.pow(1.06, Math.min(combo, 10));
+        playTone(base, 0.14, "sine", 0.09, 0);
+        playTone(base * 1.25, 0.18, "sine", 0.09, 0.08);
+      }
+
+      function sfxWrong() {
+        playTone(210, 0.14, "sawtooth", 0.045, 0);
+        playTone(175, 0.18, "sawtooth", 0.045, 0.09);
+      }
+
+      function sfxWin() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((f, i) => playTone(f, 0.22, "triangle", 0.1, i * 0.11));
+      }
+
+      // =========================================================================
+      // ESTADO E PERSISTÊNCIA
+      // =========================================================================
+      const state = {
+        theme: "biblia",
+        grid: "medio",
+        mode: "solo",
+        sound: true,
+        lightMode: false,
+        cards: [],
+        flipped: [],
+        locked: false,
+        moves: 0,
+        matchedPairs: 0,
+        totalPairs: 8,
+        combo: 0,
+        seconds: 0,
+        timerStarted: false,
+        timerId: null,
+        peekUsedCount: 0,
+        peeking: false,
+        turn: 1, // 1 = Jogador 1, 2 = Jogador 2 / IA
+        scores: { p1: 0, p2: 0 },
+        aiMemory: [], // [{ index, id }]
+        aiTimers: [],
+        records: {} // { [grid]: { moves, seconds } }
+      };
+
+      const elBoard = document.getElementById("board");
+      const elStage = document.getElementById("stage");
+      const elHud = document.getElementById("hudBar");
+      const elSelTheme = document.getElementById("selTheme");
+      const elSelGrid = document.getElementById("selGrid");
+      const elSelMode = document.getElementById("selMode");
+      const elBtnSound = document.getElementById("btnSound");
+      const elBtnTheme = document.getElementById("btnTheme");
+      const elBtnPeek = document.getElementById("btnPeek");
+      const elBtnRestart = document.getElementById("btnRestart");
+      const elWinModal = document.getElementById("winModal");
+
+      function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(CONFIG.regras.storageKey);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved.theme && THEMES[saved.theme]) state.theme = saved.theme;
+          if (saved.grid && CONFIG.grades[saved.grid]) state.grid = saved.grid;
+          if (saved.mode) state.mode = saved.mode;
+          if (typeof saved.sound === "boolean") state.sound = saved.sound;
+          if (typeof saved.lightMode === "boolean") state.lightMode = saved.lightMode;
+          if (saved.records && typeof saved.records === "object") state.records = saved.records;
+        } catch (_) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(CONFIG.regras.storageKey, JSON.stringify({
+            theme: state.theme,
+            grid: state.grid,
+            mode: state.mode,
+            sound: state.sound,
+            lightMode: state.lightMode,
+            records: state.records
+          }));
+        } catch (_) {}
+      }
+
+      function syncControls() {
+        elSelTheme.value = state.theme;
+        elSelGrid.value = state.grid;
+        elSelMode.value = state.mode;
+        elBtnSound.textContent = state.sound ? "🔊" : "🔇";
+        document.body.classList.toggle("light", state.lightMode);
+        elBtnTheme.textContent = state.lightMode ? "🌙" : "☀️";
+      }
+
+      // =========================================================================
+      // CRONÔMETRO E DIMENSIONAMENTO RESPONSIVO
+      // =========================================================================
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      }
+
+      function stopTimer() {
+        if (state.timerId) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+      }
+
+      function startTimerIfNeeded() {
+        if (state.timerStarted) return;
+        state.timerStarted = true;
+        state.timerId = setInterval(() => {
+          state.seconds += 1;
+          updateHud();
+        }, 1000);
+      }
+
+      function clearAiTimers() {
+        state.aiTimers.forEach((id) => clearTimeout(id));
+        state.aiTimers = [];
+      }
+
+      function layoutBoard() {
+        const gridCfg = CONFIG.grades[state.grid] || DEFAULT_CONFIG.grades.medio;
+        const isLandscape = window.innerWidth > window.innerHeight * 1.15;
+        let cols = gridCfg.cols;
+        let rows = gridCfg.rows;
+
+        if (!isLandscape && cols > rows) {
+          // Mantém orientação confortável no retrato quando possível
+          const temp = cols;
+          cols = rows;
+          rows = temp;
+        }
+
+        const stageRect = elStage.getBoundingClientRect();
+        const availW = Math.max(200, stageRect.width - 8);
+        const availH = Math.max(200, stageRect.height - 8);
+        const gap = window.innerWidth <= 480 ? 6 : 8;
+
+        const maxCardW = (availW - gap * (cols - 1)) / cols;
+        const maxCardH = (availH - gap * (rows - 1)) / rows;
+        const cardSize = Math.floor(Math.max(38, Math.min(maxCardW, maxCardH, 128)));
+
+        elBoard.style.gridTemplateColumns = `repeat(${cols}, ${cardSize}px)`;
+        elBoard.style.gridTemplateRows = `repeat(${rows}, ${cardSize}px)`;
+      }
+
+      // =========================================================================
+      // MEMÓRIA DA IA
+      // =========================================================================
+      function isAiMode() {
+        return state.mode.startsWith("ai-");
+      }
+
+      function getAiParams() {
+        const lvl = state.mode.replace("ai-", "");
+        return CONFIG.ia[lvl] || DEFAULT_CONFIG.ia.medio;
+      }
+
+      function rememberCard(index, id) {
+        const { memorySize } = getAiParams();
+        state.aiMemory = state.aiMemory.filter((item) => item.index !== index);
+        state.aiMemory.push({ index, id });
+        if (state.aiMemory.length > memorySize) {
+          state.aiMemory.shift();
+        }
+      }
+
+      function forgetMatched(id) {
+        state.aiMemory = state.aiMemory.filter((item) => item.id !== id);
+      }
+
+      function runAiTurn() {
+        if (!isAiMode() || state.turn !== 2 || state.matchedPairs >= state.totalPairs) return;
+        state.locked = true;
+        updateHud();
+
+        const { recallChance } = getAiParams();
+        const available = state.cards
+          .map((c, idx) => ({ ...c, idx }))
+          .filter((c) => !c.matched);
+
+        // Verifica se a IA lembra de um par completo
+        let chosenPair = null;
+        if (Math.random() < recallChance) {
+          const seenById = {};
+          for (const item of state.aiMemory) {
+            const cardObj = state.cards[item.index];
+            if (cardObj && !cardObj.matched) {
+              if (!seenById[item.id]) seenById[item.id] = [];
+              if (!seenById[item.id].includes(item.index)) {
+                seenById[item.id].push(item.index);
+              }
+              if (seenById[item.id].length >= 2) {
+                chosenPair = [seenById[item.id][0], seenById[item.id][1]];
+                break;
+              }
+            }
+          }
+        }
+
+        let firstIdx;
+        if (chosenPair) {
+          firstIdx = chosenPair[0];
+        } else {
+          const unseen = available.filter((c) => !state.aiMemory.some((m) => m.index === c.idx));
+          const pool = unseen.length > 0 ? unseen : available;
+          firstIdx = pool[Math.floor(Math.random() * pool.length)].idx;
+        }
+
+        const t1 = setTimeout(() => {
+          flipCard(firstIdx, true);
+          const firstCard = state.cards[firstIdx];
+
+          let secondIdx = null;
+          if (chosenPair) {
+            secondIdx = chosenPair[1];
+          } else if (Math.random() < recallChance) {
+            const matchInMem = state.aiMemory.find(
+              (m) => m.id === firstCard.id && m.index !== firstIdx && !state.cards[m.index].matched
+            );
+            if (matchInMem) secondIdx = matchInMem.index;
+          }
+
+          if (secondIdx === null) {
+            const rest = available.filter((c) => c.idx !== firstIdx);
+            const unseenRest = rest.filter((c) => !state.aiMemory.some((m) => m.index === c.idx));
+            const pool2 = unseenRest.length > 0 ? unseenRest : rest;
+            secondIdx = pool2[Math.floor(Math.random() * pool2.length)].idx;
+          }
+
+          const t2 = setTimeout(() => {
+            flipCard(secondIdx, true);
+          }, CONFIG.temposMs.iaAtrasoSegundaCarta);
+          state.aiTimers.push(t2);
+        }, CONFIG.temposMs.iaAtrasoPrimeiraCarta);
+
+        state.aiTimers.push(t1);
+      }
+
+      // =========================================================================
+      // LÓGICA PRINCIPAL DO JOGO
+      // =========================================================================
+      function shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function updateHud() {
+        if (state.mode === "solo") {
+          const rec = state.records[state.grid];
+          const recText = rec ? `${rec.moves} jog.` : "—";
+          elHud.innerHTML = `
+            <div class="hud-group">
+              <div class="stat">Pares: <span class="val">${state.matchedPairs}/${state.totalPairs}</span></div>
+              <div class="stat">Jogadas: <span class="val">${state.moves}</span></div>
+              <div class="stat">Tempo: <span class="val">${formatTime(state.seconds)}</span></div>
+            </div>
+            <div class="turn-banner">Recorde: ${recText}</div>
+          `;
+        } else {
+          const p2Name = isAiMode() ? "🤖 IA" : "👤 Jogador 2";
+          const turnLabel = state.turn === 1
+            ? (isAiMode() ? "Sua vez" : "Vez do Jogador 1")
+            : (isAiMode() ? "IA pensando..." : "Vez do Jogador 2");
+          elHud.innerHTML = `
+            <div class="hud-group">
+              <div class="player-pill ${state.turn === 1 ? "active" : ""}">👤 Jogador 1: <span>${state.scores.p1}</span></div>
+              <div class="player-pill ${state.turn === 2 ? "active" : ""}">${p2Name}: <span>${state.scores.p2}</span></div>
+            </div>
+            <div class="turn-banner">${turnLabel}</div>
+          `;
+        }
+
+        const limit = CONFIG.regras.limiteEspiadasPorPartida;
+        elBtnPeek.disabled = state.peeking || state.locked || (limit > 0 && state.peekUsedCount >= limit);
+      }
+
+      function renderBoard() {
+        elBoard.innerHTML = "";
+        state.cards.forEach((card, index) => {
+          const cardEl = document.createElement("div");
+          cardEl.className = "card";
+          cardEl.dataset.index = index;
+          cardEl.setAttribute("role", "button");
+          cardEl.setAttribute("aria-label", "Carta virada para baixo");
+
+          cardEl.innerHTML = `
+            <div class="card-inner">
+              <div class="card-face card-back">
+                <span class="card-back-mark">?</span>
+              </div>
+              <div class="card-face card-front">
+                ${card.svg}
+                <span class="card-label">${card.label}</span>
+              </div>
+            </div>
+          `;
+
+          cardEl.addEventListener("click", () => {
+            if (state.locked || state.peeking) return;
+            if (isAiMode() && state.turn === 2) return;
+            flipCard(index, false);
+          });
+
+          elBoard.appendChild(cardEl);
+        });
+        layoutBoard();
+      }
+
+      function getCardElement(index) {
+        return elBoard.children[index];
+      }
+
+      function triggerPeek(isInitial = false) {
+        if (state.peeking || state.locked) return;
+        const isMestre = state.grid === "mestre";
+        const duration = isInitial
+          ? (isMestre ? CONFIG.temposMs.espiadaInicialMestre : CONFIG.temposMs.espiadaInicial)
+          : (isMestre ? CONFIG.temposMs.espiadaManualMestre : CONFIG.temposMs.espiadaManual);
+
+        state.peeking = true;
+        state.locked = true;
+        if (!isInitial) {
+          state.peekUsedCount += 1;
+        }
+        updateHud();
+
+        state.cards.forEach((card, idx) => {
+          if (!card.matched) {
+            const el = getCardElement(idx);
+            if (el) el.classList.add("flipped");
+            rememberCard(idx, card.id);
+          }
+        });
+
+        const t = setTimeout(() => {
+          state.cards.forEach((card, idx) => {
+            if (!card.matched && !state.flipped.includes(idx)) {
+              const el = getCardElement(idx);
+              if (el) el.classList.remove("flipped");
+            }
+          });
+          state.peeking = false;
+          state.locked = false;
+          updateHud();
+        }, duration);
+        state.aiTimers.push(t);
+      }
+
+      function flipCard(index, byAi = false) {
+        const card = state.cards[index];
+        if (!card || card.matched || state.flipped.includes(index)) return;
+        if (!byAi && state.locked) return;
+
+        startTimerIfNeeded();
+        sfxFlip();
+        rememberCard(index, card.id);
+
+        state.flipped.push(index);
+        const el = getCardElement(index);
+        if (el) {
+          el.classList.add("flipped");
+          el.setAttribute("aria-label", card.label);
+        }
+
+        if (state.flipped.length < 2) return;
+
+        state.locked = true;
+        state.moves += 1;
+        const [idxA, idxB] = state.flipped;
+        const cardA = state.cards[idxA];
+        const cardB = state.cards[idxB];
+
+        if (cardA.id === cardB.id) {
+          // Par encontrado!
+          cardA.matched = true;
+          cardB.matched = true;
+          state.matchedPairs += 1;
+          state.combo += 1;
+          forgetMatched(cardA.id);
+
+          if (state.mode !== "solo") {
+            if (state.turn === 1) state.scores.p1 += 1;
+            else state.scores.p2 += 1;
+          }
+
+          sfxMatch(state.combo);
+          const elA = getCardElement(idxA);
+          const elB = getCardElement(idxB);
+          if (elA) elA.classList.add("matched", "just-matched");
+          if (elB) elB.classList.add("matched", "just-matched");
+
+          updateHud();
+
+          const tMatch = setTimeout(() => {
+            if (elA) elA.classList.remove("just-matched");
+            if (elB) elB.classList.remove("just-matched");
+            state.flipped = [];
+            state.locked = false;
+            updateHud();
+
+            if (state.matchedPairs >= state.totalPairs) {
+              handleVictory();
+            } else if (isAiMode() && state.turn === 2) {
+              const tAiNext = setTimeout(runAiTurn, CONFIG.temposMs.iaAtrasoAposAcerto);
+              state.aiTimers.push(tAiNext);
+            }
+          }, CONFIG.temposMs.confirmacaoParAcertado);
+          state.aiTimers.push(tMatch);
+        } else {
+          // Par diferente
+          state.combo = 0;
+          sfxWrong();
+          const elA = getCardElement(idxA);
+          const elB = getCardElement(idxB);
+          if (elA) elA.classList.add("wrong");
+          if (elB) elB.classList.add("wrong");
+
+          const tMismatch = setTimeout(() => {
+            if (elA) {
+              elA.classList.remove("flipped", "wrong");
+              elA.setAttribute("aria-label", "Carta virada para baixo");
+            }
+            if (elB) {
+              elB.classList.remove("flipped", "wrong");
+              elB.setAttribute("aria-label", "Carta virada para baixo");
+            }
+            state.flipped = [];
+            state.locked = false;
+
+            if (state.mode !== "solo") {
+              state.turn = state.turn === 1 ? 2 : 1;
+            }
+            updateHud();
+
+            if (isAiMode() && state.turn === 2) {
+              runAiTurn();
+            }
+          }, CONFIG.temposMs.duplaDiferenteAntesDeDesvirar);
+          state.aiTimers.push(tMismatch);
+        }
+      }
+
+      function spawnConfetti() {
+        const layer = document.getElementById("confettiLayer");
+        layer.innerHTML = "";
+        const colors = ["#38bdf8", "#10b981", "#facc15", "#f43f5e", "#a855f7"];
+        for (let i = 0; i < 42; i++) {
+          const piece = document.createElement("div");
+          piece.className = "confetti";
+          piece.style.left = `${Math.random() * 100}%`;
+          piece.style.background = colors[i % colors.length];
+          piece.style.animationDuration = `${1.8 + Math.random() * 1.5}s`;
+          piece.style.animationDelay = `${Math.random() * 0.4}s`;
+          layer.appendChild(piece);
+        }
+        setTimeout(() => { layer.innerHTML = ""; }, 3600);
+      }
+
+      function handleVictory() {
+        stopTimer();
+        sfxWin();
+        spawnConfetti();
+
+        const trophyEl = document.getElementById("winTrophy");
+        const titleEl = document.getElementById("winTitle");
+        const subEl = document.getElementById("winSubtitle");
+        const recEl = document.getElementById("winRecordTag");
+        const statsEl = document.getElementById("winStats");
+        recEl.style.display = "none";
+
+        if (state.mode === "solo") {
+          trophyEl.textContent = "🏆";
+          titleEl.textContent = "Tabuleiro Completo!";
+          subEl.textContent = `Você encontrou todos os ${state.totalPairs} pares.`;
+          statsEl.innerHTML = `
+            <div class="modal-stat-item"><small>Jogadas</small><strong>${state.moves}</strong></div>
+            <div class="modal-stat-item"><small>Tempo</small><strong>${formatTime(state.seconds)}</strong></div>
+          `;
+
+          const peekPenalty = CONFIG.regras.espiadaInvalidaRecorde && state.peekUsedCount > 0;
+          if (!peekPenalty) {
+            const prev = state.records[state.grid];
+            const isBetter = !prev || state.moves < prev.moves || (state.moves === prev.moves && state.seconds < prev.seconds);
+            if (isBetter) {
+              state.records[state.grid] = { moves: state.moves, seconds: state.seconds };
+              saveState();
+              recEl.textContent = "✨ Novo Recorde da Grade!";
+              recEl.style.display = "inline-block";
+            }
+          }
+        } else {
+          const { p1, p2 } = state.scores;
+          const p2Label = isAiMode() ? "IA" : "Jogador 2";
+          if (p1 > p2) {
+            trophyEl.textContent = "🏆";
+            titleEl.textContent = isAiMode() ? "Você Venceu a IA!" : "Jogador 1 Venceu!";
+            subEl.textContent = "Excelente memória visual!";
+          } else if (p2 > p1) {
+            trophyEl.textContent = isAiMode() ? "🤖" : "🏆";
+            titleEl.textContent = isAiMode() ? "A IA Venceu!" : "Jogador 2 Venceu!";
+            subEl.textContent = "Que tal uma revanche agora?";
+          } else {
+            trophyEl.textContent = "🤝";
+            titleEl.textContent = "Empate!";
+            subEl.textContent = "Disputa equilibrada até o último par.";
+          }
+          statsEl.innerHTML = `
+            <div class="modal-stat-item"><small>Jogador 1</small><strong>${p1} pares</strong></div>
+            <div class="modal-stat-item"><small>${p2Label}</small><strong>${p2} pares</strong></div>
+          `;
+        }
+
+        elWinModal.classList.add("open");
+      }
+
+      function startNewGame() {
+        stopTimer();
+        clearAiTimers();
+        elWinModal.classList.remove("open");
+
+        const gridCfg = CONFIG.grades[state.grid] || DEFAULT_CONFIG.grades.medio;
+        const totalCards = gridCfg.cols * gridCfg.rows;
+        const pairsCount = Math.floor(totalCards / 2);
+
+        const pool = shuffle(THEMES[state.theme] || THEMES.biblia).slice(0, pairsCount);
+        const deck = shuffle([...pool, ...pool]).map((item) => ({
+          id: item.id,
+          label: item.label,
+          svg: item.svg,
+          matched: false
+        }));
+
+        state.cards = deck;
+        state.flipped = [];
+        state.locked = false;
+        state.moves = 0;
+        state.matchedPairs = 0;
+        state.totalPairs = pairsCount;
+        state.combo = 0;
+        state.seconds = 0;
+        state.timerStarted = false;
+        state.peekUsedCount = 0;
+        state.peeking = false;
+        state.turn = 1;
+        state.scores = { p1: 0, p2: 0 };
+        state.aiMemory = [];
+
+        renderBoard();
+        updateHud();
+
+        if (CONFIG.regras.espiadaAutomaticaNoInicio) {
+          triggerPeek(true);
+        }
+      }
+
+      // =========================================================================
+      // EVENTOS
+      // =========================================================================
+      elSelTheme.addEventListener("change", (e) => {
+        state.theme = e.target.value;
+        saveState();
+        startNewGame();
+      });
+
+      elSelGrid.addEventListener("change", (e) => {
+        state.grid = e.target.value;
+        saveState();
+        startNewGame();
+      });
+
+      elSelMode.addEventListener("change", (e) => {
+        state.mode = e.target.value;
+        saveState();
+        startNewGame();
+      });
+
+      elBtnSound.addEventListener("click", () => {
+        state.sound = !state.sound;
+        if (state.sound) sfxFlip();
+        syncControls();
+        saveState();
+      });
+
+      elBtnTheme.addEventListener("click", () => {
+        state.lightMode = !state.lightMode;
+        syncControls();
+        saveState();
+      });
+
+      elBtnPeek.addEventListener("click", () => {
+        triggerPeek(false);
+      });
+
+      elBtnRestart.addEventListener("click", startNewGame);
+      document.getElementById("btnPlayAgain").addEventListener("click", startNewGame);
+
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(() => layoutBoard()).observe(elStage);
+      } else {
+        window.addEventListener("resize", layoutBoard);
+      }
+
+      // Inicialização: carrega ./config.json antes de montar a primeira partida
+      (async function init() {
+        await loadExternalConfig();
+        loadSavedState();
+        syncControls();
+        startNewGame();
+      })();
+    })();
+  </script>
+  <script src="../pwa-fix.js"></script>
+</body>
+</html>

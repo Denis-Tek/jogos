@@ -98,6 +98,9 @@
         "Modo Estudo",
         "Traçado SVG",
         "73 Palavras"
+      ],
+      "extraAssets": [
+        "./caca-palavras/palavras.json"
       ]
     },
     {
@@ -264,7 +267,10 @@
         "chaves": [
           "gp3d_rec_"
         ]
-      }
+      },
+      "extraAssets": [
+        "./grand-prix-3d/circuitos.json"
+      ]
     },
     {
       "id": "jogo-da-forca",
@@ -287,7 +293,29 @@
           "forca"
         ],
         "sufixo": ""
-      }
+      },
+      "extraAssets": [
+        "./jogo-da-forca/palavras.json"
+      ]
+    },
+    {
+      "id": "jogo-da-memoria",
+      "titulo": "Jogo da Memória",
+      "categoria": "palavras",
+      "categoriaLabel": "Palavras & Memória",
+      "visualClass": "visual-jogodamemoria",
+      "url": "./jogo-da-memoria/",
+      "thumb": "./jogo-da-memoria/thumb.svg",
+      "keywords": "jogo da memoria concentration pares cartas svg biblia brasil animais ia 2 jogadores",
+      "descricao": "Encontre todos os pares em grades de 4×3 a 6×6 com 4 temas vetoriais (Bíblia, Brasil, Animais e Clássico), espiada rápida, IA e 2 jogadores.",
+      "tags": [
+        "4 Temas SVG",
+        "4 Grades & IA",
+        "1P & 2P Local"
+      ],
+      "extraAssets": [
+        "./jogo-da-memoria/config.json"
+      ]
     },
     {
       "id": "jogo-da-velha",
@@ -406,6 +434,9 @@
         "Grades Dinâmicas",
         "3 Tamanhos",
         "Teclado Integrado"
+      ],
+      "extraAssets": [
+        "./palavras-cruzadas/palavras.json"
       ]
     },
     {
@@ -484,11 +515,11 @@
       "visualClass": "visual-sinuca",
       "url": "./sinuca/",
       "thumb": "./sinuca/thumb.svg",
-      "keywords": "sinuca bilhar pool bola 8 mata mata par ou impar taco fisica spin 2 jogadores",
-      "descricao": "Bilhar 2D com Mata-Mata Par ou Ímpar, Bola 8 e Sinuca 7 Bolas, física realista, efeito spin na bola branca, IA em 3 níveis e modo 2P.",
+      "keywords": "sinuca pro bilhar pool bola 8 par ou impar 7 bolas taco spin efeito 2d",
+      "descricao": "Mesa de sinuca com Mata-Mata Par ou Ímpar, Bola 8 e Sinuca 7 Bolas, controle de efeito (spin), IA em 3 níveis e modo 2 jogadores.",
       "tags": [
         "3 Modalidades",
-        "Física & Efeito Spin",
+        "Efeito & Física 2D",
         "1P & 2P Local"
       ]
     },

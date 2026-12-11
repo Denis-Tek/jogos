@@ -1,0 +1,56 @@
+{
+  "temposMs": {
+    "espiadaInicial": 1600,
+    "espiadaInicialMestre": 1800,
+    "espiadaManual": 1600,
+    "espiadaManualMestre": 1800,
+    "duplaDiferenteAntesDeDesvirar": 850,
+    "confirmacaoParAcertado": 420,
+    "animacaoGiroCarta": 420,
+    "iaAtrasoPrimeiraCarta": 450,
+    "iaAtrasoSegundaCarta": 520,
+    "iaAtrasoAposAcerto": 480
+  },
+  "ia": {
+    "facil": {
+      "memorySize": 3,
+      "recallChance": 0.45
+    },
+    "medio": {
+      "memorySize": 6,
+      "recallChance": 0.75
+    },
+    "dificil": {
+      "memorySize": 12,
+      "recallChance": 0.95
+    }
+  },
+  "grades": {
+    "facil": {
+      "label": "Fácil (4×3)",
+      "cols": 4,
+      "rows": 3
+    },
+    "medio": {
+      "label": "Médio (4×4)",
+      "cols": 4,
+      "rows": 4
+    },
+    "dificil": {
+      "label": "Difícil (6×4)",
+      "cols": 6,
+      "rows": 4
+    },
+    "mestre": {
+      "label": "Mestre (6×6)",
+      "cols": 6,
+      "rows": 6
+    }
+  },
+  "regras": {
+    "espiadaAutomaticaNoInicio": false,
+    "limiteEspiadasPorPartida": 1,
+    "espiadaInvalidaRecorde": true,
+    "storageKey": "memoria_denistek_v1"
+  }
+}
