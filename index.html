@@ -605,11 +605,16 @@
     }
 
     footer {
+      display: none;
       border-top: 1px solid var(--border-subtle);
       padding: 1.4rem;
       text-align: center;
       font-size: 0.84rem;
       color: var(--text-muted);
+    }
+
+    footer.loaded {
+      display: block;
     }
 
     footer a {
@@ -1403,6 +1408,7 @@
       }
 
       async function loadGames() {
+        const footerEl = document.querySelector('footer');
         try {
           const response = await fetch('./jogos.json', { cache: 'no-cache' });
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -1429,6 +1435,8 @@
               <code>python -m http.server</code>
             </div>
           `;
+        } finally {
+          if (footerEl) footerEl.classList.add('loaded');
         }
       }
 
