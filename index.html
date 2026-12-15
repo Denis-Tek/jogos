@@ -6,6 +6,7 @@
   <title>Jogos do Denis</title>
   <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48" type="image/x-icon" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="preload" href="./jogos.json" as="fetch" crossorigin="anonymous" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1366,7 +1367,7 @@
             <span class="category-tag">${game.categoriaLabel}</span>
             <button class="fav-btn" type="button" title="Favoritar jogo" aria-label="Favoritar ${game.titulo}">☆</button>
             ${recordBadgeHtml}
-            <img class="svg-art" src="${game.thumb}" alt="Ilustração do jogo ${game.titulo}" loading="lazy" />
+            <img class="svg-art" src="${game.thumb}" alt="Ilustração do jogo ${game.titulo}" />
           </div>
           <div class="card-body">
             <div class="card-title-row">
@@ -1410,7 +1411,7 @@
       async function loadGames() {
         const footerEl = document.querySelector('footer');
         try {
-          const response = await fetch('./jogos.json', { cache: 'no-cache' });
+          const response = await fetch('./jogos.json', { cache: 'no-cache', mode: 'cors' });
           if (!response.ok) throw new Error(`HTTP ${response.status}`);
           const data = await response.json();
           const list = Array.isArray(data) ? data : (data.jogos || []);
@@ -1426,6 +1427,18 @@
 
           updateFavoriteUI();
           sortCards();
+
+          const orderedCards = grid.querySelectorAll('.game-card');
+          orderedCards.forEach((card, index) => {
+            const img = card.querySelector('.svg-art');
+            if (!img) return;
+            if (index < 3) {
+              img.setAttribute('fetchpriority', 'high');
+            } else {
+              img.setAttribute('loading', 'lazy');
+            }
+          });
+
           applyFilters();
         } catch (err) {
           grid.innerHTML = `
