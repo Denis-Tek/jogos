@@ -52,6 +52,7 @@ O launcher principal foi estruturado como um **Progressive Web App (PWA)** compl
 | [**Resta Um**](./resta-um/) | Raciocínio & Tabuleiro | O clássico *Peg Solitaire* em tabuleiro circular de madeira nobre com 5 variantes, 4 acabamentos de peças e solucionador inteligente integrado. | [Jogar Resta Um](https://denis-tek.github.io/jogos/resta-um/) | 
 | [**Sinuca Pro**](./sinuca/) | Arcade & Ação | Bilhar 2D com *Mata-Mata Par ou Ímpar* (Bola 15 decisiva), *Bola 8 (8-Ball)* e *Sinuca 7 Bolas*, física *sub-stepped*, efeito *spin* na bola branca, IA em 3 níveis e modo 2 jogadores. | [Jogar Sinuca Pro](https://denis-tek.github.io/jogos/sinuca/) | 
 | [**Snake**](./snake/) | Arcade & Ação | Clássico Jogo da Cobrinha em Canvas 2D com temas **Neon Moderno** e **Nokia 3310**, arenas com ou sem paredes, fruta bônus temporária e D-Pad tátil. | [Jogar Snake](https://denis-tek.github.io/jogos/snake/) | 
+| [**Space Invaders**](./space-invaders/) | Arcade & Ação | Defenda a Terra contra ondas de invasores alienígenas que aceleram a cada abate, com barreiras destrutíveis, OVNI bônus e áudio chiptune. | [Jogar Space Invaders](https://denis-tek.github.io/jogos/space-invaders/) | 
 | [**Sudoku Pro**](./sudoku/) | Estratégia & Lógica | Quebra-cabeça numérico com geração de solução única via *backtracking*, modo lápis, dicas pedagógicas (*Naked/Hidden Single*) e temas claro/escuro. | [Jogar Sudoku Pro](https://denis-tek.github.io/jogos/sudoku/) | 
 | [**Super Mario Web**](./super-mario/) | Arcade & Ação | Aventura de plataforma em 3 fases temáticas (*Reino dos Cogumelos*, *Subterrâneo* e *Fortaleza*) com *Super Cogumelo*, *Flor de Fogo*, cascos de *Koopa* e áudio chiptune. | [Jogar Super Mario Web](https://denis-tek.github.io/jogos/super-mario/) | 
 | [**Tetris**](./tetris/) | Arcade & Ação | Clássico empilhador de tetrominós em matriz `10×20` com gerador *7-Bag*, rotação com *wall kicks*, peça fantasma (*Ghost Piece*), reserva (*Hold*) e progressão de velocidade. | [Jogar Tetris](https://denis-tek.github.io/jogos/tetris/) | 
@@ -76,7 +77,7 @@ Todo o ecossistema foi projetado sob o conceito **Single-File Self-Contained Arc
 
 * **Motores 3D & Pseudo-3D em Software (`Canvas 2D`):** Projeção 3D com matrizes ortonormais $3\times3$ e *backface culling* (*Cubo Mágico 3x3* e *Cubos de Kohs 3D*), renderização 3D volumétrica em duas passagens (*Torre de Hanói 3D*) e motor pseudo-3D estilo *OutRun* com câmeras *Externa* e *Cockpit* (*Grand Prix 3D*).
 
-* **Renderização Arcade & Física em 60 FPS (`Canvas 2D`):** Simulação de tanque aquático e argolas (*Aquaplay*), mesa de fliperama com iluminação dinâmica (*Pinball*), mesa de bilhar com rotação adaptativa retrato/paisagem e mira *Ghost Ball* (*Sinuca Pro*), rolagem lateral *side-scrolling* com câmera (*Super Mario Web*) e renderização High-DPI com partículas (*Arkanoid & Pong*, *Come-Come*, *Snake* e *Tetris*).
+* **Renderização Arcade & Física em 60 FPS (`Canvas 2D`):** Simulação de tanque aquático e argolas (*Aquaplay*), mesa de fliperama com iluminação dinâmica (*Pinball*), mesa de bilhar com rotação adaptativa retrato/paisagem e mira *Ghost Ball* (*Sinuca Pro*), rolagem lateral *side-scrolling* com câmera (*Super Mario Web*) e renderização High-DPI com partículas (*Arkanoid & Pong*, *Come-Come*, *Snake*, *Space Invaders* e *Tetris*).
 
 * **Gráficos Vetoriais & Acessibilidade (`SVG` & `HTML5 Semântico`):** Peças Staunton (*Xadrez*), símbolos temáticos (*Mahjong Brasil* e *Jogo da Memória*), projeção isométrica 3D interativa com 3 planos empilhados (*Jogo da Velha 2D & 3D*), recortes por curvas de Bézier cúbicas (*Quebra-Cabeça Studio*), traçados dinâmicos (*Caça-Palavras*), miniaturas `thumb.svg` do launcher e atributos ARIA com áreas de toque ampliadas (`hit-area`).
 
@@ -243,6 +244,11 @@ jogos/
 │   ├── thumb.svg                             # Miniatura vetorial exibida no launcher
 │   ├── imagem.png                            # Captura de tela do jogo em execução
 │   └── README.md                             # Documentação técnica, controles e regras do Snake
+├── space-invaders/
+│   ├── index.html                            # Aplicação completa do Space Invaders (ondas progressivas, escudos e OVNI)
+│   ├── thumb.svg                             # Miniatura vetorial exibida no launcher
+│   ├── imagem.png                            # Captura de tela do jogo em execução
+│   └── README.md                             # Documentação técnica, controles, pontuação e mecânicas do Space Invaders
 ├── sudoku/
 │   ├── index.html                            # Aplicação completa do Sudoku Pro
 │   ├── thumb.svg                             # Miniatura vetorial exibida no launcher

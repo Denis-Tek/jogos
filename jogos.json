@@ -547,6 +547,31 @@
       }
     },
     {
+      "id": "space-invaders",
+      "titulo": "Space Invaders",
+      "categoria": "arcade",
+      "categoriaLabel": "Arcade & Ação",
+      "visualClass": "visual-spaceinvaders",
+      "url": "./space-invaders/",
+      "thumb": "./space-invaders/thumb.svg",
+      "keywords": "space invaders nave alienigenas ovni escudo arcade retro tiro",
+      "descricao": "Defenda a Terra contra ondas de invasores alienígenas que aceleram a cada abate, com barreiras destrutíveis, OVNI bônus e áudio chiptune.",
+      "tags": [
+        "Ondas Progressivas",
+        "Escudos & OVNI",
+        "Áudio Chiptune"
+      ],
+      "recorde": {
+        "tipo": "max",
+        "chaves": [
+          "spaceinvaders",
+          "space_invaders",
+          "space-invaders"
+        ],
+        "sufixo": " pts"
+      }
+    },
+    {
       "id": "sudoku",
       "titulo": "Sudoku Pro",
       "categoria": "puzzle",
