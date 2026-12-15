@@ -452,7 +452,7 @@
     .touch-bar {
       flex: 0 0 auto;
       display: grid;
-      grid-template-columns: 1fr 1fr 1.35fr;
+      grid-template-columns: 1fr 1.35fr 1fr;
       gap: 8px;
       padding: 8px 10px;
       background: var(--bg-header);
@@ -465,13 +465,13 @@
     }
 
     .touch-btn {
-      height: 48px;
+      height: 50px;
       border-radius: 11px;
       border: 1.5px solid var(--border-color);
       background: linear-gradient(180deg, var(--btn-hover), var(--btn-bg));
       color: var(--text-main);
       font-family: inherit;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       font-weight: 800;
       letter-spacing: 0.5px;
       display: flex;
@@ -484,15 +484,17 @@
     }
 
     .touch-btn.fire {
-      background: linear-gradient(180deg, rgba(244, 63, 94, 0.34), rgba(190, 18, 60, 0.22));
-      border-color: rgba(244, 63, 94, 0.65);
-      color: #fecdd3;
+      background: linear-gradient(180deg, rgba(244, 63, 94, 0.36), rgba(245, 158, 11, 0.24));
+      border-color: rgba(251, 146, 60, 0.85);
+      color: #fef3c7;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), 0 0 14px rgba(244, 63, 94, 0.28);
     }
 
     body.theme-retro .touch-btn.fire {
       background: rgba(255, 49, 49, 0.22);
       border-color: #ff3131;
       color: #ff8585;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.6);
     }
 
     .touch-btn.pressed {
@@ -504,7 +506,8 @@
     }
 
     .touch-btn.fire.pressed {
-      background: #f43f5e;
+      background: linear-gradient(180deg, #f43f5e, #f59e0b);
+      border-color: #fef08a;
       color: #ffffff;
     }
 
@@ -607,7 +610,7 @@
         </div>
 
         <div class="controls-hint">
-          <strong>PC:</strong> Setas ◀/▶ ou A/D movem • Espaço / ↑ / Z atiram • P pausa<br/>
+          <strong>PC:</strong> Setas ◀/▶ ou A/D movem • Espaço / ↑ / Z atiram • P pausa • R reinicia<br/>
           <strong>Celular:</strong> Use os botões inferiores ou arraste o dedo na base da tela
         </div>
 
@@ -656,11 +659,11 @@
     </div>
   </main>
 
-  <!-- BARRA INFERIOR DE CONTROLES TÁTEIS -->
+  <!-- BARRA INFERIOR DE CONTROLES TÁTEIS (DISPARO CENTRALIZADO) -->
   <footer id="touchBar" class="touch-bar">
-    <button id="btnLeft" class="touch-btn" aria-label="Mover para Esquerda">◀ ESQUERDA</button>
-    <button id="btnRight" class="touch-btn" aria-label="Mover para Direita">DIREITA ▶</button>
-    <button id="btnFire" class="touch-btn fire" aria-label="Disparar Laser">🔥 DISPARAR</button>
+    <button id="btnLeft" class="touch-btn" aria-label="Mover para Esquerda">◀ ESQ</button>
+    <button id="btnFire" class="touch-btn fire" aria-label="Disparar Laser">🔥 ATIRAR</button>
+    <button id="btnRight" class="touch-btn" aria-label="Mover para Direita">DIR ▶</button>
   </footer>
 
   <script>
@@ -2232,6 +2235,9 @@
         if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
           togglePause();
         }
+        if (e.key === 'r' || e.key === 'R') {
+          startNewGame();
+        }
       });
 
       window.addEventListener('keyup', (e) => {
@@ -2244,26 +2250,42 @@
 
       // Vínculo dos Botões Táteis Inferiores (Multi-Touch)
       function bindHoldButton(el, propName, onPressAction = null) {
+        const activePointers = new Set();
+
         const press = (e) => {
           e.preventDefault();
           sound.ensureContext();
+          activePointers.add(e.pointerId);
+          if (el.setPointerCapture) {
+            try { el.setPointerCapture(e.pointerId); } catch (_) {}
+          }
           input[propName] = true;
           el.classList.add('pressed');
           if (onPressAction) onPressAction();
         };
         const release = (e) => {
-          if (e) e.preventDefault();
-          input[propName] = false;
-          el.classList.remove('pressed');
+          if (e) {
+            e.preventDefault();
+            activePointers.delete(e.pointerId);
+          } else {
+            activePointers.clear();
+          }
+          if (activePointers.size === 0) {
+            input[propName] = false;
+            el.classList.remove('pressed');
+          }
         };
 
         el.addEventListener('pointerdown', press);
         el.addEventListener('pointerup', release);
-        el.addEventListener('pointerleave', release);
         el.addEventListener('pointercancel', release);
+        el.addEventListener('lostpointercapture', () => release());
       }
 
       bindHoldButton(document.getElementById('btnLeft'), 'left');
+      bindHoldButton(document.getElementById('btnFire'), 'fire', () => {
+        if (state.status === 'PLAYING') firePlayerWeapon();
+      });
       bindHoldButton(document.getElementById('btnRight'), 'right');
       bindHoldButton(document.getElementById('btnFire'), 'fire', () => {
         if (state.status === 'PLAYING') firePlayerWeapon();
