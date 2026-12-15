@@ -913,13 +913,13 @@
 
   <main>
     <div class="toolbar">
-      <div class="filters-scroll" role="tablist" aria-label="Filtrar jogos por categoria">
-        <button class="filter-pill active" data-filter="all" type="button">Todos (<span id="totalCount">0</span>)</button>
-        <button class="filter-pill" data-filter="favorites" type="button">⭐ Favoritos (<span id="favCount">0</span>)</button>
-        <button class="filter-pill" data-filter="arcade" type="button">Arcade &amp; Ação</button>
-        <button class="filter-pill" data-filter="palavras" type="button">Palavras &amp; Memória</button>
-        <button class="filter-pill" data-filter="tabuleiro" type="button">Raciocínio &amp; Tabuleiro</button>
-        <button class="filter-pill" data-filter="puzzle" type="button">Estratégia &amp; Lógica</button>
+      <div class="filters-scroll" role="group" aria-label="Filtrar jogos por categoria">
+        <button class="filter-pill active" data-filter="all" type="button" aria-pressed="true">Todos (<span id="totalCount">0</span>)</button>
+        <button class="filter-pill" data-filter="favorites" type="button" aria-pressed="false">⭐ Favoritos (<span id="favCount">0</span>)</button>
+        <button class="filter-pill" data-filter="arcade" type="button" aria-pressed="false">Arcade &amp; Ação</button>
+        <button class="filter-pill" data-filter="palavras" type="button" aria-pressed="false">Palavras &amp; Memória</button>
+        <button class="filter-pill" data-filter="tabuleiro" type="button" aria-pressed="false">Raciocínio &amp; Tabuleiro</button>
+        <button class="filter-pill" data-filter="puzzle" type="button" aria-pressed="false">Estratégia &amp; Lógica</button>
       </div>
       <div class="search-row">
         <div class="search-box">
@@ -1434,8 +1434,12 @@
 
       filterPills.forEach((pill) => {
         pill.addEventListener('click', () => {
-          filterPills.forEach((p) => p.classList.remove('active'));
+          filterPills.forEach((p) => {
+            p.classList.remove('active');
+            p.setAttribute('aria-pressed', 'false');
+          });
           pill.classList.add('active');
+          pill.setAttribute('aria-pressed', 'true');
           currentFilter = pill.getAttribute('data-filter');
           playTone(440, 0.06, 'sine');
           sortCards();
