@@ -71,6 +71,8 @@ Todo o ecossistema foi projetado sob o conceito **Single-File Self-Contained Arc
 
 * **Progressive Web App (`manifest.json`, `sw.js` & `Cache Storage API`):** Instalação nativa via evento `beforeinstallprompt`, pré-cache do launcher e download sob demanda de todos os jogos catalogados e seus `extraAssets` para execução 100% offline, além de normalização de viewport (`pwa-fix.js`) no modo `standalone`.
 
+* **Metadados Sociais & Compartilhamento (`Open Graph` & `Twitter Cards`):** Meta tags `og:title`, `og:description`, `og:image`, `og:url` e `twitter:card` configuradas no launcher e em cada jogo para pré-visualizações ricas em aplicativos de mensagens e redes sociais (como WhatsApp, Telegram e Discord).
+
 * **Armazenamento Local (`localStorage`):** Persistência automática de jogos favoritados no launcher, status de sincronização offline, recordes de pontuação/tempo, fases desbloqueadas, partidas em andamento e preferências de tema e áudio.
 
 ### 2. Renderização Gráfica & Interface (`HTML5 Canvas 2D`, `SVG` & `CSS3`)
@@ -107,6 +109,7 @@ jogos/
 ├── favicon.ico                               # Ícone multi-resolução compartilhado pelo launcher e pelos jogos
 ├── icon-192.png                              # Ícone do aplicativo PWA (192×192)
 ├── icon-512.png                              # Ícone do aplicativo PWA (512×512)
+├── preview.png                               # Imagem de pré-visualização utilizada nas tags Open Graph e Twitter Cards
 ├── README.md                                 # Documentação geral do repositório
 ├── _aux/
 │   ├── abrir no navegador.url                # Atalho direto para http://localhost:8000/
