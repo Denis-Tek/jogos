@@ -60,6 +60,7 @@ O launcher principal foi estruturado como um **Progressive Web App (PWA)** compl
 | [**Torre de Hanói 3D**](./torre-de-hanoi/) | Raciocínio & Tabuleiro | Quebra-cabeça clássico em renderização 3D volumétrica com 3 a 8 discos, física parabólica, temas *Madeira Nobre* e *Cristal Neon*, solucionador ótimo e áudio procedural. | [Jogar Torre de Hanói 3D](https://denis-tek.github.io/jogos/torre-de-hanoi/) | 
 | [**Two Dots**](./two-dots/) | Estratégia & Lógica | Quebra-cabeça minimalista de conexão de pontos iguais em grade `6×6` com eliminação global de cor por circuitos fechados (*loops*), 3 modos e escala pentatônica. | [Jogar Two Dots](https://denis-tek.github.io/jogos/two-dots/) | 
 | [**Water Sort Puzzle**](./water-sort/) | Estratégia & Lógica | Quebra-cabeça de tubos de ensaio onde você separa líquidos coloridos com fases validadas via DFS, paleta de alto contraste e temas claro/escuro. | [Jogar Water Sort](https://denis-tek.github.io/jogos/water-sort/) | 
+| [**Wolfenstein 3D**](./wolfenstein/) | Arcade & Ação | Clássico jogo de tiro em primeira pessoa com motor de *raycasting* em tempo real, exploração de corredores, chaves, inimigos e áudio procedural. | [Jogar Wolfenstein 3D](https://denis-tek.github.io/jogos/wolfenstein/) | 
 | [**Xadrez Mestre**](./xadrez/) | Raciocínio & Tabuleiro | Edição de clube com peças Staunton em SVG, regras oficiais completas, IA Minimax Alfa-Beta, relógio digital, revisão tática pós-partida e exportação PGN. | [Jogar Xadrez](https://denis-tek.github.io/jogos/xadrez/) | 
 
 ## 🛠️ Tecnologias Utilizadas
@@ -293,11 +294,17 @@ jogos/
 │   ├── thumb.svg                             # Miniatura vetorial exibida no launcher
 │   ├── imagem.png                            # Captura de tela do jogo em execução
 │   └── README.md                             # Documentação técnica, regras e algoritmos do Water Sort
+├── wolfenstein/
+│   ├── index.html                            # Aplicação completa do Wolfenstein 3D (FPS com motor de raycasting)
+│   ├── thumb.svg                             # Miniatura vetorial exibida no launcher
+│   ├── imagem.png                            # Captura de tela do jogo em execução
+│   └── README.md                             # Documentação técnica, controles e motor 3D do Wolfenstein 3D
 └── xadrez/
     ├── index.html                            # Aplicação completa do Xadrez Mestre — Edição de Clube
     ├── thumb.svg                             # Miniatura vetorial exibida no launcher
     ├── imagem.png                            # Captura de tela do jogo em execução
     └── README.md                             # Documentação técnica, regras e revisão tática do Xadrez Mestre
+
 ```
 
 ## 🚀 Como Executar Localmente
@@ -306,8 +313,9 @@ Como o launcher carrega o catálogo dinamicamente via `fetch('./jogos.json')` (e
 
 1. Clone este repositório:
 
-   ```bash
+   ```
    git clone https://github.com/Denis-Tek/jogos.git
+   
    ```
 
 2. Inicie o servidor local apontando para a pasta raiz `jogos/`:
@@ -316,12 +324,11 @@ Como o launcher carrega o catálogo dinamicamente via `fetch('./jogos.json')` (e
 
    * **Via terminal (na pasta raiz `jogos/`):**
 
-     ```bash
+     ```
      python -m http.server 8000
+     
      ```
 
 3. Acesse `http://localhost:8000/` no seu navegador preferido.
-
----
 
 Desenvolvido por [**Denis-Tek**](https://github.com/Denis-Tek).

@@ -737,6 +737,30 @@
       }
     },
     {
+      "id": "wolfenstein",
+      "titulo": "Wolfenstein 3D",
+      "categoria": "arcade",
+      "categoriaLabel": "Arcade & Ação",
+      "visualClass": "visual-wolfenstein",
+      "url": "./wolfenstein/",
+      "thumb": "./wolfenstein/thumb.svg",
+      "keywords": "wolfenstein 3d fps tiro primeira pessoa raycasting labirinto retro arcade",
+      "descricao": "Clássico jogo de tiro em primeira pessoa com motor de raycasting em tempo real, exploração de corredores, chaves, inimigos e áudio procedural.",
+      "tags": [
+        "Raycasting 3D",
+        "FPS Retrô",
+        "Teclado & Toque"
+      ],
+      "recorde": {
+        "tipo": "max",
+        "chaves": [
+          "wolfenstein",
+          "wolf3d"
+        ],
+        "sufixo": " pts"
+      }
+    },
+    {
       "id": "xadrez",
       "titulo": "Xadrez Mestre",
       "categoria": "tabuleiro",
