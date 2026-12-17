@@ -463,6 +463,28 @@
       }
     },
     {
+      "id": "pipes",
+      "titulo": "Pipes",
+      "categoria": "puzzle",
+      "categoriaLabel": "Estratégia & Lógica",
+      "visualClass": "visual-pipes",
+      "url": "./pipes/",
+      "thumb": "./pipes/thumb.svg",
+      "keywords": "pipes canos encanamento tubulacao logica puzzle rotacao conexao agua fluxo",
+      "descricao": "Gire e conecte os segmentos de tubulação para ligar a fonte a todas as saídas sem vazamentos, em fases progressivas de raciocínio lógico.",
+      "tags": [
+        "Conexão de Canos",
+        "Fases Progressivas",
+        "Duplo Tema"
+      ],
+      "recorde": {
+        "tipo": "nivel",
+        "chaves": [
+          "pipes"
+        ]
+      }
+    },
+    {
       "id": "quebra-cabeca",
       "titulo": "Quebra-Cabeça Studio",
       "categoria": "puzzle",

@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pipes Puzzle — Lógica & Arcade</title>
+  <link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48" type="image/x-icon" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elev: #131c31;
+      --bg-panel: #1a253c;
+      --border: #2a3958;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --pipe-outer: #475569;
+      --pipe-inner: #1e293b;
+      --pipe-flange: #64748b;
+      --pipe-highlight: #94a3b8;
+      --tile-bg: #141e33;
+      --tile-border: #243350;
+      --water-main: #0ea5e9;
+      --water-bright: #7dd3fc;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+    }
+
+    body.light {
+      --bg: #e2e8f0;
+      --bg-elev: #ffffff;
+      --bg-panel: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-strong: #0369a1;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --pipe-outer: #64748b;
+      --pipe-inner: #cbd5e1;
+      --pipe-flange: #475569;
+      --pipe-highlight: #f8fafc;
+      --tile-bg: #f1f5f9;
+      --tile-border: #cbd5e1;
+      --water-main: #0284c7;
+      --water-bright: #38bdf8;
+      --shadow: 0 8px 22px rgba(15, 23, 42, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 8px 12px 10px;
+      gap: 7px;
+    }
+
+    /* Cabeçalho compacto com margem de segurança superior */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 38px;
+      padding-top: 2px;
+      padding-right: 4px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand h1 {
+      font-size: clamp(1rem, 2.5vw, 1.24rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .icon-btn:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    /* Sub-barra de modos e controles */
+    .subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .mode-btn {
+      height: 30px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      padding: 0 8px;
+    }
+
+    .mode-btn.active {
+      background: var(--accent-strong);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+    }
+
+    .sub-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ctrl-select {
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .action-pill {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .action-pill:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .action-pill:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .action-pill.fast-active {
+      background: var(--warning);
+      color: #0f172a;
+      border-color: var(--warning);
+    }
+
+    /* HUD */
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      min-height: 36px;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .stat .val {
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat .val.ok {
+      color: var(--success);
+    }
+
+    .stat .val.warn {
+      color: var(--warning);
+    }
+
+    .hud-right {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Área Principal (Tabuleiro + Fila Arcade quando ativa) */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .stage {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: var(--shadow);
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      border-radius: 10px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* Painel da Fila (Modo Arcade) */
+    .queue-panel {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      width: 96px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 6px;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+    }
+
+    .queue-panel.visible {
+      display: flex;
+    }
+
+    .queue-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .queue-list {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-evenly;
+      gap: 4px;
+      min-height: 0;
+    }
+
+    .queue-item {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      border-radius: 10px;
+      background: var(--tile-bg);
+      border: 1.5px solid var(--tile-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .queue-item.next {
+      width: 68px;
+      height: 68px;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+
+    .queue-badge {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent-strong);
+      color: #ffffff;
+      font-size: 0.58rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    .queue-hint {
+      font-size: 0.66rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    /* Confetes */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      overflow: hidden;
+    }
+
+    .confetti {
+      position: absolute;
+      top: -12px;
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105dvh) rotate(720deg);
+        opacity: 0.9;
+      }
+    }
+
+    /* Modais (Resultado e Regras) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.74);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 410px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+
+    .modal-icon {
+      font-size: 2.5rem;
+      line-height: 1;
+    }
+
+    .modal h2 {
+      font-size: 1.26rem;
+      font-weight: 800;
+    }
+
+    .modal p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .modal-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: var(--bg-panel);
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .modal-stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .modal-stat-item small {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .modal-stat-item strong {
+      font-size: 1.04rem;
+      color: var(--accent);
+    }
+
+    .record-tag {
+      display: inline-block;
+      margin: 0 auto;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--success);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .primary-btn, .secondary-btn {
+      flex: 1;
+      height: 40px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.12s ease;
+    }
+
+    .primary-btn {
+      border: none;
+      background: var(--accent-strong);
+      color: #ffffff;
+    }
+
+    .secondary-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text);
+    }
+
+    .primary-btn:hover, .secondary-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .rules-list {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 0.84rem;
+      color: var(--text);
+      background: var(--bg-panel);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .rules-list li {
+      margin-left: 16px;
+      line-height: 1.4;
+    }
+
+    /* Responsivo Mobile Retrato */
+    @media (max-width: 680px) and (orientation: portrait) {
+      .app {
+        padding: 6px 8px 8px;
+        gap: 6px;
+      }
+      .workspace {
+        flex-direction: column;
+      }
+      .queue-panel {
+        width: 100%;
+        height: 76px;
+        flex-direction: row;
+        padding: 6px 10px;
+        gap: 8px;
+      }
+      .queue-title {
+        writing-mode: horizontal-tb;
+        font-size: 0.68rem;
+      }
+      .queue-list {
+        flex-direction: row;
+        justify-content: center;
+        gap: 8px;
+      }
+      .queue-item {
+        width: 46px;
+        height: 46px;
+      }
+      .queue-item.next {
+        width: 54px;
+        height: 54px;
+      }
+      .queue-hint {
+        display: none;
+      }
+      .hud {
+        font-size: 0.76rem;
+        padding: 5px 8px;
+      }
+      .hud-group {
+        gap: 8px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .mode-btn {
+        font-size: 0.76rem;
+        padding: 0 5px;
+      }
+      .action-pill {
+        padding: 0 8px;
+        font-size: 0.75rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>🔧 Pipes Puzzle</h1>
+      </div>
+      <div class="actions">
+        <button class="icon-btn" id="btnHelp" title="Como jogar" aria-label="Como jogar">?</button>
+        <button class="icon-btn" id="btnSound" title="Alternar som" aria-label="Alternar som">🔊</button>
+        <button class="icon-btn" id="btnTheme" title="Alternar tema claro/escuro" aria-label="Alternar tema">☀️</button>
+        <button class="icon-btn" id="btnRestart" title="Reiniciar fase" aria-label="Reiniciar fase">↻</button>
+      </div>
+    </header>
+
+    <section class="subbar" aria-label="Modo e opções">
+      <div class="mode-switch" role="tablist">
+        <button class="mode-btn active" id="tabLogic" role="tab" aria-selected="true">🔄 Lógica</button>
+        <button class="mode-btn" id="tabArcade" role="tab" aria-selected="false">⏱️ Arcade</button>
+      </div>
+
+      <div class="sub-controls" id="logicControls">
+        <select class="ctrl-select" id="selGridSize" aria-label="Tamanho da grade">
+          <option value="5">5×5 (Fácil)</option>
+          <option value="7" selected>7×7 (Médio)</option>
+          <option value="9">9×9 (Difícil)</option>
+          <option value="11">11×11 (Mestre)</option>
+        </select>
+        <button class="action-pill" id="btnHint" title="Alinhar uma peça fora do lugar">💡 Dica</button>
+      </div>
+
+      <div class="sub-controls" id="arcadeControls" style="display:none;">
+        <button class="action-pill" id="btnFastFlow" title="Acelerar fluxo da água">⚡ Acelerar</button>
+      </div>
+    </section>
+
+    <section class="hud" id="hudBar" aria-live="polite"></section>
+
+    <main class="workspace">
+      <div class="stage" id="stage">
+        <canvas id="gameCanvas" aria-label="Tabuleiro de tubulações"></canvas>
+      </div>
+
+      <aside class="queue-panel" id="queuePanel" aria-label="Próximas peças">
+        <div class="queue-title">Próximos</div>
+        <div class="queue-list" id="queueList"></div>
+        <div class="queue-hint">Toque no grid para instalar</div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="confetti-layer" id="confettiLayer"></div>
+
+  <!-- Modal de Vitória / Fim de Fase -->
+  <div class="modal-backdrop" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resTitle">
+    <div class="modal">
+      <div class="modal-icon" id="resIcon">🏆</div>
+      <h2 id="resTitle">Circuito Pressurizado!</h2>
+      <p id="resSubtitle">Todas as válvulas foram conectadas sem vazamentos.</p>
+      <div class="record-tag" id="resRecordTag" style="display:none;"></div>
+      <div class="modal-stats" id="resStats"></div>
+      <div class="modal-actions">
+        <button class="secondary-btn" id="btnModalRetry">Repetir</button>
+        <button class="primary-btn" id="btnModalNext">Próxima Fase</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Regras -->
+  <div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal">
+      <div class="modal-icon">📘</div>
+      <h2 id="helpTitle">Como Jogar</h2>
+      <ul class="rules-list">
+        <li><strong>🔄 Modo Lógica (Plumber):</strong> Toque ou clique nos tubos para girá-los em 90° (clique direito gira no sentido anti-horário). Conecte a <strong>Válvula Azul</strong> a todas as <strong>Saídas</strong> sem deixar pontas abertas na rede pressurizada.</li>
+        <li><strong>💡 Dica:</strong> Gira automaticamente uma peça incorreta para a orientação certa.</li>
+        <li><strong>⏱️ Modo Arcade (Pipe Mania):</strong> Instale as peças da fila antes que a água alcance uma extremidade aberta! Você pode substituir tubos ainda secos.</li>
+        <li><strong>⚡ Acelerar & Cruzamentos (+):</strong> Acelere o fluxo quando o trajeto estiver pronto para ganhar bônus. Cruzamentos atravessados nos dois sentidos rendem pontos extras!</li>
+      </ul>
+      <button class="primary-btn" id="btnCloseHelp">Entendi, Vamos Jogar!</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // =========================================================================
+      // CONSTANTES DE DIREÇÃO (BITMASK: 1=Norte, 2=Leste, 4=Sul, 8=Oeste)
+      // =========================================================================
+      const DIR = { N: 1, E: 2, S: 4, W: 8 };
+      const OPP = { [DIR.N]: DIR.S, [DIR.E]: DIR.W, [DIR.S]: DIR.N, [DIR.W]: DIR.E };
+      const DX = { [DIR.N]: 0, [DIR.E]: 1, [DIR.S]: 0, [DIR.W]: -1 };
+      const DY = { [DIR.N]: -1, [DIR.E]: 0, [DIR.S]: 1, [DIR.W]: 0 };
+      const ALL_DIRS = [DIR.N, DIR.E, DIR.S, DIR.W];
+
+      const STORAGE_KEY = "pipes_puzzle_denistek_v1";
+
+      function rotateMaskCW(mask) {
+        let out = 0;
+        if (mask & DIR.N) out |= DIR.E;
+        if (mask & DIR.E) out |= DIR.S;
+        if (mask & DIR.S) out |= DIR.W;
+        if (mask & DIR.W) out |= DIR.N;
+        return out;
+      }
+
+      function rotateMaskCCW(mask) {
+        let out = 0;
+        if (mask & DIR.N) out |= DIR.W;
+        if (mask & DIR.W) out |= DIR.S;
+        if (mask & DIR.S) out |= DIR.E;
+        if (mask & DIR.E) out |= DIR.N;
+        return out;
+      }
+
+      // =========================================================================
+      // ÁUDIO PROCEDURAL (WEB AUDIO API)
+      // =========================================================================
+      let audioCtx = null;
+
+      function getAudio() {
+        if (!appState.sound) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration = 0.1, type = "sine", vol = 0.08, delay = 0) {
+        const ctx = getAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function sfxRotate() {
+        playTone(320, 0.06, "triangle", 0.07, 0);
+        playTone(480, 0.05, "sine", 0.04, 0.025);
+      }
+
+      function sfxPlace() {
+        playTone(260, 0.07, "square", 0.05, 0);
+        playTone(390, 0.08, "triangle", 0.07, 0.03);
+      }
+
+      function sfxHint() {
+        playTone(587.33, 0.1, "sine", 0.08, 0);
+        playTone(880, 0.16, "sine", 0.08, 0.07);
+      }
+
+      function sfxCrossBonus() {
+        playTone(659.25, 0.09, "triangle", 0.08, 0);
+        playTone(987.77, 0.14, "triangle", 0.08, 0.06);
+      }
+
+      function sfxWin() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          playTone(f, 0.22, "triangle", 0.09, i * 0.1);
+        });
+      }
+
+      function sfxLeak() {
+        playTone(220, 0.18, "sawtooth", 0.07, 0);
+        playTone(150, 0.28, "sawtooth", 0.07, 0.12);
+      }
+
+      // =========================================================================
+      // ESTADO GLOBAL E PERSISTÊNCIA
+      // =========================================================================
+      const appState = {
+        mode: "logic", // "logic" | "arcade"
+        sound: true,
+        lightMode: false,
+        records: {
+          logic: { "5": null, "7": null, "9": null, "11": null },
+          arcade: { highScore: 0, maxLevel: 1 }
+        }
+      };
+
+      const logicState = {
+        size: 7,
+        level: 1,
+        grid: [], // { mask, solutionMask, type: 'source'|'sink'|'pipe', visualAngle, targetAngle, wet, leak, hintFlash }
+        moves: 0,
+        minMoves: 0,
+        seconds: 0,
+        timerStarted: false,
+        timerId: null,
+        hintsUsed: 0,
+        won: false,
+        sinksTotal: 0,
+        sinksConnected: 0
+      };
+
+      const arcadeState = {
+        level: 1,
+        cols: 8,
+        rows: 6,
+        grid: [], // { type: 'empty'|'source'|'sink'|'block'|'pipe', mask, fillH, fillV, dirH, dirV, wet }
+        queue: [], // array de masks
+        score: 0,
+        pipesFilled: 0,
+        pipesGoal: 10,
+        countdown: 14,
+        flowing: false,
+        fastForward: false,
+        ended: false,
+        won: false,
+        leakPos: null, // { x, y, dir }
+        flowHead: null // { x, y, entryDir, progress }
+      };
+
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const stageEl = document.getElementById("stage");
+      const hudEl = document.getElementById("hudBar");
+      const queuePanelEl = document.getElementById("queuePanel");
+      const queueListEl = document.getElementById("queueList");
+      const resultModalEl = document.getElementById("resultModal");
+      const helpModalEl = document.getElementById("helpModal");
+
+      let renderMetrics = {
+        dpr: 1,
+        cellSize: 48,
+        offsetX: 0,
+        offsetY: 0,
+        cols: 7,
+        rows: 7
+      };
+
+      let animTime = 0;
+      let lastFrameTime = performance.now();
+      let particles = []; // partículas de respingo/vazamento
+
+      function loadStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (typeof data.sound === "boolean") appState.sound = data.sound;
+          if (typeof data.lightMode === "boolean") appState.lightMode = data.lightMode;
+          if (data.records) {
+            if (data.records.logic) Object.assign(appState.records.logic, data.records.logic);
+            if (data.records.arcade) Object.assign(appState.records.arcade, data.records.arcade);
+          }
+        } catch (_) {}
+      }
+
+      function saveStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            sound: appState.sound,
+            lightMode: appState.lightMode,
+            records: appState.records
+          }));
+        } catch (_) {}
+      }
+
+      function syncThemeAndSoundUI() {
+        document.body.classList.toggle("light", appState.lightMode);
+        document.getElementById("btnTheme").textContent = appState.lightMode ? "🌙" : "☀️";
+        document.getElementById("btnSound").textContent = appState.sound ? "🔊" : "🔇";
+      }
+
+      // =========================================================================
+      // MODO 1: LÓGICA (PLUMBER / NETWALK) — GERAÇÃO 100% SOLUCIONÁVEL
+      // =========================================================================
+      function stopLogicTimer() {
+        if (logicState.timerId) {
+          clearInterval(logicState.timerId);
+          logicState.timerId = null;
+        }
+      }
+
+      function startLogicTimer() {
+        if (logicState.timerStarted || logicState.won) return;
+        logicState.timerStarted = true;
+        logicState.timerId = setInterval(() => {
+          logicState.seconds += 1;
+          updateHud();
+        }, 1000);
+      }
+
+      function generateLogicLevel() {
+        stopLogicTimer();
+        particles = [];
+        const N = logicState.size;
+        const masks = Array.from({ length: N }, () => Array(N).fill(0));
+        const visited = Array.from({ length: N }, () => Array(N).fill(false));
+
+        // Fonte no centro (ou próximo)
+        const sx = Math.floor(N / 2);
+        const sy = Math.floor(N / 2);
+
+        // Randomized Prim / Growing Tree para gerar árvore geradora sem ciclos
+        const frontier = [{ x: sx, y: sy }];
+        visited[sy][sx] = true;
+
+        while (frontier.length > 0) {
+          // 75% pega o mais recente (corredores interessantes), 25% aleatório (ramificações)
+          const idx = Math.random() < 0.75 ? frontier.length - 1 : Math.floor(Math.random() * frontier.length);
+          const curr = frontier[idx];
+
+          const neighbors = [];
+          for (const d of ALL_DIRS) {
+            const nx = curr.x + DX[d];
+            const ny = curr.y + DY[d];
+            if (nx >= 0 && nx < N && ny >= 0 && ny < N && !visited[ny][nx]) {
+              neighbors.push({ nx, ny, d });
+            }
+          }
+
+          if (neighbors.length === 0) {
+            frontier.splice(idx, 1);
+          } else {
+            const pick = neighbors[Math.floor(Math.random() * neighbors.length)];
+            visited[pick.ny][pick.nx] = true;
+            masks[curr.y][curr.x] |= pick.d;
+            masks[pick.ny][pick.nx] |= OPP[pick.d];
+            frontier.push({ x: pick.nx, y: pick.ny });
+          }
+        }
+
+        // Opcionalmente adiciona 1 ou 2 cruzamentos extras em grades maiores para variedade
+        if (N >= 7) {
+          let crossesAdded = 0;
+          for (let tries = 0; tries < 25 && crossesAdded < Math.floor(N / 4); tries++) {
+            const rx = 1 + Math.floor(Math.random() * (N - 2));
+            const ry = 1 + Math.floor(Math.random() * (N - 2));
+            if (masks[ry][rx] === (DIR.N | DIR.S) && !(masks[ry][rx - 1] & DIR.E) && !(masks[ry][rx + 1] & DIR.W)) {
+              // Mantém árvore limpa para solução única e clara sem pontas soltas
+            }
+          }
+        }
+
+        // Monta células: folhas (1 conexão) viram Saídas (sinks), centro vira Fonte (source)
+        const grid = [];
+        let minMoves = 0;
+        let sinksCount = 0;
+
+        for (let y = 0; y < N; y++) {
+          const row = [];
+          for (let x = 0; x < N; x++) {
+            const solMask = masks[y][x];
+            const deg = ALL_DIRS.reduce((acc, d) => acc + ((solMask & d) ? 1 : 0), 0);
+            let type = "pipe";
+            if (x === sx && y === sy) type = "source";
+            else if (deg === 1) {
+              type = "sink";
+              sinksCount++;
+            }
+
+            // Embaralha rotação
+            let curMask = solMask;
+            const isSymmetricI = solMask === (DIR.N | DIR.S) || solMask === (DIR.E | DIR.W);
+            const isCross = solMask === 15;
+
+            let rotSteps = 0;
+            if (!isCross) {
+              const possibleSteps = isSymmetricI ? [0, 1] : [0, 1, 2, 3];
+              // Favorece peças rotacionadas (82% de chance de precisar girar)
+              const nonZero = possibleSteps.filter((s) => s > 0);
+              rotSteps = Math.random() < 0.82
+                ? nonZero[Math.floor(Math.random() * nonZero.length)]
+                : 0;
+            }
+
+            for (let r = 0; r < rotSteps; r++) {
+              curMask = rotateMaskCW(curMask);
+            }
+
+            // Calcula menor número de cliques horários para voltar à solução
+            let checkMask = curMask;
+            let clicksNeeded = 0;
+            while (checkMask !== solMask && clicksNeeded < 4) {
+              checkMask = rotateMaskCW(checkMask);
+              clicksNeeded++;
+            }
+            minMoves += clicksNeeded;
+
+            row.push({
+              x,
+              y,
+              type,
+              mask: curMask,
+              solutionMask: solMask,
+              visualAngle: 0,
+              wet: false,
+              leak: false,
+              hintFlash: 0
+            });
+          }
+          grid.push(row);
+        }
+
+        logicState.grid = grid;
+        logicState.moves = 0;
+        logicState.minMoves = Math.max(1, minMoves);
+        logicState.seconds = 0;
+        logicState.timerStarted = false;
+        logicState.hintsUsed = 0;
+        logicState.won = false;
+        logicState.sinksTotal = sinksCount;
+        logicState.sinksConnected = 0;
+
+        evaluateLogicFlow(false);
+        // Garante que não comece já resolvido
+        if (logicState.won) {
+          generateLogicLevel();
+          return;
+        }
+        resizeCanvas();
+        updateHud();
+      }
+
+      function evaluateLogicFlow(canWin = true) {
+        const N = logicState.size;
+        const grid = logicState.grid;
+        let sourceCell = null;
+
+        for (let y = 0; y < N; y++) {
+          for (let x = 0; x < N; x++) {
+            grid[y][x].wet = false;
+            grid[y][x].leak = false;
+            if (grid[y][x].type === "source") sourceCell = grid[y][x];
+          }
+        }
+
+        if (!sourceCell) return;
+
+        // BFS a partir da fonte
+        const queue = [sourceCell];
+        sourceCell.wet = true;
+        let hasOpenEnd = false;
+        let sinksConnected = 0;
+
+        while (queue.length > 0) {
+          const curr = queue.shift();
+          if (curr.type === "sink") sinksConnected++;
+
+          for (const d of ALL_DIRS) {
+            if (!(curr.mask & d)) continue;
+            const nx = curr.x + DX[d];
+            const ny = curr.y + DY[d];
+            if (nx < 0 || nx >= N || ny < 0 || ny >= N) {
+              hasOpenEnd = true;
+              curr.leak = true;
+              continue;
+            }
+            const neighbor = grid[ny][nx];
+            if (!(neighbor.mask & OPP[d])) {
+              hasOpenEnd = true;
+              curr.leak = true;
+            } else if (!neighbor.wet) {
+              neighbor.wet = true;
+              queue.push(neighbor);
+            }
+          }
+        }
+
+        logicState.sinksConnected = sinksConnected;
+
+        if (canWin && !logicState.won && sinksConnected === logicState.sinksTotal && !hasOpenEnd) {
+          logicState.won = true;
+          stopLogicTimer();
+          sfxWin();
+          spawnConfetti();
+          showLogicVictoryModal();
+        }
+      }
+
+      function rotateLogicTile(x, y, ccw = false) {
+        if (logicState.won) return;
+        const cell = logicState.grid[y]?.[x];
+        if (!cell) return;
+
+        startLogicTimer();
+        sfxRotate();
+
+        cell.mask = ccw ? rotateMaskCCW(cell.mask) : rotateMaskCW(cell.mask);
+        cell.visualAngle += ccw ? -Math.PI / 2 : Math.PI / 2;
+        logicState.moves += 1;
+
+        evaluateLogicFlow(true);
+        updateHud();
+      }
+
+      function useLogicHint() {
+        if (logicState.won) return;
+        const N = logicState.size;
+        const candidates = [];
+        for (let y = 0; y < N; y++) {
+          for (let x = 0; x < N; x++) {
+            const c = logicState.grid[y][x];
+            if (c.mask !== c.solutionMask) candidates.push(c);
+          }
+        }
+        if (candidates.length === 0) return;
+
+        // Prioriza peças adjacentes à rede já molhada
+        const wetAdj = candidates.filter((c) =>
+          ALL_DIRS.some((d) => {
+            const nx = c.x + DX[d];
+            const ny = c.y + DY[d];
+            return nx >= 0 && nx < N && ny >= 0 && ny < N && logicState.grid[ny][nx].wet;
+          })
+        );
+        const pool = wetAdj.length > 0 ? wetAdj : candidates;
+        const target = pool[Math.floor(Math.random() * pool.length)];
+
+        startLogicTimer();
+        sfxHint();
+        target.mask = target.solutionMask;
+        target.hintFlash = 1.0;
+        logicState.hintsUsed += 1;
+        logicState.moves += 1;
+
+        evaluateLogicFlow(true);
+        updateHud();
+      }
+
+      function showLogicVictoryModal() {
+        const key = String(logicState.size);
+        const prev = appState.records.logic[key];
+        const validRecord = logicState.hintsUsed === 0;
+        let isNewRecord = false;
+
+        if (validRecord) {
+          if (!prev || logicState.moves < prev.moves || (logicState.moves === prev.moves && logicState.seconds < prev.seconds)) {
+            appState.records.logic[key] = { moves: logicState.moves, seconds: logicState.seconds };
+            saveStorage();
+            isNewRecord = true;
+          }
+        }
+
+        document.getElementById("resIcon").textContent = "🏆";
+        document.getElementById("resTitle").textContent = `Rede ${logicState.size}×${logicState.size} Conectada!`;
+        document.getElementById("resSubtitle").textContent = `Fase ${logicState.level} concluída sem vazamentos.`;
+
+        const recTag = document.getElementById("resRecordTag");
+        if (isNewRecord) {
+          recTag.textContent = "✨ Novo Recorde nesta Grade!";
+          recTag.style.display = "inline-block";
+        } else {
+          recTag.style.display = "none";
+        }
+
+        document.getElementById("resStats").innerHTML = `
+          <div class="modal-stat-item"><small>Movimentos</small><strong>${logicState.moves} (Meta: ${logicState.minMoves})</strong></div>
+          <div class="modal-stat-item"><small>Tempo</small><strong>${formatTime(logicState.seconds)}</strong></div>
+        `;
+
+        document.getElementById("btnModalNext").style.display = "inline-block";
+        document.getElementById("btnModalNext").textContent = "Próxima Fase";
+        resultModalEl.classList.add("open");
+      }
+
+      // =========================================================================
+      // MODO 2: ARCADE (PIPE MANIA)
+      // =========================================================================
+      const ARCADE_PIECE_POOL = [
+        DIR.N | DIR.S, // Reto Vertical
+        DIR.E | DIR.W, // Reto Horizontal
+        DIR.N | DIR.E, // Cotovelo NE
+        DIR.E | DIR.S, // Cotovelo SE
+        DIR.S | DIR.W, // Cotovelo SW
+        DIR.W | DIR.N, // Cotovelo NW
+        15             // Cruzamento +
+      ];
+
+      function randomArcadePiece() {
+        // Cruzamento aparece com peso menor (1 em 8)
+        if (Math.random() < 0.14) return 15;
+        const basic = ARCADE_PIECE_POOL.slice(0, 6);
+        return basic[Math.floor(Math.random() * basic.length)];
+      }
+
+      function renderQueueDOM() {
+        if (appState.mode !== "arcade") return;
+        queueListEl.innerHTML = "";
+        arcadeState.queue.forEach((mask, idx) => {
+          const item = document.createElement("div");
+          item.className = "queue-item" + (idx === 0 ? " next" : "");
+          if (idx === 0) {
+            const badge = document.createElement("span");
+            badge.className = "queue-badge";
+            badge.textContent = "ATUAL";
+            item.appendChild(badge);
+          }
+
+          const mini = document.createElement("canvas");
+          const size = idx === 0 ? 56 : 46;
+          mini.width = size * 2;
+          mini.height = size * 2;
+          mini.style.width = `${size}px`;
+          mini.style.height = `${size}px`;
+          const mctx = mini.getContext("2d");
+          drawPipeSegment(mctx, 0, 0, size * 2, mask, false, 0, 0, null, null);
+          item.appendChild(mini);
+          queueListEl.appendChild(item);
+        });
+      }
+
+      function initArcadeLevel(resetScore = false) {
+        particles = [];
+        if (resetScore) {
+          arcadeState.level = 1;
+          arcadeState.score = 0;
+        }
+
+        const isPortraitMobile = window.innerWidth <= 680 && window.innerHeight > window.innerWidth;
+        const cols = isPortraitMobile ? 7 : 8;
+        const rows = isPortraitMobile ? 7 : 6;
+        arcadeState.cols = cols;
+        arcadeState.rows = rows;
+
+        const grid = Array.from({ length: rows }, (_, y) =>
+          Array.from({ length: cols }, (_, x) => ({
+            x,
+            y,
+            type: "empty",
+            mask: 0,
+            fillH: 0,
+            fillV: 0,
+            dirH: null,
+            dirV: null,
+            wet: false
+          }))
+        );
+
+        // Posiciona Fonte (com espaço livre à frente)
+        const sx = 1 + Math.floor(Math.random() * (cols - 3));
+        const sy = 1 + Math.floor(Math.random() * (rows - 2));
+        const sDir = ALL_DIRS[Math.floor(Math.random() * ALL_DIRS.length)];
+        grid[sy][sx] = { x: sx, y: sy, type: "source", mask: sDir, fillH: 0, fillV: 0, dirH: sDir, dirV: sDir, wet: true };
+
+        // Posiciona Ralo/Saída distante da fonte e não bloqueado imediatamente na boca da fonte
+        const frontX = sx + DX[sDir];
+        const frontY = sy + DY[sDir];
+        let ex = cols - 2;
+        let ey = rows - 2;
+        for (let tries = 0; tries < 60; tries++) {
+          const tx = 1 + Math.floor(Math.random() * (cols - 2));
+          const ty = 1 + Math.floor(Math.random() * (rows - 2));
+          const dist = Math.abs(tx - sx) + Math.abs(ty - sy);
+          if (dist >= 4 && !(tx === frontX && ty === frontY)) {
+            ex = tx;
+            ey = ty;
+            break;
+          }
+        }
+        const eDir = ALL_DIRS[Math.floor(Math.random() * ALL_DIRS.length)];
+        grid[ey][ex] = { x: ex, y: ey, type: "sink", mask: eDir, fillH: 0, fillV: 0, dirH: null, dirV: null, wet: false };
+
+        // Blocos obstáculos nas fases >= 2
+        const blockCount = Math.min(5, Math.max(0, arcadeState.level - 1));
+        const sinkFrontX = ex + DX[eDir];
+        const sinkFrontY = ey + DY[eDir];
+        let placedBlocks = 0;
+        for (let tries = 0; tries < 80 && placedBlocks < blockCount; tries++) {
+          const bx = Math.floor(Math.random() * cols);
+          const by = Math.floor(Math.random() * rows);
+          if (grid[by][bx].type !== "empty") continue;
+          if ((bx === frontX && by === frontY) || (bx === sinkFrontX && by === sinkFrontY)) continue;
+          grid[by][bx].type = "block";
+          placedBlocks++;
+        }
+
+        arcadeState.grid = grid;
+        arcadeState.queue = Array.from({ length: 5 }, () => randomArcadePiece());
+        arcadeState.pipesFilled = 0;
+        arcadeState.pipesGoal = Math.min(20, 7 + arcadeState.level * 2);
+        arcadeState.countdown = Math.max(7, 15 - arcadeState.level);
+        arcadeState.flowing = false;
+        arcadeState.fastForward = false;
+        arcadeState.ended = false;
+        arcadeState.won = false;
+        arcadeState.leakPos = null;
+        arcadeState.flowHead = {
+          x: sx,
+          y: sy,
+          entryDir: OPP[sDir],
+          exitDir: sDir,
+          progress: 0
+        };
+
+        const fastBtn = document.getElementById("btnFastFlow");
+        fastBtn.classList.remove("fast-active");
+        fastBtn.disabled = false;
+
+        renderQueueDOM();
+        resizeCanvas();
+        updateHud();
+      }
+
+      function handleArcadeClick(x, y) {
+        if (arcadeState.ended) return;
+        const cell = arcadeState.grid[y]?.[x];
+        if (!cell) return;
+        if (cell.type === "source" || cell.type === "sink" || cell.type === "block") return;
+        if (cell.wet) return; // Não permite trocar tubo que já tem água
+
+        const isReplace = cell.type === "pipe";
+        if (isReplace) {
+          arcadeState.score = Math.max(0, arcadeState.score - 25);
+        }
+
+        const nextMask = arcadeState.queue.shift();
+        arcadeState.queue.push(randomArcadePiece());
+
+        cell.type = "pipe";
+        cell.mask = nextMask;
+        cell.fillH = 0;
+        cell.fillV = 0;
+        cell.dirH = null;
+        cell.dirV = null;
+        cell.wet = false;
+
+        sfxPlace();
+        renderQueueDOM();
+        updateHud();
+      }
+
+      function determineArcadeExit(cell, entryDir) {
+        if (cell.mask === 15) {
+          // Cruzamento: segue reto!
+          return OPP[entryDir];
+        }
+        for (const d of ALL_DIRS) {
+          if ((cell.mask & d) && d !== entryDir) {
+            return d;
+          }
+        }
+        return null;
+      }
+
+      function updateArcadeSimulation(dt) {
+        if (appState.mode !== "arcade" || arcadeState.ended) return;
+
+        if (!arcadeState.flowing) {
+          arcadeState.countdown -= dt;
+          if (arcadeState.countdown <= 0) {
+            arcadeState.countdown = 0;
+            arcadeState.flowing = true;
+          }
+          updateHud();
+          return;
+        }
+
+        const baseSpeed = 0.42 + arcadeState.level * 0.04; // células por segundo
+        const speed = arcadeState.fastForward ? baseSpeed * 3.4 : baseSpeed;
+        const head = arcadeState.flowHead;
+        if (!head) return;
+
+        head.progress += speed * dt;
+        const cell = arcadeState.grid[head.y][head.x];
+
+        if (cell.mask === 15) {
+          if (head.entryDir === DIR.N || head.entryDir === DIR.S) {
+            cell.fillV = Math.min(1, head.progress);
+            cell.dirV = head.entryDir;
+          } else {
+            cell.fillH = Math.min(1, head.progress);
+            cell.dirH = head.entryDir;
+          }
+        } else {
+          cell.fillH = Math.min(1, head.progress);
+          cell.dirH = head.entryDir;
+        }
+
+        if (head.progress >= 1) {
+          // Avança para a próxima célula na direção head.exitDir
+          const nx = head.x + DX[head.exitDir];
+          const ny = head.y + DY[head.exitDir];
+          const neededEntry = OPP[head.exitDir];
+
+          if (nx < 0 || nx >= arcadeState.cols || ny < 0 || ny >= arcadeState.rows) {
+            triggerArcadeLeak(head.x, head.y, head.exitDir);
+            return;
+          }
+
+          const nextCell = arcadeState.grid[ny][nx];
+
+          // Chegou na Saída/Ralo final!
+          if (nextCell.type === "sink" && (nextCell.mask & neededEntry)) {
+            nextCell.wet = true;
+            arcadeState.pipesFilled += 1;
+            const bonus = (arcadeState.fastForward ? 150 : 50) + Math.max(0, arcadeState.pipesFilled - arcadeState.pipesGoal) * 40;
+            arcadeState.score += 200 + bonus;
+
+            if (arcadeState.pipesFilled >= arcadeState.pipesGoal) {
+              arcadeState.ended = true;
+              arcadeState.won = true;
+              sfxWin();
+              spawnConfetti();
+              showArcadeResultModal(true, "Circuito Concluído!");
+            } else {
+              // Chegou cedo demais antes de cumprir a meta mínima de tubos
+              triggerArcadeLeak(nx, ny, neededEntry, "Chegou à saída antes de atingir a meta mínima de tubos!");
+            }
+            return;
+          }
+
+          if (nextCell.type !== "pipe" || !(nextCell.mask & neededEntry)) {
+            triggerArcadeLeak(head.x, head.y, head.exitDir);
+            return;
+          }
+
+          // Verifica se cruzamento já foi percorrido nesse mesmo eixo
+          if (nextCell.mask === 15) {
+            const isVertical = neededEntry === DIR.N || neededEntry === DIR.S;
+            if ((isVertical && nextCell.fillV >= 1) || (!isVertical && nextCell.fillH >= 1)) {
+              triggerArcadeLeak(head.x, head.y, head.exitDir);
+              return;
+            }
+            if (nextCell.wet) {
+              // Segundo cruzamento perpendicular = bônus duplo!
+              arcadeState.score += 150;
+              sfxCrossBonus();
+            }
+          } else if (nextCell.wet) {
+            triggerArcadeLeak(head.x, head.y, head.exitDir);
+            return;
+          }
+
+          const nextExit = determineArcadeExit(nextCell, neededEntry);
+          if (!nextExit) {
+            triggerArcadeLeak(nx, ny, neededEntry);
+            return;
+          }
+
+          nextCell.wet = true;
+          arcadeState.pipesFilled += 1;
+          arcadeState.score += arcadeState.fastForward ? 80 : 50;
+
+          arcadeState.flowHead = {
+            x: nx,
+            y: ny,
+            entryDir: neededEntry,
+            exitDir: nextExit,
+            progress: head.progress - 1
+          };
+          updateHud();
+        }
+      }
+
+      function triggerArcadeLeak(x, y, dir, customMsg = null) {
+        arcadeState.ended = true;
+        arcadeState.won = false;
+        arcadeState.leakPos = { x, y, dir };
+        sfxLeak();
+        spawnLeakParticles(x, y, dir);
+        updateHud();
+        setTimeout(() => {
+          showArcadeResultModal(false, customMsg || "A água vazou por uma extremidade aberta!");
+        }, 550);
+      }
+
+      function showArcadeResultModal(won, subtitle) {
+        if (arcadeState.score > appState.records.arcade.highScore) {
+          appState.records.arcade.highScore = arcadeState.score;
+          saveStorage();
+        }
+        if (won && arcadeState.level + 1 > appState.records.arcade.maxLevel) {
+          appState.records.arcade.maxLevel = arcadeState.level + 1;
+          saveStorage();
+        }
+
+        document.getElementById("resIcon").textContent = won ? "🏆" : "💦";
+        document.getElementById("resTitle").textContent = won ? `Fase ${arcadeState.level} Concluída!` : "Vazamento!";
+        document.getElementById("resSubtitle").textContent = subtitle;
+
+        const recTag = document.getElementById("resRecordTag");
+        if (arcadeState.score >= appState.records.arcade.highScore && arcadeState.score > 0) {
+          recTag.textContent = `⭐ Recorde Arcade: ${appState.records.arcade.highScore} pts`;
+          recTag.style.display = "inline-block";
+        } else {
+          recTag.style.display = "none";
+        }
+
+        document.getElementById("resStats").innerHTML = `
+          <div class="modal-stat-item"><small>Pontuação</small><strong>${arcadeState.score}</strong></div>
+          <div class="modal-stat-item"><small>Tubos / Meta</small><strong>${arcadeState.pipesFilled} / ${arcadeState.pipesGoal}</strong></div>
+        `;
+
+        const nextBtn = document.getElementById("btnModalNext");
+        if (won) {
+          nextBtn.style.display = "inline-block";
+          nextBtn.textContent = "Próxima Fase";
+        } else {
+          nextBtn.style.display = "none";
+        }
+        resultModalEl.classList.add("open");
+      }
+
+      // =========================================================================
+      // HUD E FORMATAÇÃO
+      // =========================================================================
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const rem = s % 60;
+        return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
+      }
+
+      function updateHud() {
+        if (appState.mode === "logic") {
+          const rec = appState.records.logic[String(logicState.size)];
+          const recStr = rec ? `${rec.moves} mov.` : "—";
+          const allSinks = logicState.sinksConnected === logicState.sinksTotal;
+          hudEl.innerHTML = `
+            <div class="hud-group">
+              <div class="stat">Fase: <span class="val">${logicState.level}</span></div>
+              <div class="stat">Saídas: <span class="val ${allSinks ? "ok" : ""}">${logicState.sinksConnected}/${logicState.sinksTotal}</span></div>
+              <div class="stat">Mov.: <span class="val">${logicState.moves}</span><span style="color:var(--text-muted);font-size:0.75rem;">/${logicState.minMoves}</span></div>
+              <div class="stat">Tempo: <span class="val">${formatTime(logicState.seconds)}</span></div>
+            </div>
+            <div class="hud-right">Rec.: ${recStr}</div>
+          `;
+        } else {
+          const goalMet = arcadeState.pipesFilled >= arcadeState.pipesGoal;
+          const statusStr = arcadeState.flowing
+            ? (arcadeState.fastForward ? "⚡ Fluxo Rápido" : "💧 Fluindo...")
+            : `⏳ Início em ${Math.ceil(arcadeState.countdown)}s`;
+          hudEl.innerHTML = `
+            <div class="hud-group">
+              <div class="stat">Fase: <span class="val">${arcadeState.level}</span></div>
+              <div class="stat">Tubos: <span class="val ${goalMet ? "ok" : "warn"}">${arcadeState.pipesFilled}/${arcadeState.pipesGoal}</span></div>
+              <div class="stat">Pontos: <span class="val">${arcadeState.score}</span></div>
+            </div>
+            <div class="hud-right">${statusStr}</div>
+          `;
+        }
+      }
+
+      // =========================================================================
+      // RENDERIZAÇÃO HIGH-DPI VETORIAL EM CANVAS 2D
+      // =========================================================================
+      function resizeCanvas() {
+        const rect = stageEl.getBoundingClientRect();
+        const pad = 12;
+        const availW = Math.max(160, rect.width - pad);
+        const availH = Math.max(160, rect.height - pad);
+
+        const cols = appState.mode === "logic" ? logicState.size : arcadeState.cols;
+        const rows = appState.mode === "logic" ? logicState.size : arcadeState.rows;
+
+        const cellSize = Math.floor(Math.min(availW / cols, availH / rows));
+        const boardW = cellSize * cols;
+        const boardH = cellSize * rows;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        canvas.width = Math.round(boardW * dpr);
+        canvas.height = Math.round(boardH * dpr);
+        canvas.style.width = `${boardW}px`;
+        canvas.style.height = `${boardH}px`;
+
+        renderMetrics = { dpr, cellSize, cols, rows };
+      }
+
+      function getCssVar(name) {
+        return getComputedStyle(document.body).getPropertyValue(name).trim();
+      }
+
+      function drawPipeSegment(c, x, y, size, mask, isWet, fillH, fillV, dirH, dirV, isCrossBonus = false) {
+        const cx = x + size / 2;
+        const cy = y + size / 2;
+        const half = size / 2;
+        const outerW = Math.max(8, size * 0.34);
+        const innerW = Math.max(4, size * 0.21);
+        const waterW = Math.max(3, size * 0.16);
+        const flangeW = outerW * 1.28;
+        const flangeThick = Math.max(3, size * 0.075);
+
+        const pipeOuter = getCssVar("--pipe-outer");
+        const pipeInner = getCssVar("--pipe-inner");
+        const pipeFlange = getCssVar("--pipe-flange");
+        const pipeHighlight = getCssVar("--pipe-highlight");
+        const waterMain = getCssVar("--water-main");
+        const waterBright = getCssVar("--water-bright");
+
+        c.save();
+
+        // 1. Casca externa metálica do tubo
+        c.strokeStyle = pipeOuter;
+        c.lineWidth = outerW;
+        c.lineCap = "round";
+
+        for (const d of ALL_DIRS) {
+          if (!(mask & d)) continue;
+          c.beginPath();
+          c.moveTo(cx, cy);
+          c.lineTo(cx + DX[d] * half, cy + DY[d] * half);
+          c.stroke();
+        }
+
+        // Centro de junção
+        if (mask > 0) {
+          c.fillStyle = pipeOuter;
+          c.beginPath();
+          c.arc(cx, cy, outerW * 0.54, 0, Math.PI * 2);
+          c.fill();
+        }
+
+        // 2. Canal interno escuro
+        c.strokeStyle = pipeInner;
+        c.lineWidth = innerW;
+        c.lineCap = "round";
+        for (const d of ALL_DIRS) {
+          if (!(mask & d)) continue;
+          c.beginPath();
+          c.moveTo(cx, cy);
+          c.lineTo(cx + DX[d] * half, cy + DY[d] * half);
+          c.stroke();
+        }
+
+        // 3. Água pressurizada (total no modo Lógica, ou parcial animada no Arcade)
+        if (isWet && fillH <= 0 && fillV <= 0) {
+          c.strokeStyle = waterMain;
+          c.lineWidth = waterW;
+          c.lineCap = "round";
+          for (const d of ALL_DIRS) {
+            if (!(mask & d)) continue;
+            c.beginPath();
+            c.moveTo(cx, cy);
+            c.lineTo(cx + DX[d] * half, cy + DY[d] * half);
+            c.stroke();
+          }
+
+          // Filete de brilho animado da água
+          c.strokeStyle = waterBright;
+          c.lineWidth = Math.max(1.5, waterW * 0.36);
+          c.setLineDash([size * 0.14, size * 0.16]);
+          c.lineDashOffset = -animTime * 28;
+          for (const d of ALL_DIRS) {
+            if (!(mask & d)) continue;
+            c.beginPath();
+            c.moveTo(cx, cy);
+            c.lineTo(cx + DX[d] * half, cy + DY[d] * half);
+            c.stroke();
+          }
+          c.setLineDash([]);
+        } else if (fillH > 0 || fillV > 0) {
+          // Preenchimento progressivo (Arcade)
+          c.strokeStyle = waterMain;
+          c.lineWidth = waterW;
+          c.lineCap = "round";
+
+          if (mask === 15) {
+            // Cruzamento: eixo vertical e horizontal independentes
+            if (fillV > 0 && dirV) {
+              const startY = cy + DY[dirV] * half;
+              const endY = cy - DY[dirV] * half;
+              const curY = startY + (endY - startY) * fillV;
+              c.beginPath();
+              c.moveTo(cx, startY);
+              c.lineTo(cx, curY);
+              c.stroke();
+            }
+            if (fillH > 0 && dirH) {
+              const startX = cx + DX[dirH] * half;
+              const endX = cx - DX[dirH] * half;
+              const curX = startX + (endX - startX) * fillH;
+              c.beginPath();
+              c.moveTo(startX, cy);
+              c.lineTo(curX, cy);
+              c.stroke();
+            }
+          } else if (fillH > 0 && dirH) {
+            const exitD = ALL_DIRS.find((d) => (mask & d) && d !== dirH) || OPP[dirH];
+            const sx = cx + DX[dirH] * half;
+            const sy = cy + DY[dirH] * half;
+            const ex = cx + DX[exitD] * half;
+            const ey = cy + DY[exitD] * half;
+
+            c.beginPath();
+            c.moveTo(sx, sy);
+            if (fillH <= 0.5) {
+              const t = fillH * 2;
+              c.lineTo(sx + (cx - sx) * t, sy + (cy - sy) * t);
+            } else {
+              const t = (fillH - 0.5) * 2;
+              c.lineTo(cx, cy);
+              c.lineTo(cx + (ex - cx) * t, cy + (ey - cy) * t);
+            }
+            c.stroke();
+          }
+        }
+
+        // 4. Flanges industriais nas extremidades conectáveis
+        c.fillStyle = pipeFlange;
+        c.strokeStyle = pipeHighlight;
+        c.lineWidth = 1;
+        for (const d of ALL_DIRS) {
+          if (!(mask & d)) continue;
+          c.save();
+          c.translate(cx + DX[d] * (half - flangeThick * 0.55), cy + DY[d] * (half - flangeThick * 0.55));
+          if (d === DIR.E || d === DIR.W) c.rotate(Math.PI / 2);
+          c.beginPath();
+          c.roundRect(-flangeW / 2, -flangeThick / 2, flangeW, flangeThick, 2);
+          c.fill();
+          c.stroke();
+          c.restore();
+        }
+
+        // Ponte metálica no centro de cruzamentos (+)
+        if (mask === 15) {
+          c.fillStyle = pipeFlange;
+          c.beginPath();
+          c.arc(cx, cy, outerW * 0.42, 0, Math.PI * 2);
+          c.fill();
+          c.strokeStyle = pipeHighlight;
+          c.lineWidth = 1.2;
+          c.stroke();
+        }
+
+        c.restore();
+      }
+
+      function drawValveBadge(c, x, y, size, type, connected, mask = 0) {
+        const cx = x + size / 2;
+        const cy = y + size / 2;
+        const r = size * 0.27;
+
+        c.save();
+        if (type === "source") {
+          // Válvula azul com volante giratório
+          c.fillStyle = "#0284c7";
+          c.beginPath();
+          c.arc(cx, cy, r, 0, Math.PI * 2);
+          c.fill();
+          c.lineWidth = 2.5;
+          c.strokeStyle = "#bae6fd";
+          c.stroke();
+
+          // Volante giratório
+          c.translate(cx, cy);
+          c.rotate(animTime * 1.4);
+          c.strokeStyle = "#ffffff";
+          c.lineWidth = 2.2;
+          c.beginPath();
+          c.arc(0, 0, r * 0.55, 0, Math.PI * 2);
+          c.moveTo(-r * 0.55, 0);
+          c.lineTo(r * 0.55, 0);
+          c.moveTo(0, -r * 0.55);
+          c.lineTo(0, r * 0.55);
+          c.stroke();
+        } else if (type === "sink") {
+          // Terminal/Manômetro de Saída (verde quando pressurizado, âmbar quando seco)
+          c.fillStyle = connected ? "#10b981" : "#f59e0b";
+          c.beginPath();
+          c.arc(cx, cy, r, 0, Math.PI * 2);
+          c.fill();
+          c.lineWidth = 2.5;
+          c.strokeStyle = connected ? "#d1fae5" : "#fef3c7";
+          c.stroke();
+
+          // Símbolo interno (check ou ponteiro)
+          c.strokeStyle = "#0f172a";
+          c.lineWidth = 2.4;
+          c.lineCap = "round";
+          c.beginPath();
+          if (connected) {
+            c.moveTo(cx - r * 0.38, cy + r * 0.04);
+            c.lineTo(cx - r * 0.1, cy + r * 0.34);
+            c.lineTo(cx + r * 0.42, cy - r * 0.28);
+          } else {
+            c.arc(cx, cy, r * 0.35, 0, Math.PI * 2);
+          }
+          c.stroke();
+        }
+        c.restore();
+      }
+
+      function spawnLeakParticles(gx, gy, dir) {
+        const { cellSize } = renderMetrics;
+        const cx = gx * cellSize + cellSize / 2 + DX[dir] * (cellSize * 0.48);
+        const cy = gy * cellSize + cellSize / 2 + DY[dir] * (cellSize * 0.48);
+        for (let i = 0; i < 28; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const spd = 25 + Math.random() * 85;
+          particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd,
+            life: 1.0
+          });
+        }
+      }
+
+      function renderFrame(now) {
+        const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+        lastFrameTime = now;
+        animTime += dt;
+
+        if (appState.mode === "arcade") {
+          updateArcadeSimulation(dt);
+        }
+
+        const { dpr, cellSize, cols, rows } = renderMetrics;
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        const tileBg = getCssVar("--tile-bg");
+        const tileBorder = getCssVar("--tile-border");
+
+        ctx.clearRect(0, 0, cols * cellSize, rows * cellSize);
+
+        // Fundo das células
+        for (let y = 0; y < rows; y++) {
+          for (let x = 0; x < cols; x++) {
+            const px = x * cellSize;
+            const py = y * cellSize;
+            ctx.fillStyle = tileBg;
+            ctx.strokeStyle = tileBorder;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.roundRect(px + 1.5, py + 1.5, cellSize - 3, cellSize - 3, 6);
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+
+        if (appState.mode === "logic") {
+          for (let y = 0; y < rows; y++) {
+            for (let x = 0; x < cols; x++) {
+              const cell = logicState.grid[y]?.[x];
+              if (!cell) continue;
+
+              // Suaviza rotação visual
+              if (Math.abs(cell.visualAngle) > 0.005) {
+                cell.visualAngle *= Math.pow(0.0005, dt);
+                if (Math.abs(cell.visualAngle) < 0.005) cell.visualAngle = 0;
+              }
+              if (cell.hintFlash > 0) {
+                cell.hintFlash = Math.max(0, cell.hintFlash - dt * 1.4);
+              }
+
+              const px = x * cellSize;
+              const py = y * cellSize;
+
+              if (cell.hintFlash > 0) {
+                ctx.fillStyle = `rgba(16, 185, 129, ${cell.hintFlash * 0.28})`;
+                ctx.beginPath();
+                ctx.roundRect(px + 2, py + 2, cellSize - 4, cellSize - 4, 6);
+                ctx.fill();
+              }
+
+              ctx.save();
+              ctx.translate(px + cellSize / 2, py + cellSize / 2);
+              ctx.rotate(cell.visualAngle);
+              drawPipeSegment(ctx, -cellSize / 2, -cellSize / 2, cellSize, cell.mask, cell.wet, 0, 0, null, null);
+              ctx.restore();
+
+              if (cell.type === "source" || cell.type === "sink") {
+                drawValveBadge(ctx, px, py, cellSize, cell.type, cell.wet);
+              }
+
+              // Indicador discreto de ponta solta vazando na rede molhada
+              if (cell.leak && !logicState.won) {
+                ctx.fillStyle = "rgba(239, 68, 68, 0.75)";
+                for (const d of ALL_DIRS) {
+                  if (!(cell.mask & d)) continue;
+                  const nx = x + DX[d];
+                  const ny = y + DY[d];
+                  const open = nx < 0 || nx >= rows || ny < 0 || ny >= rows || !(logicState.grid[ny][nx].mask & OPP[d]);
+                  if (open) {
+                    const lx = px + cellSize / 2 + DX[d] * (cellSize * 0.44);
+                    const ly = py + cellSize / 2 + DY[d] * (cellSize * 0.44);
+                    ctx.beginPath();
+                    ctx.arc(lx, ly, Math.max(2.5, cellSize * 0.06), 0, Math.PI * 2);
+                    ctx.fill();
+                  }
+                }
+              }
+            }
+          }
+        } else {
+          // Modo Arcade
+          for (let y = 0; y < rows; y++) {
+            for (let x = 0; x < cols; x++) {
+              const cell = arcadeState.grid[y]?.[x];
+              if (!cell) continue;
+              const px = x * cellSize;
+              const py = y * cellSize;
+
+              if (cell.type === "block") {
+                ctx.fillStyle = "#334155";
+                ctx.beginPath();
+                ctx.roundRect(px + 5, py + 5, cellSize - 10, cellSize - 10, 6);
+                ctx.fill();
+                ctx.strokeStyle = "#64748b";
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+                // X industrial
+                ctx.beginPath();
+                ctx.moveTo(px + 11, py + 11);
+                ctx.lineTo(px + cellSize - 11, py + cellSize - 11);
+                ctx.moveTo(px + cellSize - 11, py + 11);
+                ctx.lineTo(px + 11, py + cellSize - 11);
+                ctx.stroke();
+              } else if (cell.type === "pipe") {
+                drawPipeSegment(ctx, px, py, cellSize, cell.mask, cell.wet, cell.fillH, cell.fillV, cell.dirH, cell.dirV);
+              } else if (cell.type === "source") {
+                drawPipeSegment(ctx, px, py, cellSize, cell.mask, true, 0, 0, null, null);
+                drawValveBadge(ctx, px, py, cellSize, "source", true);
+              } else if (cell.type === "sink") {
+                drawPipeSegment(ctx, px, py, cellSize, cell.mask, cell.wet, 0, 0, null, null);
+                drawValveBadge(ctx, px, py, cellSize, "sink", cell.wet);
+              }
+            }
+          }
+        }
+
+        // Partículas de vazamento
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 180 * dt;
+          p.life -= dt * 1.3;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          ctx.fillStyle = `rgba(56, 189, 248, ${p.life})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+        requestAnimationFrame(renderFrame);
+      }
+
+      // =========================================================================
+      // CONFETES E INTERAÇÕES
+      // =========================================================================
+      function spawnConfetti() {
+        const layer = document.getElementById("confettiLayer");
+        layer.innerHTML = "";
+        const colors = ["#38bdf8", "#10b981", "#facc15", "#f43f5e", "#a855f7"];
+        for (let i = 0; i < 42; i++) {
+          const el = document.createElement("div");
+          el.className = "confetti";
+          el.style.left = `${Math.random() * 100}%`;
+          el.style.background = colors[i % colors.length];
+          el.style.animationDuration = `${1.7 + Math.random() * 1.4}s`;
+          el.style.animationDelay = `${Math.random() * 0.35}s`;
+          layer.appendChild(el);
+        }
+        setTimeout(() => { layer.innerHTML = ""; }, 3400);
+      }
+
+      function getGridCoordsFromEvent(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.clientX ?? e.touches?.[0]?.clientX;
+        const clientY = e.clientY ?? e.touches?.[0]?.clientY;
+        if (clientX == null || clientY == null) return null;
+
+        const gx = Math.floor((clientX - rect.left) / renderMetrics.cellSize);
+        const gy = Math.floor((clientY - rect.top) / renderMetrics.cellSize);
+        if (gx < 0 || gx >= renderMetrics.cols || gy < 0 || gy >= renderMetrics.rows) return null;
+        return { gx, gy };
+      }
+
+      canvas.addEventListener("click", (e) => {
+        const coords = getGridCoordsFromEvent(e);
+        if (!coords) return;
+        if (appState.mode === "logic") {
+          rotateLogicTile(coords.gx, coords.gy, false);
+        } else {
+          handleArcadeClick(coords.gx, coords.gy);
+        }
+      });
+
+      canvas.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        if (appState.mode !== "logic") return;
+        const coords = getGridCoordsFromEvent(e);
+        if (coords) rotateLogicTile(coords.gx, coords.gy, true);
+      });
+
+      function switchMode(newMode) {
+        if (appState.mode === newMode) return;
+        appState.mode = newMode;
+        resultModalEl.classList.remove("open");
+
+        const isLogic = newMode === "logic";
+        document.getElementById("tabLogic").classList.toggle("active", isLogic);
+        document.getElementById("tabLogic").setAttribute("aria-selected", String(isLogic));
+        document.getElementById("tabArcade").classList.toggle("active", !isLogic);
+        document.getElementById("tabArcade").setAttribute("aria-selected", String(!isLogic));
+
+        document.getElementById("logicControls").style.display = isLogic ? "flex" : "none";
+        document.getElementById("arcadeControls").style.display = isLogic ? "none" : "flex";
+        queuePanelEl.classList.toggle("visible", !isLogic);
+
+        if (isLogic) {
+          generateLogicLevel();
+        } else {
+          stopLogicTimer();
+          initArcadeLevel(true);
+        }
+      }
+
+      // Listeners de UI
+      document.getElementById("tabLogic").addEventListener("click", () => switchMode("logic"));
+      document.getElementById("tabArcade").addEventListener("click", () => switchMode("arcade"));
+
+      document.getElementById("selGridSize").addEventListener("change", (e) => {
+        logicState.size = Number(e.target.value);
+        logicState.level = 1;
+        generateLogicLevel();
+      });
+
+      document.getElementById("btnHint").addEventListener("click", useLogicHint);
+
+      document.getElementById("btnFastFlow").addEventListener("click", () => {
+        if (appState.mode !== "arcade" || arcadeState.ended) return;
+        arcadeState.flowing = true;
+        arcadeState.countdown = 0;
+        arcadeState.fastForward = !arcadeState.fastForward;
+        document.getElementById("btnFastFlow").classList.toggle("fast-active", arcadeState.fastForward);
+        sfxRotate();
+        updateHud();
+      });
+
+      document.getElementById("btnSound").addEventListener("click", () => {
+        appState.sound = !appState.sound;
+        if (appState.sound) sfxRotate();
+        syncThemeAndSoundUI();
+        saveStorage();
+      });
+
+      document.getElementById("btnTheme").addEventListener("click", () => {
+        appState.lightMode = !appState.lightMode;
+        syncThemeAndSoundUI();
+        saveStorage();
+        if (appState.mode === "arcade") renderQueueDOM();
+      });
+
+      document.getElementById("btnRestart").addEventListener("click", () => {
+        resultModalEl.classList.remove("open");
+        if (appState.mode === "logic") {
+          generateLogicLevel();
+        } else {
+          initArcadeLevel(true);
+        }
+      });
+
+      document.getElementById("btnModalRetry").addEventListener("click", () => {
+        resultModalEl.classList.remove("open");
+        if (appState.mode === "logic") {
+          generateLogicLevel();
+        } else {
+          initArcadeLevel(true);
+        }
+      });
+
+      document.getElementById("btnModalNext").addEventListener("click", () => {
+        resultModalEl.classList.remove("open");
+        if (appState.mode === "logic") {
+          logicState.level += 1;
+          generateLogicLevel();
+        } else {
+          arcadeState.level += 1;
+          initArcadeLevel(false);
+        }
+      });
+
+      document.getElementById("btnHelp").addEventListener("click", () => {
+        helpModalEl.classList.add("open");
+      });
+
+      document.getElementById("btnCloseHelp").addEventListener("click", () => {
+        helpModalEl.classList.remove("open");
+      });
+
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(() => resizeCanvas()).observe(stageEl);
+      } else {
+        window.addEventListener("resize", resizeCanvas);
+      }
+
+      // Inicialização
+      loadStorage();
+      syncThemeAndSoundUI();
+      generateLogicLevel();
+      requestAnimationFrame(renderFrame);
+    })();
+  </script>
+  <script src="../pwa-fix.js"></script>
+</body>
+</html>

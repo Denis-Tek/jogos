@@ -48,6 +48,7 @@ O launcher principal foi estruturado como um **Progressive Web App (PWA)** compl
 | [**Paciência Clássica**](./paciencia/) | Raciocínio & Tabuleiro | Versão completa do *Klondike Solitaire* com compra de 1 ou 3 cartas, detector de impasses via BFS, dicas inteligentes e temas Esmeralda e Meia-Noite. | [Jogar Paciência](https://denis-tek.github.io/jogos/paciencia/) | 
 | [**Palavras Cruzadas Bíblicas**](./palavras-cruzadas/) | Palavras & Memória | Gerador procedural de grades cruzadas inéditas com palavras bíblicas em 6 temas, 3 tamanhos de tabuleiro, teclado virtual integrado e referências bíblicas. | [Jogar Palavras Cruzadas](https://denis-tek.github.io/jogos/palavras-cruzadas/) | 
 | [**Pinball**](./pinball/) | Arcade & Ação | Mesa de fliperama arcade em Canvas 2D com física contínua em sub-passos, flippers responsivos, bumpers luminosos, rampas, multiplicadores de bônus e áudio procedural. | [Jogar Pinball](https://denis-tek.github.io/jogos/pinball/) | 
+| [**Pipes**](./pipes/) | Estratégia & Lógica | Gire e conecte os segmentos de tubulação para ligar a fonte a todas as saídas sem vazamentos, em fases progressivas de raciocínio lógico. | [Jogar Pipes](https://denis-tek.github.io/jogos/pipes/) | 
 | [**Quebra-Cabeça Studio**](./quebra-cabeca/) | Estratégia & Lógica | Jigsaw Puzzle com recorte realista por curvas de Bézier, 8 cenários procedurais, upload de fotos próprias, agrupamento magnético e modo rotação `90°`. | [Jogar Quebra-Cabeça](https://denis-tek.github.io/jogos/quebra-cabeca/) | 
 | [**Resta Um**](./resta-um/) | Raciocínio & Tabuleiro | O clássico *Peg Solitaire* em tabuleiro circular de madeira nobre com 5 variantes, 4 acabamentos de peças e solucionador inteligente integrado. | [Jogar Resta Um](https://denis-tek.github.io/jogos/resta-um/) | 
 | [**Sinuca Pro**](./sinuca/) | Arcade & Ação | Bilhar 2D com *Mata-Mata Par ou Ímpar* (Bola 15 decisiva), *Bola 8 (8-Ball)* e *Sinuca 7 Bolas*, física *sub-stepped*, efeito *spin* na bola branca, IA em 3 níveis e modo 2 jogadores. | [Jogar Sinuca Pro](https://denis-tek.github.io/jogos/sinuca/) | 
@@ -99,7 +100,7 @@ Todo o ecossistema foi projetado sob o conceito **Single-File Self-Contained Arc
 
 ## 📁 Estrutura do Repositório
 
-```text
+```
 jogos/
 ├── index.html                                # Launcher principal dinâmico alimentado por jogos.json (com suporte PWA)
 ├── jogos.json                                # Catálogo estruturado dos jogos, categorias, tags, miniaturas e extraAssets
@@ -227,6 +228,11 @@ jogos/
 │   ├── thumb.svg                             # Miniatura vetorial exibida no launcher
 │   ├── imagem.png                            # Captura de tela do jogo em execução
 │   └── README.md                             # Documentação técnica, física 2D e controles do Pinball
+├── pipes/
+│   ├── index.html                            # Aplicação completa do Pipes (conexão de tubulações)
+│   ├── thumb.svg                             # Miniatura vetorial exibida no launcher
+│   ├── imagem.png                            # Captura de tela do jogo em execução
+│   └── README.md                             # Documentação técnica, controles e mecânicas do Pipes
 ├── quebra-cabeca/
 │   ├── index.html                            # Aplicação completa do Quebra-Cabeça Studio
 │   ├── thumb.svg                             # Miniatura vetorial exibida no launcher
