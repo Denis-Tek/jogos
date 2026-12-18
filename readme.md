@@ -20,7 +20,7 @@ O launcher principal foi estruturado como um **Progressive Web App (PWA)** compl
 
 * **Cache Inteligente (`sw.js`):** O *Service Worker* utiliza estratégia *Network-First* para páginas HTML e catálogos JSON (garantindo que novos jogos publicados no GitHub Pages apareçam imediatamente quando houver conexão) e *Cache-First* com atualização em segundo plano para ícones e recursos estáticos.
 
-* **Ajuste de Tela Cheia & Estatísticas (`pwa-fix.js`):** Script compartilhado entre as subpastas que sincroniza o `visualViewport` e a área segura inferior (`env(safe-area-inset-bottom)`) no modo `standalone`, evitando sobreposição com barras de navegação do sistema, além de realizar o registro de estatísticas via **Google Analytics**.
+* **Módulos Globais (`common.js`, `pwa-fix.js` & `analytics.js`):** Ponto de entrada único (`common.js`) carregado pelas páginas, responsável por acionar de forma independente o `pwa-fix.js` (que sincroniza o `visualViewport` e a área segura inferior `env(safe-area-inset-bottom)` no modo `standalone`) e o `analytics.js` (registro de estatísticas via Google Analytics 4 em produção e online).
 
 ## 🎮 Catálogo de Jogos (Ordem Alfabética)
 
@@ -71,9 +71,7 @@ Todo o ecossistema foi projetado sob o conceito **Single-File Self-Contained Arc
 
 * **Catálogo e Bancos Desacoplados (`JSON`):** Carregamento dinâmico do menu principal via `jogos.json` (incluindo mapeamento declarativo `extraAssets`) e leitura de conteúdos/configurações externos editáveis para palavras bíblicas (`palavras.json` no *Jogo da Forca*, *Caça-Palavras* e *Palavras Cruzadas*), traçados de pistas (`circuitos.json` no *Grand Prix 3D*) e parâmetros de tema/dificuldade (`config.json` no *Jogo da Memória*).
 
-* **Configuração Centralizada (`config.js`):** Unificação das constantes compartilhadas do launcher em um único arquivo na raiz.
-
-* **Estatísticas de Uso (`Google Analytics` via `pwa-fix.js`):** O script compartilhado `pwa-fix.js` também é responsável pelo registro de estatísticas via **Google Analytics**, acompanhando acessos e uso da coleção de forma independente do `config.js`.
+* **Configuração Centralizada (`config.js`) & Módulos Compartilhados (`common.js`):** As constantes de cache do Service Worker (`CACHE_NAME` e `CORE_ASSETS`) ficam unificadas no `config.js`, enquanto o `common.js` atua como carregador único dos scripts globais independentes (`pwa-fix.js` e `analytics.js`), facilitando futuras adições sem editar cada subpasta.
 
 * **Progressive Web App (`manifest.json`, `sw.js` & `Cache Storage API`):** Instalação nativa via evento `beforeinstallprompt`, pré-cache do launcher e download sob demanda de todos os jogos catalogados e seus `extraAssets` para execução 100% offline, além de normalização de viewport (`pwa-fix.js`) no modo `standalone`.
 
@@ -108,11 +106,13 @@ Todo o ecossistema foi projetado sob o conceito **Single-File Self-Contained Arc
 ```text
 jogos/
 ├── index.html                                # Launcher principal dinâmico alimentado por jogos.json (com suporte PWA)
-├── config.js                                 # Constantes unificadas e configurações compartilhadas do launcher
+├── config.js                                 # Constantes centralizadas de cache e assets do PWA (APP_CONFIG)
+├── common.js                                 # Ponto de entrada único que carrega pwa-fix.js e analytics.js
 ├── jogos.json                                # Catálogo estruturado dos jogos, categorias, tags, miniaturas e extraAssets
 ├── manifest.json                             # Manifesto PWA (nome, ícones, cores e modo standalone)
 ├── sw.js                                     # Service Worker para cache offline e atualização inteligente
-├── pwa-fix.js                                # Ajuste de viewport em tela cheia (PWA) e registro de estatísticas (Google Analytics)
+├── pwa-fix.js                                # Ajuste compartilhado de viewport para jogos em tela cheia no PWA
+├── analytics.js                              # Coletor independente de estatísticas (Google Analytics 4)
 ├── favicon.ico                               # Ícone multi-resolução compartilhado pelo launcher e pelos jogos
 ├── icon-192.png                              # Ícone do aplicativo PWA (192×192)
 ├── icon-512.png                              # Ícone do aplicativo PWA (512×512)
@@ -121,8 +121,9 @@ jogos/
 ├── _aux/
 │   ├── abrir no navegador.url                # Atalho direto para http://localhost:8000/
 │   ├── levantar-servidor-python.bat          # Atalho Windows para iniciar servidor HTTP local na raiz (porta 8000)
-│   ├── script add pwa-fix.js nos jogos.py    # Utilitário para vincular ../pwa-fix.js nos jogos catalogados
+│   ├── script add pwa-fix.js nos jogos.py    # Utilitário legado para vincular ../pwa-fix.js nos jogos catalogados
 │   ├── script atualizar-favicons-jogos.py    # Utilitário para vincular ../favicon.ico nos jogos catalogados
+│   ├── script atualizar-para-common.py       # Utilitário para substituir ../pwa-fix.js por ../common.js nos jogos
 │   └── script gerar-favicon.py               # Gerador do favicon.ico multi-resolução (16×16, 32×32 e 48×48) na raiz
 ├── 2048/
 │   ├── index.html                            # Aplicação completa do 2048 (grades 4×4 e 5×5)
