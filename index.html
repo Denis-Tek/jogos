@@ -1030,6 +1030,7 @@
     <a href="https://pages.github.com/" target="_blank" rel="noopener noreferrer">GitHub Pages</a>
   </footer>
 
+  <script src="./config.js"></script>
   <script>
     (function () {
       let soundEnabled = true;
@@ -1594,16 +1595,8 @@
             const data = await res.json();
             const list = Array.isArray(data) ? data : (data.jogos || []);
 
-            const urls = new Set([
-              './',
-              './index.html',
-              './jogos.json',
-              './manifest.json',
-              './pwa-fix.js',
-              './favicon.ico',
-              './icon-192.png',
-              './icon-512.png'
-            ]);
+            const { CACHE_NAME, CORE_ASSETS } = window.APP_CONFIG;
+            const urls = new Set(CORE_ASSETS);
 
             list.forEach((g) => {
               if (g.url) {
@@ -1619,7 +1612,7 @@
             });
 
             const urlList = [...urls];
-            const cache = 'caches' in window ? await caches.open('denis-tek-jogos-v2') : null;
+            const cache = 'caches' in window ? await caches.open(CACHE_NAME) : null;
             let done = 0;
 
             for (const itemUrl of urlList) {

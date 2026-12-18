@@ -1,15 +1,5 @@
-const CACHE_NAME = 'denis-tek-jogos-v4';
-
-const CORE_ASSETS = [
-  './',
-  './index.html',
-  './jogos.json',
-  './manifest.json',
-  './pwa-fix.js',
-  './favicon.ico',
-  './icon-192.png',
-  './icon-512.png'
-];
+importScripts('./config.js');
+const { CACHE_NAME, CORE_ASSETS } = self.APP_CONFIG;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
