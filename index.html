@@ -727,6 +727,13 @@
       gap: 0.85rem;
     }
 
+    .dialog-version {
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      padding-top: 0.25rem;
+    }
+
     .setting-item {
       display: flex;
       align-items: center;
@@ -1016,6 +1023,8 @@
             <span>GitHub</span>
           </a>
         </div>
+
+        <div id="appVersionText" class="dialog-version"></div>
       </div>
     </div>
   </div>
@@ -1064,6 +1073,10 @@
       const openSettingsBtn = document.getElementById('openSettingsBtn');
       const closeSettingsBtn = document.getElementById('closeSettingsBtn');
       const settingsDot = document.getElementById('settingsDot');
+      const appVersionText = document.getElementById('appVersionText');
+      if (appVersionText && window.APP_CONFIG?.VERSION) {
+        appVersionText.textContent = `Versão ${window.APP_CONFIG.VERSION}`;
+      }
 
       function openSettingsModal() {
         if (!settingsModal) return;
@@ -1124,6 +1137,7 @@
           localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
         } catch (e) {}
         playTone(nextTheme === 'light' ? 580 : 420, 0.08, 'triangle');
+        window.trackEvent?.('change_preference', { setting: 'theme', value: nextTheme });
       });
 
       const soundToggle = document.getElementById('soundToggle');
@@ -1139,6 +1153,7 @@
           soundStatusText.textContent = soundEnabled ? 'Sons de clique e interface ativos' : 'Efeitos sonoros silenciados';
         }
         if (soundEnabled) playTone(520, 0.09, 'triangle');
+        window.trackEvent?.('change_preference', { setting: 'sound', value: soundEnabled ? 'on' : 'off' });
       });
 
       // Sistema de Favoritos persistente no localStorage
@@ -1386,7 +1401,8 @@
         favBtn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
-          if (favorites.has(game.id)) {
+          const isAdding = !favorites.has(game.id);
+          if (!isAdding) {
             favorites.delete(game.id);
             playTone(360, 0.07, 'sine');
             showToast('☆', `${game.titulo} removido dos favoritos`);
@@ -1397,6 +1413,12 @@
           }
           saveFavorites();
           updateFavoriteUI();
+          window.trackEvent?.('toggle_favorite', {
+            game_id: game.id,
+            game_title: game.titulo,
+            action: isAdding ? 'add' : 'remove',
+            total_favorites: favorites.size
+          });
           if (currentFilter === 'favorites') {
             applyFilters();
           }
@@ -1404,7 +1426,16 @@
 
         const playBtn = article.querySelector('[data-play]');
         playBtn.addEventListener('mouseenter', () => playTone(620, 0.04, 'sine', 0.03));
-        playBtn.addEventListener('click', () => playTone(780, 0.1, 'triangle', 0.07));
+        playBtn.addEventListener('click', () => {
+          playTone(780, 0.1, 'triangle', 0.07);
+          window.trackEvent?.('select_game', {
+            game_id: game.id,
+            game_title: game.titulo,
+            category: game.categoria,
+            source: 'card',
+            transport_type: 'beacon'
+          });
+        });
 
         return article;
       }
@@ -1466,10 +1497,22 @@
           playTone(440, 0.06, 'sine');
           sortCards();
           applyFilters();
+          window.trackEvent?.('filter_category', { category: currentFilter });
         });
       });
 
-      searchInput.addEventListener('input', applyFilters);
+      let searchTrackTimer = null;
+      searchInput.addEventListener('input', () => {
+        applyFilters();
+        clearTimeout(searchTrackTimer);
+        const term = searchInput.value.trim();
+        if (term.length >= 2) {
+          searchTrackTimer = setTimeout(() => {
+            const visible = cards.filter((c) => c.style.display !== 'none').length;
+            window.trackEvent?.('search', { search_term: term.toLowerCase(), results_count: visible });
+          }, 800);
+        }
+      });
 
       clearSearchBtn.addEventListener('click', () => {
         searchInput.value = '';
@@ -1488,6 +1531,12 @@
         const link = chosen.querySelector('[data-play]');
         playTone(680, 0.1, 'triangle', 0.08);
         showToast('🎲', `Abrindo ${title}...`);
+        window.trackEvent?.('random_game', {
+          game_id: chosen.getAttribute('data-id'),
+          game_title: title,
+          active_filter: currentFilter,
+          transport_type: 'beacon'
+        });
         if (link) {
           setTimeout(() => {
             window.location.href = link.getAttribute('href');
@@ -1528,6 +1577,7 @@
           playTone(640, 0.08, 'triangle');
           deferredPrompt.prompt();
           const { outcome } = await deferredPrompt.userChoice;
+          window.trackEvent?.('pwa_install', { outcome });
           if (outcome === 'accepted') {
             showToast('📲', 'Instalando aplicativo...');
           }
@@ -1550,6 +1600,7 @@
         }
         if (installStatusText) installStatusText.textContent = 'Executando como aplicativo instalado';
         if (settingsDot) settingsDot.classList.remove('visible');
+        window.trackEvent?.('pwa_install', { outcome: 'installed' });
       });
 
       // Download sob demanda de todos os jogos e recursos para uso 100% offline
@@ -1589,6 +1640,7 @@
           if (offlineCacheIcon) offlineCacheIcon.textContent = '⏳';
           if (offlineCacheLabel) offlineCacheLabel.textContent = 'Baixando...';
           playTone(540, 0.08, 'triangle');
+          window.trackEvent?.('offline_download', { status: 'start' });
 
           try {
             const res = await fetch('./jogos.json', { cache: 'no-cache' });
@@ -1636,10 +1688,12 @@
             markOfflineReady(list.length);
             playTone(760, 0.12, 'triangle', 0.08);
             showToast('✅', `${list.length} jogos prontos para jogar offline!`);
+            window.trackEvent?.('offline_download', { status: 'complete', games_count: list.length });
           } catch (err) {
             if (offlineCacheIcon) offlineCacheIcon.textContent = '📥';
             if (offlineCacheLabel) offlineCacheLabel.textContent = 'Offline';
             showToast('⚠️', 'Erro ao baixar jogos offline');
+            window.trackEvent?.('offline_download', { status: 'error' });
           } finally {
             isCachingOffline = false;
             offlineCacheBtn.disabled = false;
