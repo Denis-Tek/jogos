@@ -20,7 +20,7 @@ O launcher principal foi estruturado como um **Progressive Web App (PWA)** compl
 
 * **Cache Inteligente (`sw.js`):** O *Service Worker* utiliza estratégia *Network-First* para páginas HTML e catálogos JSON (garantindo que novos jogos publicados no GitHub Pages apareçam imediatamente quando houver conexão) e *Cache-First* com atualização em segundo plano para ícones e recursos estáticos.
 
-* **Ajuste Automático de Tela Cheia (`pwa-fix.js`):** Script compartilhado entre as subpastas que sincroniza o `visualViewport` e a área segura inferior (`env(safe-area-inset-bottom)`) no modo `standalone`, evitando sobreposição com barras de navegação do sistema.
+* **Ajuste de Tela Cheia & Estatísticas (`pwa-fix.js`):** Script compartilhado entre as subpastas que sincroniza o `visualViewport` e a área segura inferior (`env(safe-area-inset-bottom)`) no modo `standalone`, evitando sobreposição com barras de navegação do sistema, além de realizar o registro de estatísticas via **Google Analytics**.
 
 ## 🎮 Catálogo de Jogos (Ordem Alfabética)
 
@@ -71,6 +71,10 @@ Todo o ecossistema foi projetado sob o conceito **Single-File Self-Contained Arc
 
 * **Catálogo e Bancos Desacoplados (`JSON`):** Carregamento dinâmico do menu principal via `jogos.json` (incluindo mapeamento declarativo `extraAssets`) e leitura de conteúdos/configurações externos editáveis para palavras bíblicas (`palavras.json` no *Jogo da Forca*, *Caça-Palavras* e *Palavras Cruzadas*), traçados de pistas (`circuitos.json` no *Grand Prix 3D*) e parâmetros de tema/dificuldade (`config.json` no *Jogo da Memória*).
 
+* **Configuração Centralizada (`config.js`):** Unificação das constantes compartilhadas do launcher em um único arquivo na raiz.
+
+* **Estatísticas de Uso (`Google Analytics` via `pwa-fix.js`):** O script compartilhado `pwa-fix.js` também é responsável pelo registro de estatísticas via **Google Analytics**, acompanhando acessos e uso da coleção de forma independente do `config.js`.
+
 * **Progressive Web App (`manifest.json`, `sw.js` & `Cache Storage API`):** Instalação nativa via evento `beforeinstallprompt`, pré-cache do launcher e download sob demanda de todos os jogos catalogados e seus `extraAssets` para execução 100% offline, além de normalização de viewport (`pwa-fix.js`) no modo `standalone`.
 
 * **Metadados Sociais & Compartilhamento (`Open Graph` & `Twitter Cards`):** Meta tags `og:title`, `og:description`, `og:image`, `og:url` e `twitter:card` configuradas no launcher e em cada jogo para pré-visualizações ricas em aplicativos de mensagens e redes sociais (como WhatsApp, Telegram e Discord).
@@ -101,13 +105,14 @@ Todo o ecossistema foi projetado sob o conceito **Single-File Self-Contained Arc
 
 ## 📁 Estrutura do Repositório
 
-```
+```text
 jogos/
 ├── index.html                                # Launcher principal dinâmico alimentado por jogos.json (com suporte PWA)
+├── config.js                                 # Constantes unificadas e configurações compartilhadas do launcher
 ├── jogos.json                                # Catálogo estruturado dos jogos, categorias, tags, miniaturas e extraAssets
 ├── manifest.json                             # Manifesto PWA (nome, ícones, cores e modo standalone)
 ├── sw.js                                     # Service Worker para cache offline e atualização inteligente
-├── pwa-fix.js                                # Ajuste compartilhado de viewport para jogos em tela cheia no PWA
+├── pwa-fix.js                                # Ajuste de viewport em tela cheia (PWA) e registro de estatísticas (Google Analytics)
 ├── favicon.ico                               # Ícone multi-resolução compartilhado pelo launcher e pelos jogos
 ├── icon-192.png                              # Ícone do aplicativo PWA (192×192)
 ├── icon-512.png                              # Ícone do aplicativo PWA (512×512)
@@ -304,7 +309,6 @@ jogos/
     ├── thumb.svg                             # Miniatura vetorial exibida no launcher
     ├── imagem.png                            # Captura de tela do jogo em execução
     └── README.md                             # Documentação técnica, regras e revisão tática do Xadrez Mestre
-
 ```
 
 ## 🚀 Como Executar Localmente
@@ -313,9 +317,8 @@ Como o launcher carrega o catálogo dinamicamente via `fetch('./jogos.json')` (e
 
 1. Clone este repositório:
 
-   ```
+   ```bash
    git clone https://github.com/Denis-Tek/jogos.git
-   
    ```
 
 2. Inicie o servidor local apontando para a pasta raiz `jogos/`:
@@ -324,11 +327,12 @@ Como o launcher carrega o catálogo dinamicamente via `fetch('./jogos.json')` (e
 
    * **Via terminal (na pasta raiz `jogos/`):**
 
-     ```
+     ```bash
      python -m http.server 8000
-     
      ```
 
 3. Acesse `http://localhost:8000/` no seu navegador preferido.
+
+---
 
 Desenvolvido por [**Denis-Tek**](https://github.com/Denis-Tek).
