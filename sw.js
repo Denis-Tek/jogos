@@ -1,4 +1,5 @@
-const CACHE_NAME = 'denis-tek-jogos-v3';
+const CACHE_NAME = 'denis-tek-jogos-v4';
+
 const CORE_ASSETS = [
   './',
   './index.html',
