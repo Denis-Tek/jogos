@@ -85,6 +85,22 @@
       ]
     },
     {
+      "id": "bingo",
+      "titulo": "Bingo",
+      "categoria": "tabuleiro",
+      "categoriaLabel": "Raciocínio & Tabuleiro",
+      "visualClass": "visual-bingo",
+      "url": "./bingo/",
+      "thumb": "./bingo/thumb.svg",
+      "keywords": "bingo globo bolas cartela sorteio numeros 75 90 festa familia",
+      "descricao": "Sorteador e cartelas interativas de Bingo com globo animado, conferência automática e suporte a partidas em grupo ou solo.",
+      "tags": [
+        "Globo & Sorteio",
+        "Cartelas Interativas",
+        "Áudio Procedural"
+      ]
+    },
+    {
       "id": "caca-palavras",
       "titulo": "Caça-Palavras Bíblico",
       "categoria": "palavras",

@@ -30,6 +30,7 @@ O launcher principal foi estruturado como um **Progressive Web App (PWA)** compl
 | [**Aquaplay**](./aquaplay/) | Arcade & Ação | Recriação tátil do brinquedo aquático retrô com simulação de empuxo, correntes de jatos d'água acionadas por botões laterais, argolas coloridas e encaixe nos pinos. | [Jogar Aquaplay](https://denis-tek.github.io/jogos/aquaplay/) | 
 | [**Arkanoid & Pong**](./arkanoid-pong/) | Arcade & Ação | Dois clássicos dos arcades em um só app: *Arkanoid Pro* com 5 fases cíclicas e 5 cápsulas de Power-Up, além de *Pong 1P* (vs IA) e *2P* local na mesma tela. | [Jogar Arkanoid & Pong](https://denis-tek.github.io/jogos/arkanoid-pong/) | 
 | [**Batalha Naval**](./batalha-naval/) | Raciocínio & Tabuleiro | Comando tático de frota em grade `10×10` com estética de radar naval, posicionamento interativo, modo 2 jogadores com cortina de privacidade e IA probabilística. | [Jogar Batalha Naval](https://denis-tek.github.io/jogos/batalha-naval/) | 
+| [**Bingo**](./bingo/) | Raciocínio & Tabuleiro | Sorteador e cartelas interativas de Bingo com globo animado, conferência automática e suporte a partidas em grupo ou solo. | [Jogar Bingo](https://denis-tek.github.io/jogos/bingo/) | 
 | [**Caça-Palavras Bíblico**](./caca-palavras/) | Palavras & Memória | Gerador procedural de grades em 3 dificuldades com palavras bíblicas, Modo Estudo baseado em dicas, traçado vetorial colorido em SVG e referências bíblicas. | [Jogar Caça-Palavras](https://denis-tek.github.io/jogos/caca-palavras/) | 
 | [**Campo Minado Pro**](./campo-minado/) | Estratégia & Lógica | Versão responsiva do clássico *Minesweeper* com 1º clique seguro, abertura rápida (*Chording*), dica lógica e temas Dark Moderno e Clássico Anos 90. | [Jogar Campo Minado](https://denis-tek.github.io/jogos/campo-minado/) | 
 | [**Come-Come**](./come-come/) | Arcade & Ação | Clássico *Pac-Man* em labirinto neon com IA individual para os 4 fantasmas (*Blinky*, *Pinky*, *Inky* e *Clyde*), pílulas de poder, frutas bônus e áudio procedural. | [Jogar Come-Come](https://denis-tek.github.io/jogos/come-come/) | 
@@ -145,6 +146,11 @@ jogos/
 │   ├── thumb.svg                             # Miniatura vetorial exibida no launcher
 │   ├── imagem.png                            # Captura de tela do jogo em execução
 │   └── README.md                             # Documentação técnica, regras e algoritmos da Batalha Naval
+├── bingo/
+│   ├── index.html                            # Aplicação completa do Bingo (sorteador e cartelas interativas)
+│   ├── thumb.svg                             # Miniatura vetorial exibida no launcher
+│   ├── imagem.png                            # Captura de tela do jogo em execução
+│   └── README.md                             # Documentação técnica, controles e regras do Bingo
 ├── caca-palavras/
 │   ├── index.html                            # Aplicação completa do Caça-Palavras Bíblico
 │   ├── palavras.json                         # Banco de dados externo opcional com palavras, dicas e referências bíblicas
