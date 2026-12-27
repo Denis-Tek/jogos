@@ -61,6 +61,7 @@ O launcher principal foi estruturado como um **Progressive Web App (PWA)** compl
 | [**Torre de Hanói 3D**](./torre-de-hanoi/) | Raciocínio & Tabuleiro | Quebra-cabeça clássico em renderização 3D volumétrica com 3 a 8 discos, física parabólica, temas *Madeira Nobre* e *Cristal Neon*, solucionador ótimo e áudio procedural. | [Jogar Torre de Hanói 3D](https://denis-tek.github.io/jogos/torre-de-hanoi/) | 
 | [**Two Dots**](./two-dots/) | Estratégia & Lógica | Quebra-cabeça minimalista de conexão de pontos iguais em grade `6×6` com eliminação global de cor por circuitos fechados (*loops*), 3 modos e escala pentatônica. | [Jogar Two Dots](https://denis-tek.github.io/jogos/two-dots/) | 
 | [**Water Sort Puzzle**](./water-sort/) | Estratégia & Lógica | Quebra-cabeça de tubos de ensaio onde você separa líquidos coloridos com fases validadas via DFS, paleta de alto contraste e temas claro/escuro. | [Jogar Water Sort](https://denis-tek.github.io/jogos/water-sort/) | 
+| [**Watermelon Maker**](./watermelon-maker/) | Estratégia & Lógica | Combine frutas iguais que caem com física realista para evoluir até a grande melancia sem deixar transbordar o recipiente, com combos e recorde. | [Jogar Watermelon Maker](https://denis-tek.github.io/jogos/watermelon-maker/) | 
 | [**Wolfenstein 3D**](./wolfenstein/) | Arcade & Ação | Clássico jogo de tiro em primeira pessoa com motor de *raycasting* em tempo real, exploração de corredores, chaves, inimigos e áudio procedural. | [Jogar Wolfenstein 3D](https://denis-tek.github.io/jogos/wolfenstein/) | 
 | [**Xadrez Mestre**](./xadrez/) | Raciocínio & Tabuleiro | Edição de clube com peças Staunton em SVG, regras oficiais completas, IA Minimax Alfa-Beta, relógio digital, revisão tática pós-partida e exportação PGN. | [Jogar Xadrez](https://denis-tek.github.io/jogos/xadrez/) | 
 
@@ -306,6 +307,11 @@ jogos/
 │   ├── thumb.svg                             # Miniatura vetorial exibida no launcher
 │   ├── imagem.png                            # Captura de tela do jogo em execução
 │   └── README.md                             # Documentação técnica, regras e algoritmos do Water Sort
+├── watermelon-maker/
+│   ├── index.html                            # Aplicação completa do Watermelon Maker (fusão de frutas com física)
+│   ├── thumb.svg                             # Miniatura vetorial exibida no launcher
+│   ├── imagem.png                            # Captura de tela do jogo em execução
+│   └── README.md                             # Documentação técnica, mecânicas e controles do Watermelon Maker
 ├── wolfenstein/
 │   ├── index.html                            # Aplicação completa do Wolfenstein 3D (FPS com motor de raycasting)
 │   ├── thumb.svg                             # Miniatura vetorial exibida no launcher

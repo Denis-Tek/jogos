@@ -753,6 +753,32 @@
       }
     },
     {
+      "id": "watermelon-maker",
+      "titulo": "Watermelon Maker",
+      "categoria": "puzzle",
+      "categoriaLabel": "Estratégia & Lógica",
+      "visualClass": "visual-watermelonmaker",
+      "url": "./watermelon-maker/",
+      "thumb": "./watermelon-maker/thumb.svg",
+      "keywords": "watermelon maker suika game melancia frutas fusao fisica gravidade combo puzzle",
+      "descricao": "Combine frutas iguais que caem com física realista para evoluir até a grande melancia sem deixar transbordar o recipiente.",
+      "tags": [
+        "Física & Gravidade",
+        "Fusão de Frutas",
+        "Combos & Recorde"
+      ],
+      "recorde": {
+        "tipo": "max",
+        "chaves": [
+          "watermelon_maker",
+          "watermelon-maker",
+          "watermelon",
+          "suika"
+        ],
+        "sufixo": " pts"
+      }
+    },
+    {
       "id": "wolfenstein",
       "titulo": "Wolfenstein 3D",
       "categoria": "arcade",
